@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080b14" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="icon.png" />
+    <title>INFINITY Code — Your Code. Your Vision.</title>
+    <style>
+      :root { --bg: #080b14; --panel: #101624; --panel2: #0c1220; --line: #202b40; --text: #edf3ff; --muted: #8b9ab3; --blue: #579bff; --cyan: #55e2e8; --purple: #9c7bff; --green: #43d6a0; --red: #ff7185; --shadow: 0 18px 55px #0006; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: radial-gradient(ellipse at 12% -10%, #17264a 0, transparent 36%), radial-gradient(ellipse at 100% 0%, #21153f 0, transparent 30%), var(--bg); color: var(--text); font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; min-height: 100vh; }
+      button, input, textarea, select { font: inherit; }
+      button { cursor: pointer; color: inherit; }
+      .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+      .sidebar { background: #090e19d9; border-right: 1px solid var(--line); padding: 22px 16px; display: flex; flex-direction: column; gap: 24px; position: sticky; top: 0; height: 100vh; }
+      .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px; }
+      .logo { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg, #347dff, #9b6bff); font-size: 24px; font-weight: 800; box-shadow: 0 7px 25px #477eff55; }
+      .brand strong { font-size: 16px; letter-spacing: 0.08em; }
+      .brand small { display: block; color: var(--muted); font-size: 10px; letter-spacing: 0.12em; }
+      .nav-label { font-size: 10px; color: #66748d; font-weight: 800; letter-spacing: 0.15em; padding: 0 11px; margin-bottom: 8px; }
+      .nav { display: grid; gap: 5px; }
+      .nav button { border: 0; background: transparent; color: #9eacc3; padding: 11px 12px; border-radius: 10px; text-align: left; display: flex; gap: 12px; align-items: center; }
+      .nav button:hover, .nav button.active { background: linear-gradient(90deg, #244b854d, #6d4b9b22); color: #fff; }
+      .nav .ico { width: 19px; text-align: center; font-size: 16px; }
+      .side-bottom { margin-top: auto; }
+      .plan { border: 1px solid #31476a; background: linear-gradient(145deg, #14243c, #19172f); border-radius: 15px; padding: 15px; }
+      .plan b { display: block; margin-bottom: 5px; }
+      .plan p { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
+      .main { min-width: 0; }
+      .topbar { height: 72px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; background: #090e19a8; backdrop-filter: blur(16px); position: sticky; top: 0; z-index: 5; }
+      .crumb { color: var(--muted); }
+      .crumb b { color: var(--text); }
+      .top-actions { display: flex; align-items: center; gap: 10px; }
+      .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #337dff, #a06dff); font-weight: 800; }
+      .content { padding: 28px 30px 50px; max-width: 1600px; margin: auto; }
+      .page { display: none; }
+      .page.active { display: block; }
+      .eyebrow { color: var(--cyan); font-size: 11px; letter-spacing: 0.16em; font-weight: 800; text-transform: uppercase; }
+      .heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+      .heading h1 { font-size: clamp(25px, 3vw, 34px); margin: 5px 0 6px; letter-spacing: -0.04em; }
+      .heading p { color: var(--muted); margin: 0; }
+      .btn { border: 1px solid var(--line); background: #151e2e; padding: 9px 14px; border-radius: 9px; font-weight: 650; transition: 0.2s; }
+      .btn:hover { border-color: #5d8ed2; transform: translateY(-1px); }
+      .btn.primary { background: linear-gradient(110deg, #347df4, #7658e9); border: 0; box-shadow: 0 7px 22px #426ff044; }
+      .btn.success { background: #153c35; border-color: #236d5b; color: #7af0c0; }
+      .btn.danger { color: #ff9aa8; }
+      .btn.small { padding: 7px 10px; font-size: 12px; }
+      .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+      .grid { display: grid; gap: 16px; }
+      .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 20px; }
+      .card { background: linear-gradient(145deg, #121b2b, #0e1522); border: 1px solid var(--line); border-radius: 15px; padding: 18px; box-shadow: var(--shadow); }
+      .stat-top { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+      .stat-icon { width: 34px; height: 34px; border-radius: 10px; background: #243d66; display: grid; place-items: center; color: #9fc5ff; }
+      .stat-num { font-size: 27px; font-weight: 800; margin: 13px 0 2px; letter-spacing: -0.04em; }
+      .stat-note { font-size: 11px; color: #71819b; }
+      .dashboard-grid { grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.8fr); }
+      .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+      .section-title h2 { font-size: 16px; margin: 0; }
+      .muted { color: var(--muted); }
+      .project-list { display: grid; gap: 10px; }
+      .project { display: flex; align-items: center; gap: 13px; padding: 13px; border: 1px solid #202c40; background: #0d1523; border-radius: 12px; }
+      .project-icon { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg, #214d87, #553c83); display: grid; place-items: center; font-size: 19px; }
+      .project-info { min-width: 0; flex: 1; }
+      .project-info b { display: block; }
+      .project-info small { color: var(--muted); }
+      .pill { font-size: 10px; padding: 4px 8px; border-radius: 30px; background: #1b2d43; color: #9dc4ff; border: 1px solid #2c4565; }
+      .quick-grid { grid-template-columns: repeat(2, 1fr); }
+      .quick { padding: 15px; border-radius: 12px; border: 1px solid var(--line); background: #0d1523; text-align: left; }
+      .quick:hover { border-color: #5586d0; }
+      .quick strong { display: block; margin: 7px 0 3px; }
+      .quick small { color: var(--muted); }
+      .editor-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr); gap: 16px; align-items: stretch; }
+      .editor-card { padding: 0; overflow: hidden; }
+      .panel-head { padding: 13px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #111a29; }
+      .panel-head strong { font-size: 13px; }
+      .tabs { display: flex; gap: 5px; }
+      .tab { background: transparent; border: 0; padding: 7px 10px; border-radius: 7px; color: var(--muted); font-size: 12px; }
+      .tab.active { background: #243d62; color: #fff; }
+      .editor-toolbar { display: flex; gap: 7px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+      .code-area { width: 100%; min-height: 420px; resize: vertical; border: 0; outline: 0; background: #090f1b; color: #b9d6ff; padding: 17px; font: 12px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 2; }
+      .preview-frame { width: 100%; height: 480px; border: 0; background: #fff; }
+      .preview-foot { padding: 9px 13px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; }
+      .field { width: 100%; background: #0a1220; border: 1px solid #29364c; color: var(--text); padding: 11px 12px; border-radius: 9px; outline: none; }
+      .field:focus { border-color: #5b95ed; box-shadow: 0 0 0 3px #478cff1a; }
+      .search-row { display: flex; gap: 9px; margin-bottom: 13px; }
+      .result { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #0c1422; margin-top: 9px; }
+      .result code { color: #8fc5ff; font-size: 12px; }
+      .result small { display: block; color: var(--muted); margin-top: 4px; }
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .feature { padding: 20px; }
+      .feature h3 { margin: 8px 0 5px; }
+      .feature p { color: var(--muted); font-size: 12px; margin: 0 0 14px; }
+      .two-col { grid-template-columns: 1fr 1fr; }
+      .version { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: #0c1422; margin-top: 9px; }
+      .version-main { flex: 1; min-width: 0; }
+      .version-main b { display: block; }
+      .version-main small { color: var(--muted); }
+      .version-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+      .empty { padding: 30px; text-align: center; color: var(--muted); border: 1px dashed #34445d; border-radius: 12px; }
+      .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--line); }
+      .switch { accent-color: #628fff; width: 17px; height: 17px; }
+      .toast { position: fixed; right: 22px; bottom: 22px; background: #17283c; border: 1px solid #42618a; padding: 12px 16px; border-radius: 10px; box-shadow: var(--shadow); z-index: 20; opacity: 0; transform: translateY(12px); transition: 0.25s; pointer-events: none; }
+      .toast.show { opacity: 1; transform: translateY(0); }
+      .modal-backdrop { display: none; position: fixed; inset: 0; background: #0009; z-index: 30; place-items: center; padding: 18px; }
+      .modal-backdrop.show { display: grid; }
+      .modal { width: min(480px, 100%); background: #111a2a; border: 1px solid #354761; border-radius: 16px; padding: 21px; box-shadow: var(--shadow); }
+      .modal h2 { margin: 0 0 8px; }
+      .modal p { color: var(--muted); font-size: 13px; }
+      .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+      .mobile-menu { display: none; }
+      @media (max-width: 1050px) {
+        .app { grid-template-columns: 210px minmax(0, 1fr); }
+        .stats { grid-template-columns: repeat(2, 1fr); }
+        .editor-layout { grid-template-columns: 1fr; }
+        .preview-frame { height: 420px; }
+      }
+      @media (max-width: 720px) {
+        .app { display: block; }
+        .sidebar { position: fixed; z-index: 15; left: -270px; top: 0; width: 250px; transition: 0.25s; box-shadow: var(--shadow); }
+        .sidebar.open { left: 0; }
+        .topbar { height: 62px; padding: 0 15px; }
+        .mobile-menu { display: inline-flex; }
+        .content { padding: 22px 14px 40px; }
+        .heading { flex-direction: column; }
+        .stats { gap: 10px; }
+        .stat-num { font-size: 23px; }
+        .dashboard-grid, .two-col, .feature-grid { grid-template-columns: 1fr; }
+        .editor-layout { grid-template-columns: minmax(0, 1fr); }
+        .code-area { min-height: 350px; }
+        .preview-frame { height: 390px; }
+        .top-actions .hide-mobile { display: none; }
+        .version { align-items: flex-start; flex-wrap: wrap; }
+        .version-actions { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="logo">∞</div>
+          <div><strong>INFINITY CODE</strong><small>DEVELOPMENT STUDIO</small></div>
+        </div>
+        <div>
+          <div class="nav-label">WORKSPACE</div>
+          <nav class="nav">
+            <button class="active" data-page="dashboard">
+              <span class="ico">▦</span>Dashboard
+            </button>
+            <button data-page="editor"><span class="ico">⌘</span>Code Editor</button>
+            <button data-page="projects"><span class="ico">▣</span>My Projects</button>
+            <button data-page="history"><span class="ico">◷</span>Version History</button>
+          </nav>
+        </div>
+        <div>
+          <div class="nav-label">TOOLS</div>
+          <nav class="nav">
+            <button data-page="smart"><span class="ico">⌕</span>Smart Intent Search</button>
+            <button data-page="ai">
+              <span class="ico">✧</span>AI Assistant <span class="pill">PRO</span>
+            </button>
+            <button data-page="publish"><span class="ico">↗</span>Publish Website</button>
+          </nav>
+        </div>
+        <div>
+          <div class="nav-label">ACCOUNT</div>
+          <nav class="nav">
+            <button data-page="plans"><span class="ico">♢</span>Plans & Pricing</button>
+            <button data-page="settings"><span class="ico">⚙</span>Settings</button>
+          </nav>
+        </div>
+        <div class="side-bottom">
+          <div class="plan">
+            <b>✦ Unlock Premium</b>
+            <p>Power up your workflow with AI-powered code tools.</p>
+            <button class="btn primary small" style="width: 100%" data-go="plans">
+              Explore Plans
+            </button>
+          </div>
+          <p class="muted" style="font-size: 10px; padding: 8px">INFINITY CODE · VERSION 1.0.0</p>
+        </div>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <button class="btn mobile-menu" id="menuBtn">☰</button>
+            <div class="crumb">
+              Workspace <span style="color: #53617a">/</span> <b id="crumbName">Dashboard</b>
+            </div>
+          </div>
+          <div class="top-actions">
+            <span class="pill hide-mobile">● All systems ready</span
+            ><button class="btn small hide-mobile" data-go="plans">Upgrade</button>
+            <div class="avatar">I</div>
+          </div>
+        </header>
+        <div class="content">
+          <section class="page active" id="dashboard">
+            <div class="heading">
+              <div>
+                <div class="eyebrow">YOUR CREATIVE WORKSPACE</div>
+                <h1>
+                  Build something
+                  <span
+                    style="
+                      background: linear-gradient(90deg, #70b6ff, #b18aff);
+                      color: transparent;
+                      -webkit-background-clip: text;
+                      background-clip: text;
+                    "
+                    >infinite.</span
+                  >
+                </h1>
+                <p>Everything you need to create, edit and publish your websites.</p>
+              </div>
+              <button class="btn primary" id="newProjectBtn">＋ New Project</button>
+            </div>
+            <div class="grid stats">
+              <div class="card">
+                <div class="stat-top">
+                  <span>Total Projects</span><span class="stat-icon">▣</span>
+                </div>
+                <div class="stat-num" id="statProjects">1</div>
+                <div class="stat-note">Your saved workspace projects</div>
+              </div>
+              <div class="card">
+                <div class="stat-top">
+                  <span>Saved Versions</span><span class="stat-icon">◷</span>
+                </div>
+                <div class="stat-num" id="statVersions">1</div>
+                <div class="stat-note">Every save creates a snapshot</div>
+              </div>
+              <div class="card">
+                <div class="stat-top">
+                  <span>Published Sites</span><span class="stat-icon">↗</span>
+                </div>
+                <div class="stat-num" id="statPublished">0</div>
+                <div class="stat-note">Ready for your hosting connection</div>
+              </div>
+              <div class="card">
+                <div class="stat-top">
+                  <span>Current Plan</span><span class="stat-icon">♢</span>
+                </div>
+                <div class="stat-num" style="font-size: 22px">FREE</div>
+                <div class="stat-note">Upgrade when you need more power</div>
+              </div>
+            </div>
+            <div class="grid dashboard-grid">
+              <div class="card">
+                <div class="section-title">
+                  <h2>Recent Projects</h2>
+                  <button class="btn small" data-go="projects">View all</button>
+                </div>
+                <div class="project-list" id="recentProjects"></div>
+              </div>
+              <div class="card">
+                <div class="section-title">
+                  <h2>Quick Actions</h2>
+                  <span class="muted">Get started</span>
+                </div>
+                <div class="grid quick-grid">
+                  <button class="quick" data-go="editor">
+                    <span>⌘</span><strong>Open Editor</strong><small>Write and preview code</small>
+                  </button>
+                  <button class="quick" data-go="smart">
+                    <span>⌕</span><strong>Find Code</strong
+                    ><small>Search with plain language</small>
+                  </button>
+                  <button class="quick" data-go="history">
+                    <span>◷</span><strong>Version History</strong
+                    ><small>Restore an earlier version</small>
+                  </button>
+                  <button class="quick" data-go="publish">
+                    <span>↗</span><strong>Publish Site</strong><small>Prepare your website</small>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="page" id="editor">
+            <div class="heading">
+              <div>
+                <div class="eyebrow">DEVELOPMENT WORKSPACE</div>
+                <h1>Code Editor</h1>
+                <p>Edit your project and see changes instantly in the live preview.</p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <button class="btn" id="newUpdateBtn">＋ New Update</button
+                ><button class="btn primary" id="saveBtn">▣ Save Version</button>
+              </div>
+            </div>
+            <div
+              class="card"
+              style="
+                margin-bottom: 14px;
+                padding: 12px 15px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+              "
+            >
+              <span class="muted">Project:</span
+              ><strong id="activeProjectName">My First Website</strong
+              ><span class="pill">HTML · CSS · JS</span
+              ><span class="muted" id="saveState" style="margin-left: auto"
+                >Unsaved changes are temporary</span
+              >
+            </div>
+            <div class="editor-layout">
+              <div class="card editor-card">
+                <div class="panel-head">
+                  <strong>⌘ Source Code</strong>
+                  <div class="tabs">
+                    <button class="tab active" data-lang="html">HTML</button
+                    ><button class="tab" data-lang="css">CSS</button
+                    ><button class="tab" data-lang="js">JS</button>
+                  </div>
+                </div>
+                <div class="editor-toolbar">
+                  <button class="btn small" id="formatBtn">Format</button
+                  ><button class="btn small" id="downloadCodeBtn">Export Code</button
+                  ><button class="btn small" id="clearBtn">Clear</button
+                  ><span class="muted" style="font-size: 11px; margin-left: auto"
+                    >Live editing enabled</span
+                  >
+                </div>
+                <textarea
+                  id="codeEditor"
+                  class="code-area"
+                  spellcheck="false"
+                  aria-label="Code editor"
+                ></textarea>
+                <div class="preview-foot">
+                  <span id="lineCount">1 line</span><span>● Local workspace</span>
+                </div>
+              </div>
+              <div class="card editor-card">
+                <div class="panel-head">
+                  <strong>◉ Live Preview</strong>
+                  <div style="display: flex; gap: 6px">
+                    <button class="btn small" id="refreshPreview">↻ Refresh</button
+                    ><button class="btn small" id="openPreview">↗ Open</button>
+                  </div>
+                </div>
+                <iframe
+                  id="preview"
+                  class="preview-frame"
+                  sandbox="allow-scripts allow-forms allow-modals"
+                ></iframe>
+                <div class="preview-foot">
+                  <span>Preview runs locally in a sandbox</span
+                  ><span style="color: var(--green)">● Synced</span>
+                </div>
+              </div>
+            </div>
+            <div class="grid feature-grid" style="margin-top: 16px">
+              <div class="card feature">
+                <div class="eyebrow">SMART WORKFLOW</div>
+                <h3>⌕ Find code naturally</h3>
+                <p>Describe what you want to change and jump to matching code.</p>
+                <button class="btn small" data-go="smart">Open Smart Search →</button>
+              </div>
+              <div class="card feature">
+                <div class="eyebrow">SAFE EDITING</div>
+                <h3>◷ Every save is a snapshot</h3>
+                <p>Keep older versions safe and restore a previous version whenever you need.</p>
+                <button class="btn small" data-go="history">View History →</button>
+              </div>
+            </div>
+          </section>
+          <section class="page" id="projects">
+            <div class="heading">
+              <div>
+                <div class="eyebrow">YOUR WORK</div>
+                <h1>My Projects</h1>
+                <p>All your saved website projects in one place.</p>
+              </div>
+              <button class="btn primary" id="newProjectBtn2">＋ New Project</button>
+            </div>
+            <div class="card">
+              <div class="section-title">
+                <h2>Project Library</h2>
+                <span class="muted" id="projectCount">1 project</span>
+              </div>
+              <div class="project-list" id="allProjects"></div>
+            </div>
+          </section>
+          <section class="page" id="history">
+            <div class="heading">
+              <div>
+                <div class="eyebrow">CHANGE TRACKING</div>
+                <h1>Version History</h1>
+                <p>Every saved version stays separate. Restoring never deletes other versions.</p>
+              </div>
+              <button class="btn primary" data-go="editor">Open Editor</button>
+            </div>
+            <div class="card">
+              <div class="section-title">
+                <h2 id="historyProjectTitle">My First Website</h2>
+                <span class="pill">Snapshot history</span>
+              </div>
+              <div id="versionList"></div>
+            </div>
+          </section>
+          <section class="page" id="smart">
+            <div class="heading">
+              <div>
+                <div class="eyebrow">NATURAL LANGUAGE CODE SEARCH</div>
+                <h1>Smart Intent Search</h1>
+                <p>
+                  Describe the code you are looking for. No need to remember class or function
+                  names.
+                </p>
+              </div>
+              <span class="pill">FREE FEATURE</span>
+            </div>
+            <div class="card">
+              <div class="search-row">
+                <input
+                  id="intentInput"
+                  class="field"
+                  placeholder="e.g. Find the website background or mobile history section"
+                /><button class="btn primary" id="searchIntentBtn">⌕ Search Code</button>
+              </div>
+              <div class="muted" style="font-size: 12px">
+                Try: “background”, “header”, “button”, “function”, “history”, “years”.
+              </div>
+              <div id="searchResults" style="margin-top: 18px">
+                <div class="empty">Your matching code locations will appear here.</div>
+              </div>
+            </div>
+            <div class="card" style="margin-top: 16px">
+              <h3 style="margin-top: 0">How it works</h3>
+              <p class="muted">
+                This prototype searches code text and common keywords. Full natural-language
+                understanding, spoken search and semantic code mapping will be powered by an AI
+                service in a future backend release.
+              </p>
+            </div>
+          </section>
+          <section class="page" id="ai">
+            <div class="heading">
+              <div>
+                <div class="eyebrow">INTELLIGENT DEVELOPMENT</div>
+                <h1>AI Code Assistant</h1>
+                <p>Plan, update and extend your website with AI-assisted workflows.</p>
+              </div>
+              <span class="pill">PREMIUM CONCEPT</span>
+            </div>
+            <div class="grid feature-grid">
+              <div class="card feature">
+                <span class="eyebrow">UPDATE EXISTING</span>
+                <h3>Replace a code section</h3>
+                <p>
+                  Provide replacement code. The assistant will identify the best matching location
+                  while preserving unrelated code.
+                </p>
+                <textarea
+                  id="replaceCode"
+                  class="field"
+                  rows="5"
+                  placeholder="Paste your replacement code here..."
+                ></textarea
+                ><button class="btn primary" style="margin-top: 10px" id="replaceBtn">
+                  Apply Replacement
+                </button>
+              </div>
+              <div class="card feature">
+                <span class="eyebrow">ADD NEW</span>
+                <h3>Add a new feature</h3>
+                <p>Describe or paste a new section to add to your current website.</p>
+                <textarea
+                  id="addCode"
+                  class="field"
+                  rows="5"
+                  placeholder="Paste a new HTML section here..."
+                ></textarea
+                ><button class="btn primary" style="margin-top: 10px" id="addBtn">
+                  Add to Project
+                </button>
+              </div>
+            </div>
+            <div class="card" style="margin-top: 16px">
+              <h3 style="margin-top: 0">AI connection status</h3>
+              <p class="muted">
+                AI actions in this standalone demo use safe basic insertion rules. Reliable intent
+                matching, syntax-aware edits, conflict detection and code validation require a
+                connected AI backend. Always review changes in Live Preview before saving.
+              </p>
+            </div>
+          </section>
+          <section class="page" id="publish">
+            <div class="heading">
+              <div>
+                <div class="eyebrow">GO LIVE</div>
+                <h1>Publish Website</h1>
+                <p>Prepare your project for a public launch.</p>
+              </div>
+              <span class="pill">HOSTING CONNECTION REQUIRED</span>
+            </div>
+            <div class="grid two-col">
+              <div class="card">
+                <h2 style="margin-top: 0">Deployment Overview</h2>
+                <div class="toggle-row">
+                  <span>Selected Project</span><b id="publishProject">My First Website</b>
+                </div>
+                <div class="toggle-row">
+                  <span>Latest Saved Version</span><b id="publishVersion">Not saved yet</b>
+                </div>
+                <div class="toggle-row">
+                  <span>Build Status</span><span class="pill">Ready for setup</span>
+                </div>
+                <div style="margin-top: 18px">
+                  <button class="btn primary" id="publishBtn">↗ Publish Website</button>
+                </div>
+                <p class="muted" style="font-size: 12px; margin-top: 12px">
+                  Publishing is a demo action until a hosting provider and deployment API are
+                  connected.
+                </p>
+              </div>
+              <div class="card">
+                <h2 style="margin-top: 0">Deployment Checklist</h2>
+                <div class="toggle-row">
+                  <span>Project saved</span><span id="checkSaved">○</span>
+                </div>
+                <div class="toggle-row"><span>Preview checked</span><span>○</span></div>
+                <div class="toggle-row"><span>Hosting provider connected</span><span>○</span></div>
+                <div class="toggle-row"><span>Custom domain configured</span><span>○</span></div>
+              </div>
+            </div>
+          </section>
+          <section class="page" id="plans">
+            <div class="heading">
+              <div>
+                <div class="eyebrow">SIMPLE, FLEXIBLE PLANS</div>
+                <h1>Choose your workflow</h1>
+                <p>Start free. Upgrade when you need advanced capabilities.</p>
+              </div>
+            </div>
+            <div class="grid two-col">
+              <div class="card">
+                <span class="pill">START HERE</span>
+                <h2>Free</h2>
+                <div class="stat-num">
+                  $0 <small class="muted" style="font-size: 12px">/ forever</small>
+                </div>
+                <p class="muted">Everything you need to get started.</p>
+                <hr style="border-color: var(--line)" />
+                <p>✓ Code Editor</p>
+                <p>✓ HTML, CSS & JavaScript</p>
+                <p>✓ Live Preview</p>
+                <p>✓ Smart Intent Search</p>
+                <p>✓ Manual Save</p>
+                <p>✓ Basic Version History</p>
+                <button class="btn" style="width: 100%">Current Plan</button>
+              </div>
+              <div
+                class="card"
+                style="border-color: #6555ad; background: linear-gradient(145deg, #191b38, #111727)"
+              >
+                <span class="pill" style="background: #473578; color: #e3d5ff">✦ PREMIUM</span>
+                <h2>Premium</h2>
+                <div class="stat-num">Coming Soon</div>
+                <p class="muted">More power for ambitious projects.</p>
+                <hr style="border-color: var(--line)" />
+                <p>✦ AI Auto-Update</p>
+                <p>✦ AI Auto-Add</p>
+                <p>✦ Advanced Code Understanding</p>
+                <p>✦ Advanced Version History</p>
+                <p>✦ Larger project capacity</p>
+                <p>✦ Priority tools & workflows</p>
+                <button class="btn primary" style="width: 100%" id="premiumBtn">
+                  Join the Waitlist
+                </button>
+              </div>
+            </div>
+          </section>
+          <section class="page" id="settings">
+            <div class="heading">
+              <div>
+                <div class="eyebrow">PREFERENCES</div>
+                <h1>Settings</h1>
+                <p>Manage your local workspace preferences.</p>
+              </div>
+            </div>
+            <div class="card">
+              <h3 style="margin-top: 0">Workspace Settings</h3>
+              <div class="toggle-row">
+                <div>
+                  <b>Manual Save Mode</b>
+                  <div class="muted">Changes are not permanently saved until you press Save.</div>
+                </div>
+                <span class="pill">ON</span>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <b>Live Preview</b>
+                  <div class="muted">Refresh preview as you edit code.</div>
+                </div>
+                <input type="checkbox" class="switch" id="liveToggle" checked />
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <b>Local Project Storage</b>
+                  <div class="muted">Project data is stored in this browser on this device.</div>
+                </div>
+                <span class="pill">ACTIVE</span>
+              </div>
+              <button class="btn danger" style="margin-top: 18px" id="clearStorageBtn">
+                Clear Local Workspace
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal">
+        <h2 id="modalTitle">Create project</h2>
+        <p id="modalText">Enter a name for your new project.</p>
+        <input class="field" id="modalInput" placeholder="Project name" />
+        <div class="modal-actions">
+          <button class="btn" id="modalCancel">Cancel</button
+          ><button class="btn primary" id="modalConfirm">Create</button>
+        </div>
+      </div>
+    </div>
+    <script>
+      const starterHTML = `<!DOCTYPE html>  
+<html lang="en">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>My First Website</title>  
+<style>  
+  * { box-sizing: border-box; }  
+  body { margin: 0; font-family: Arial, sans-serif; background: #f4f7fb; color: #182235; }  
+  header { padding: 22px 7%; background: #101b32; color: white; }  
+  .hero { padding: 90px 7%; text-align: center; background: linear-gradient(130deg,#dceaff,#f3eaff); }  
+  .hero h1 { font-size: clamp(32px,6vw,58px); margin: 0 0 14px; }  
+  .hero p { color: #52627a; font-size: 18px; }  
+  .cta { background: #356ff6; color: white; border: 0; padding: 13px 22px; border-radius: 9px; cursor: pointer; }  
+  footer { padding: 25px; text-align: center; color: #64748b; }  
+</style>  
+</head>  
+<body>  
+<header><strong>MY FIRST WEBSITE</strong></header>  
+<main class="hero">  
+  <h1>Your Vision Starts Here.</h1>  
+  <p>Build something amazing with INFINITY Code.</p>  
+  <button class="cta" onclick="document.getElementById('message').textContent='Your journey starts now!'">Get Started</button>  
+  <p id="message"></p>  
+</main>  
+<footer>Created with INFINITY Code ♾️</footer>  
+</body>  
+</html>`;
+const STORE = "infinity_code_workspace_v1";
+      let state = { projects: [], activeId: null, published: [] },
+        currentLang = "html",
+        dirty = false,
+        modalAction = null;
+      function uid() {
+        return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      }
+      function now() {
+        return new Date().toLocaleString();
+      }
+      function loadState() {
+        try {
+          const x = JSON.parse(localStorage.getItem(STORE));
+          if (x && Array.isArray(x.projects)) state = x;
+        } catch (e) {}
+        if (!state.projects.length) {
+          const p = {
+            id: uid(),
+            name: "My First Website",
+            files: {
+              html: starterHTML,
+              css: "/* Add your CSS here */",
+              js: "// Add your JavaScript here",
+            },
+            versions: [],
+            created: now(),
+            updated: now(),
+          };
+          state.projects = [p];
+          state.activeId = p.id;
+          saveState(false);
+          saveVersion(p, "STARTING (Original)", true);
+          saveState(false);
+        }
+        if (!state.activeId || !getProject()) state.activeId = state.projects[0].id;
+      }
+      function saveState(show = true) {
+        localStorage.setItem(STORE, JSON.stringify(state));
+        if (show) toast("Workspace saved locally.");
+      }
+      function getProject() {
+        return state.projects.find((p) => p.id === state.activeId) || state.projects[0];
+      }
+      function saveVersion(p, label, quiet = false) {
+        p.versions = p.versions || [];
+        const n = p.seq ?? p.versions.length;
+        p.seq = n + 1;
+        p.versions.push({
+          id: uid(),
+          label:
+            label ||
+            ["FIRST UPDATE", "SECOND UPDATE", "THIRD UPDATE"][n - 1] ||
+            "UPDATE " + n,
+          files: { ...p.files },
+          date: now(),
+        });
+        p.updated = now();
+        if (quiet) return;
+        saveState(false);
+        dirty = false;
+        updateUI();
+        toast("New version saved successfully.");
+      }
+      function toast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2600);
+      }
+      function escapeHTML(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+        );
+      }
+      function combined(p = getProject()) {
+        return `<!-- HTML -->\n${p.files.html}\n\n<!-- CSS -->\n<style>\n${p.files.css}\n</style>\n\n<!-- JavaScript -->\n<script>\n${p.files.js}\n<\/script>`;
+      }
+      function renderDoc(p = getProject()) {
+        let h = p.files.html || "";
+        if (p.files.css.trim()) {
+          const css = `<style>\n${p.files.css}\n</style>\n`;
+          h = /<\/head>/i.test(h) ? h.replace(/<\/head>/i, () => css + "</head>") : css + h;
+        }
+        if (p.files.js.trim()) {
+          const js = `<script>\n${p.files.js}\n<\/script>\n`;
+          h = /<\/body>/i.test(h) ? h.replace(/<\/body>/i, () => js + "</body>") : h + js;
+        }
+        return h;
+      }
+      function updatePreview() {
+        const p = getProject();
+        if (!p) return;
+        const frame = document.getElementById("preview");
+        frame.srcdoc = renderDoc(p);
+        document.getElementById("lineCount").textContent =
+          document.getElementById("codeEditor").value.split("\n").length + " lines";
+      }
+      function setEditorFromState() {
+        const p = getProject();
+        if (!p) return;
+        document.getElementById("activeProjectName").textContent = p.name;
+        document.getElementById("publishProject").textContent = p.name;
+        document.getElementById("codeEditor").value = p.files[currentLang] || "";
+        document
+          .querySelectorAll("[data-lang]")
+          .forEach((b) => b.classList.toggle("active", b.dataset.lang === currentLang));
+        document.getElementById("saveState").textContent = dirty
+          ? "● Unsaved changes"
+          : "✓ Last saved version";
+        updatePreview();
+      }
+      function updateUI() {
+        const p = getProject();
+        if (!p) return;
+        document.getElementById("statProjects").textContent = state.projects.length;
+        document.getElementById("statVersions").textContent = state.projects.reduce(
+          (n, x) => n + (x.versions || []).length,
+          0,
+        );
+        document.getElementById("statPublished").textContent = new Set(
+          state.published.map((x) => x.project),
+        ).size;
+        document.getElementById("historyProjectTitle").textContent = p.name;
+        document.getElementById("publishProject").textContent = p.name;
+        document.getElementById("publishVersion").textContent = p.versions?.length
+          ? p.versions.at(-1).label
+          : "Not saved yet";
+        document.getElementById("checkSaved").textContent = dirty ? "○" : "✓";
+        renderProjects();
+        renderHistory();
+        setEditorFromState();
+      }
+      function renderProjects() {
+        const rows = state.projects
+          .map(
+            (p) =>
+              `<div class="project"><div class="project-icon">⌘</div><div class="project-info"><b>${escapeHTML(p.name)}</b><small>Updated ${escapeHTML(p.updated || p.created)} · ${(p.versions || []).length} versions</small></div><span class="pill">${p.id === state.activeId ? "ACTIVE" : "SAVED"}</span><button class="btn small" data-open="${p.id}">Open</button></div>`,
+          )
+          .join("");
+        document.getElementById("recentProjects").innerHTML = rows;
+        document.getElementById("allProjects").innerHTML = rows;
+        document.getElementById("projectCount").textContent = state.projects.length + " project(s)";
+      }
+      function renderHistory() {
+        const p = getProject();
+        const el = document.getElementById("versionList");
+        if (!p.versions?.length) {
+          el.innerHTML =
+            '<div class="empty">No saved versions yet. Save your project to create the first snapshot.</div>';
+          return;
+        }
+        el.innerHTML = [...p.versions]
+          .reverse()
+          .map(
+            (v) =>
+              `<div class="version"><div class="project-icon">◷</div><div class="version-main"><b>${escapeHTML(v.label)}</b><small>${escapeHTML(v.date)} · Complete project snapshot</small></div><div class="version-actions"><button class="btn small" data-view="${v.id}">View</button><button class="btn small primary" data-restore="${v.id}">Restore This Version</button><button class="btn small danger" data-delete="${v.id}">Delete</button></div></div>`,
+          )
+          .join("");
+      }
+      function go(page) {
+        document
+          .querySelectorAll(".page")
+          .forEach((x) => x.classList.toggle("active", x.id === page));
+        document
+          .querySelectorAll(".nav button[data-page]")
+          .forEach((x) => x.classList.toggle("active", x.dataset.page === page));
+        document.getElementById("crumbName").textContent =
+          {
+            dashboard: "Dashboard",
+            editor: "Code Editor",
+            projects: "My Projects",
+            history: "Version History",
+            smart: "Smart Intent Search",
+            ai: "AI Assistant",
+            publish: "Publish Website",
+            plans: "Plans & Pricing",
+            settings: "Settings",
+          }[page] || page;
+        document.getElementById("sidebar").classList.remove("open");
+        if (page === "history") renderHistory();
+        if (page === "editor") setEditorFromState();
+        if (page === "publish") updateUI();
+      }
+      function openModal(title, text, placeholder, action) {
+        document.getElementById("modalTitle").textContent = title;
+        document.getElementById("modalText").textContent = text;
+        document.getElementById("modalInput").placeholder = placeholder;
+        document.getElementById("modalInput").value = "";
+        modalAction = action;
+        document.getElementById("modalBackdrop").classList.add("show");
+        document.getElementById("modalInput").focus();
+      }
+      function createProject(name) {
+        const p = {
+          id: uid(),
+          name,
+          files: { html: starterHTML, css: "", js: "" },
+          versions: [],
+          created: now(),
+          updated: now(),
+        };
+        state.projects.push(p);
+        state.activeId = p.id;
+        saveVersion(p, "STARTING (Original)", true);
+        saveState(false);
+        dirty = false;
+        updateUI();
+        go("editor");
+        toast("Project created. Save your edits when ready.");
+      }
+      document.addEventListener("click", (e) => {
+        const nav = e.target.closest("[data-page]");
+        if (nav) go(nav.dataset.page);
+        const dest = e.target.closest("[data-go]");
+        if (dest) go(dest.dataset.go);
+        const open = e.target.closest("[data-open]");
+        if (open) {
+          state.activeId = open.dataset.open;
+          dirty = false;
+          updateUI();
+          go("editor");
+        }
+        const view = e.target.closest("[data-view]");
+        if (view) {
+          const v = getProject().versions.find((x) => x.id === view.dataset.view);
+          if (v) {
+            openModal(
+              "Version snapshot",
+              v.label + " · " + v.date,
+              "Snapshot is read-only",
+              () => {},
+            );
+            document.getElementById("modalInput").value =
+              "Snapshot preview is available through Restore This Version.";
+            document.getElementById("modalInput").disabled = true;
+          }
+        }
+        const restore = e.target.closest("[data-restore]");
+        if (restore) {
+          const v = getProject().versions.find((x) => x.id === restore.dataset.restore);
+          if (
+            v &&
+            confirm("Restore this snapshot into the editor? Existing versions will remain safe.")
+          ) {
+            getProject().files = { ...v.files };
+            dirty = true;
+            saveState(false);
+            updateUI();
+            go("editor");
+            toast("Version restored to editor. Save to create a new version.");
+          }
+        }
+      });
+      document.querySelectorAll("[data-lang]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const p = getProject();
+          p.files[currentLang] = document.getElementById("codeEditor").value;
+          currentLang = b.dataset.lang;
+          setEditorFromState();
+        }),
+      );
+      document.getElementById("codeEditor").addEventListener("input", (e) => {
+        getProject().files[currentLang] = e.target.value;
+        dirty = true;
+        document.getElementById("saveState").textContent = "● Unsaved changes";
+        document.getElementById("lineCount").textContent =
+          e.target.value.split("\n").length + " lines";
+        if (document.getElementById("liveToggle").checked) updatePreview();
+      });
+      document.getElementById("saveBtn").onclick = () => {
+        const p = getProject();
+        p.files[currentLang] = document.getElementById("codeEditor").value;
+        saveVersion(p, p.versions.length === 0 ? "STARTING (Original)" : undefined);
+      };
+      document.getElementById("newUpdateBtn").onclick = () => {
+        if (dirty && !confirm("You have unsaved changes. Continue editing this project?")) return;
+        currentLang = "html";
+        setEditorFromState();
+        go("editor");
+        toast("New update session started. Your previous versions are safe.");
+      };
+      document.getElementById("refreshPreview").onclick = updatePreview;
+      document.getElementById("openPreview").onclick = () => {
+        const w = window.open();
+        if (!w) {
+          toast("Allow pop-ups to open the preview.");
+          return;
+        }
+        const f = w.document.createElement("iframe");
+        f.setAttribute("sandbox", "allow-scripts allow-forms allow-modals");
+        f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0";
+        f.srcdoc = renderDoc();
+        w.document.body.appendChild(f);
+      };
+      document.getElementById("formatBtn").onclick = () => {
+        toast("Basic formatting is not included in this prototype. Use your preferred formatter.");
+      };
+      document.getElementById("downloadCodeBtn").onclick = () => {
+        const blob = new Blob([renderDoc()], { type: "text/html" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download =
+          (getProject().name.replace(/[^a-z0-9-]/gi, "-") || "infinity-project") + ".html";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        toast("HTML export downloaded.");
+      };
+      document.getElementById("clearBtn").onclick = () => {
+        if (
+          confirm(
+            "Clear the current editor file? Save your project first if you want to keep a snapshot.",
+          )
+        ) {
+          document.getElementById("codeEditor").value = "";
+          getProject().files[currentLang] = "";
+          dirty = true;
+          updatePreview();
+        }
+      };
+      document.getElementById("searchIntentBtn").onclick = () => {
+        const q = document.getElementById("intentInput").value.trim().toLowerCase();
+        const p = getProject();
+        if (!q) {
+          toast("Enter what you want to find.");
+          return;
+        }
+        const terms = q.split(/[^a-z0-9$-]+/).filter((x) => x.length > 2);
+        const matches = [];
+        for (const [lang, code] of Object.entries(p.files)) {
+          const lines = code.split("\n");
+          lines.forEach((line, i) => {
+            if (
+              terms.some((t) => line.toLowerCase().includes(t)) ||
+              line.toLowerCase().includes(q)
+            ) {
+              matches.push({ lang, line: i + 1, text: line.trim().slice(0, 180) });
+            }
+          });
+        }
+        const out = document.getElementById("searchResults");
+        if (!matches.length) {
+          out.innerHTML =
+            '<div class="empty">No direct text match found. Try a shorter keyword such as “background”, “header” or “function”.</div>';
+          return;
+        }
+        out.innerHTML = matches
+          .slice(0, 50)
+          .map(
+            (m) =>
+              `<div class="result"><div style="display:flex;justify-content:space-between"><b>${m.lang.toUpperCase()} · Line ${m.line}</b><button class="btn small" data-jump="${m.lang}:${m.line}">Open in Editor</button></div><code>${escapeHTML(m.text || "(blank line)")}</code></div>`,
+          )
+          .join("");
+      };
+      document.addEventListener("click", (e) => {
+        const j = e.target.closest("[data-jump]");
+        if (j) {
+          const [lang, line] = j.dataset.jump.split(":");
+          currentLang = lang;
+          setEditorFromState();
+          go("editor");
+          const ta = document.getElementById("codeEditor");
+          const lines = ta.value.split("\n");
+          let pos = 0;
+          for (let i = 0; i < Number(line) - 1; i++) pos += (lines[i] || "").length + 1;
+          ta.focus();
+          ta.setSelectionRange(pos, pos + (lines[Number(line) - 1] || "").length);
+          toast("Matching line selected.");
+        }
+      });
+      document.getElementById("replaceBtn").onclick = () => {
+        const code = document.getElementById("replaceCode").value.trim();
+        if (!code) {
+          toast("Paste replacement code first.");
+          return;
+        }
+        const p = getProject();
+        const old = prompt("Enter a unique text or phrase from the existing code to replace:");
+        if (!old) return;
+        let found = false;
+        for (const lang of ["html", "css", "js"])
+          if (p.files[lang].includes(old)) {
+            p.files[lang] = p.files[lang].replace(old, code);
+            currentLang = lang;
+            found = true;
+            break;
+          }
+        if (found) {
+          dirty = true;
+          setEditorFromState();
+          toast("First matching section replaced. Review before saving.");
+        } else toast("Could not find that exact text. No changes made.");
+      };
+      document.getElementById("addBtn").onclick = () => {
+        const code = document.getElementById("addCode").value.trim();
+        if (!code) {
+          toast("Paste the new code first.");
+          return;
+        }
+        const p = getProject();
+        p.files.html +=
+          "\n\n<!-- Added section -->\
+\n" + code;
+        currentLang = "html";
+        dirty = true;
+        setEditorFromState();
+        toast("Code added at the end of the HTML file. Review placement before saving.");
+      };
+      document.getElementById("publishBtn").onclick = () => {
+        if (dirty) {
+          toast("Save your latest changes before publishing.");
+          return;
+        }
+        const p = getProject();
+        state.published = state.published || [];
+        state.published.push({
+          project: p.name,
+          date: now(),
+          version: p.versions.at(-1)?.label || "Unsaved",
+        });
+        saveState(false);
+        updateUI();
+        toast("Demo publish recorded. Connect a hosting provider for a public URL.");
+      };
+      document.getElementById("premiumBtn").onclick = () =>
+        toast("Premium waitlist will be available after account services are connected.");
+      document.getElementById("newProjectBtn").onclick = document.getElementById(
+        "newProjectBtn2",
+      ).onclick = () =>
+        openModal(
+          "Create a new project",
+          "Give your website project a name.",
+          "e.g. My Portfolio",
+          (name) => {
+            if (name.trim()) createProject(name.trim());
+          },
+        );
+      document.getElementById("modalCancel").onclick = () => {
+        document.getElementById("modalBackdrop").classList.remove("show");
+        document.getElementById("modalInput").disabled = false;
+      };
+      document.getElementById("modalConfirm").onclick = () => {
+        const value = document.getElementById("modalInput").value;
+        document.getElementById("modalBackdrop").classList.remove("show");
+        document.getElementById("modalInput").disabled = false;
+        if (modalAction) modalAction(value);
+      };
+      document.getElementById("menuBtn").onclick = () =>
+        document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("liveToggle").onchange = () => {
+        if (document.getElementById("liveToggle").checked) updatePreview();
+      };
+      document.getElementById("clearStorageBtn").onclick = () => {
+        if (
+          confirm(
+            "This permanently clears this browser’s INFINITY Code workspace. Export anything you need first.",
+          )
+        ) {
+          localStorage.removeItem(STORE);
+          location.reload();
+        }
+      };
+      document.addEventListener("click", (e) => {
+        const del = e.target.closest("[data-delete]");
+        if (!del) return;
+        const p = getProject();
+        const v = p.versions.find((x) => x.id === del.dataset.delete);
+        if (!v || !confirm(`Delete "${v.label}" permanently?`)) return;
+        p.seq = p.seq ?? p.versions.length;
+        p.versions = p.versions.filter((x) => x.id !== v.id);
+        saveState(false);
+        updateUI();
+        toast("Version deleted.");
+      });
+      let installPrompt = null;
+      const installBtn = document.createElement("button");
+      installBtn.className = "btn small primary";
+      installBtn.textContent = "⬇ Download App";
+      document.querySelector(".top-actions").prepend(installBtn);
+      if (matchMedia("(display-mode: standalone)").matches) installBtn.hidden = true;
+      window.addEventListener("appinstalled", () => {
+        installBtn.hidden = true;
+        toast("App installed.");
+      });
+      loadState();
+      updateUI();
+      go("dashboard");
+    </script>
+
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
+    </script>
+  </body>
+</html>

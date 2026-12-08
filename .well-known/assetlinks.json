@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.officialinfinityofinfinity_pixel.twa",
+      "sha256_cert_fingerprints": [
+        "B4:C7:5B:37:95:72:8E:78:9E:40:2E:EB:AA:85:F8:BC:D8:E7:83:18:A7:51:06:B8:F9:DE:A7:96:D9:32:D2:B7"
+      ]
+    }
+  }
+]

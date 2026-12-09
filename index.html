@@ -658,6 +658,7 @@
 <footer>Created with INFINITY Code ♾️</footer>  
 </body>  
 </html>`;
+
 const STORE = "infinity_code_workspace_v1";
       let state = { projects: [], activeId: null, published: [] },
         currentLang = "html",
@@ -1153,5 +1154,69 @@ const STORE = "infinity_code_workspace_v1";
         navigator.serviceWorker.register("sw.js").catch(() => {});
       }
     </script>
+    <script>
+(function() {
+  const WORKER_URL = "https://infinity-ai" + ".officialinfinityofinfinity.workers.dev";
+
+  async function callInfinityAI(promptText, mode) {
+    const res = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: mode + ": " + promptText })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    return data.reply.replace(/```html|```css|```javascript|```js|```/g, "").trim();
+  }
+
+  document.addEventListener("click", async function(e) {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const label = btn.innerText.trim();
+
+    if (label.includes("Add to Project") || label.includes("Apply Replacement")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      const card = btn.closest("div, section") || document;
+      const inputBox = card.querySelector("textarea, input[type='text']");
+      const userPrompt = inputBox ? inputBox.value.trim() : "";
+
+      if (!userPrompt) {
+        alert("Please describe what you want AI to build first!");
+        return;
+      }
+
+      const oldText = btn.innerText;
+      btn.innerText = "AI Thinking...";
+      btn.disabled = true;
+
+      try {
+        const aiCode = await callInfinityAI(userPrompt, label);
+        const allTextareas = Array.from(document.querySelectorAll("textarea"));
+        const codeEditor = allTextareas.find(t => t !== inputBox);
+
+        if (codeEditor) {
+          if (label.includes("Add to Project")) {
+            codeEditor.value += "\n\n" + aiCode;
+          } else {
+            codeEditor.value = aiCode;
+          }
+          codeEditor.dispatchEvent(new Event("input", { bubbles: true }));
+          alert("INFINITY AI updated your code! Check Code Editor & Live Preview.");
+        } else {
+          navigator.clipboard.writeText(aiCode);
+          alert("AI Code generated and copied to clipboard!");
+        }
+      } catch (err) {
+        alert("AI Error: " + err.message);
+      } finally {
+        btn.innerText = oldText;
+        btn.disabled = false;
+      }
+    }
+  }, true);
+})();
+</script>
   </body>
 </html>

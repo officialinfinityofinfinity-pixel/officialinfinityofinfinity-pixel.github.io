@@ -2138,7 +2138,7 @@ done();}catch(e){fail(e)}`,
       document.querySelector(".top-actions").prepend(apkBtn);
       if (matchMedia("(display-mode: standalone)").matches) apkBtn.remove();
       /* ---------- Sign in with Google ---------- */
-      const GOOGLE_CLIENT_ID = "PASTE_YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
+      const GOOGLE_CLIENT_ID = "988353492852-df7t5kfoi6nlai9odnu8k953epe8mgn3.apps.googleusercontent.com";
       const AI_URL = "https://infinity-ai.officialinfinityofinfinity.workers.dev";
       function readSession() {
         try {
@@ -2842,7 +2842,7 @@ done();}catch(e){fail(e)}`,
               return say("Cancelled.");
           } else throw new Error("GitHub error: " + ((rp.json && rp.json.message) || rp.status));
           const branch = (rp.json && rp.json.default_branch) || "main";
-          say("Uploading your website…");
+   say("Uploading your website…");
           const ex = await gh(
             "/repos/" + owner + "/" + repo + "/contents/index.html?ref=" + branch,
           );

@@ -8,135 +8,1002 @@
     <link rel="apple-touch-icon" href="icon.png" />
     <title>INFINITY Code — Your Code. Your Vision.</title>
     <style>
-      :root { --bg: #080b14; --panel: #101624; --panel2: #0c1220; --line: #202b40; --text: #edf3ff; --muted: #8b9ab3; --blue: #579bff; --cyan: #55e2e8; --purple: #9c7bff; --green: #43d6a0; --red: #ff7185; --shadow: 0 18px 55px #0006; }
-      * { box-sizing: border-box; }
-      body { margin: 0; background: radial-gradient(ellipse at 12% -10%, #17264a 0, transparent 36%), radial-gradient(ellipse at 100% 0%, #21153f 0, transparent 30%), var(--bg); color: var(--text); font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; min-height: 100vh; }
-      button, input, textarea, select { font: inherit; }
-      button { cursor: pointer; color: inherit; }
-      .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
-      .sidebar { background: #090e19d9; border-right: 1px solid var(--line); padding: 22px 16px; display: flex; flex-direction: column; gap: 24px; position: sticky; top: 0; height: 100vh; }
-      .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px; }
-      .logo { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg, #347dff, #9b6bff); font-size: 24px; font-weight: 800; box-shadow: 0 7px 25px #477eff55; }
-      .brand strong { font-size: 16px; letter-spacing: 0.08em; }
-      .brand small { display: block; color: var(--muted); font-size: 10px; letter-spacing: 0.12em; }
-      .nav-label { font-size: 10px; color: #66748d; font-weight: 800; letter-spacing: 0.15em; padding: 0 11px; margin-bottom: 8px; }
-      .nav { display: grid; gap: 5px; }
-      .nav button { border: 0; background: transparent; color: #9eacc3; padding: 11px 12px; border-radius: 10px; text-align: left; display: flex; gap: 12px; align-items: center; }
-      .nav button:hover, .nav button.active { background: linear-gradient(90deg, #244b854d, #6d4b9b22); color: #fff; }
-      .nav .ico { width: 19px; text-align: center; font-size: 16px; }
-      .side-bottom { margin-top: auto; }
-      .plan { border: 1px solid #31476a; background: linear-gradient(145deg, #14243c, #19172f); border-radius: 15px; padding: 15px; }
-      .plan b { display: block; margin-bottom: 5px; }
-      .plan p { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
-      .main { min-width: 0; }
-      .topbar { height: 72px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; background: #090e19a8; backdrop-filter: blur(16px); position: sticky; top: 0; z-index: 5; }
-      .crumb { color: var(--muted); }
-      .crumb b { color: var(--text); }
-      .top-actions { display: flex; align-items: center; gap: 10px; }
-      .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #337dff, #a06dff); font-weight: 800; }
-      .content { padding: 28px 30px 50px; max-width: 1600px; margin: auto; }
-      .page { display: none; }
-      .page.active { display: block; }
-      .eyebrow { color: var(--cyan); font-size: 11px; letter-spacing: 0.16em; font-weight: 800; text-transform: uppercase; }
-      .heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
-      .heading h1 { font-size: clamp(25px, 3vw, 34px); margin: 5px 0 6px; letter-spacing: -0.04em; }
-      .heading p { color: var(--muted); margin: 0; }
-      .btn { border: 1px solid var(--line); background: #151e2e; padding: 9px 14px; border-radius: 9px; font-weight: 650; transition: 0.2s; }
-      .btn:hover { border-color: #5d8ed2; transform: translateY(-1px); }
-      .btn.primary { background: linear-gradient(110deg, #347df4, #7658e9); border: 0; box-shadow: 0 7px 22px #426ff044; }
-      .btn.success { background: #153c35; border-color: #236d5b; color: #7af0c0; }
-      .btn.danger { color: #ff9aa8; }
-      .btn.small { padding: 7px 10px; font-size: 12px; }
-      .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
-      .grid { display: grid; gap: 16px; }
-      .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 20px; }
-      .card { background: linear-gradient(145deg, #121b2b, #0e1522); border: 1px solid var(--line); border-radius: 15px; padding: 18px; box-shadow: var(--shadow); }
-      .stat-top { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
-      .stat-icon { width: 34px; height: 34px; border-radius: 10px; background: #243d66; display: grid; place-items: center; color: #9fc5ff; }
-      .stat-num { font-size: 27px; font-weight: 800; margin: 13px 0 2px; letter-spacing: -0.04em; }
-      .stat-note { font-size: 11px; color: #71819b; }
-      .dashboard-grid { grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.8fr); }
-      .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-      .section-title h2 { font-size: 16px; margin: 0; }
-      .muted { color: var(--muted); }
-      .project-list { display: grid; gap: 10px; }
-      .project { display: flex; align-items: center; gap: 13px; padding: 13px; border: 1px solid #202c40; background: #0d1523; border-radius: 12px; }
-      .project-icon { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg, #214d87, #553c83); display: grid; place-items: center; font-size: 19px; }
-      .project-info { min-width: 0; flex: 1; }
-      .project-info b { display: block; }
-      .project-info small { color: var(--muted); }
-      .pill { font-size: 10px; padding: 4px 8px; border-radius: 30px; background: #1b2d43; color: #9dc4ff; border: 1px solid #2c4565; }
-      .quick-grid { grid-template-columns: repeat(2, 1fr); }
-      .quick { padding: 15px; border-radius: 12px; border: 1px solid var(--line); background: #0d1523; text-align: left; }
-      .quick:hover { border-color: #5586d0; }
-      .quick strong { display: block; margin: 7px 0 3px; }
-      .quick small { color: var(--muted); }
-      .editor-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr); gap: 16px; align-items: stretch; }
-      .editor-card { padding: 0; overflow: hidden; }
-      .panel-head { padding: 13px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #111a29; }
-      .panel-head strong { font-size: 13px; }
-      .tabs { display: flex; gap: 5px; }
-      .tab { background: transparent; border: 0; padding: 7px 10px; border-radius: 7px; color: var(--muted); font-size: 12px; }
-      .tab.active { background: #243d62; color: #fff; }
-      .editor-toolbar { display: flex; gap: 7px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-      .code-area { width: 100%; min-height: 420px; resize: vertical; border: 0; outline: 0; background: #090f1b; color: #b9d6ff; padding: 17px; font: 12px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 2; }
-      .preview-frame { width: 100%; height: 480px; border: 0; background: #fff; }
-      .preview-foot { padding: 9px 13px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; }
-      .field { width: 100%; background: #0a1220; border: 1px solid #29364c; color: var(--text); padding: 11px 12px; border-radius: 9px; outline: none; }
-      .field:focus { border-color: #5b95ed; box-shadow: 0 0 0 3px #478cff1a; }
-      .search-row { display: flex; gap: 9px; margin-bottom: 13px; }
-      .result { padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #0c1422; margin-top: 9px; }
-      .result code { color: #8fc5ff; font-size: 12px; }
-      .result small { display: block; color: var(--muted); margin-top: 4px; }
-      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .feature { padding: 20px; }
-      .feature h3 { margin: 8px 0 5px; }
-      .feature p { color: var(--muted); font-size: 12px; margin: 0 0 14px; }
-      .two-col { grid-template-columns: 1fr 1fr; }
-      .version { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: #0c1422; margin-top: 9px; }
-      .version-main { flex: 1; min-width: 0; }
-      .version-main b { display: block; }
-      .version-main small { color: var(--muted); }
-      .version-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-      .empty { padding: 30px; text-align: center; color: var(--muted); border: 1px dashed #34445d; border-radius: 12px; }
-      .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--line); }
-      .switch { accent-color: #628fff; width: 17px; height: 17px; }
-      .toast { position: fixed; right: 22px; bottom: 22px; background: #17283c; border: 1px solid #42618a; padding: 12px 16px; border-radius: 10px; box-shadow: var(--shadow); z-index: 20; opacity: 0; transform: translateY(12px); transition: 0.25s; pointer-events: none; }
-      .toast.show { opacity: 1; transform: translateY(0); }
-      .modal-backdrop { display: none; position: fixed; inset: 0; background: #0009; z-index: 30; place-items: center; padding: 18px; }
-      .modal-backdrop.show { display: grid; }
-      .modal { width: min(480px, 100%); background: #111a2a; border: 1px solid #354761; border-radius: 16px; padding: 21px; box-shadow: var(--shadow); }
-      .modal h2 { margin: 0 0 8px; }
-      .modal p { color: var(--muted); font-size: 13px; }
-      .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-      .mobile-menu { display: none; }
+      :root {
+        --bg: #080b14;
+        --panel: #101624;
+        --panel2: #0c1220;
+        --line: #202b40;
+        --text: #edf3ff;
+        --muted: #8b9ab3;
+        --blue: #579bff;
+        --cyan: #55e2e8;
+        --purple: #9c7bff;
+        --green: #43d6a0;
+        --red: #ff7185;
+        --shadow: 0 18px 55px #0006;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 12% -10%, #17264a 0, transparent 36%),
+          radial-gradient(ellipse at 100% 0%, #21153f 0, transparent 30%), var(--bg);
+        color: var(--text);
+        font:
+          14px/1.5 Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+        min-height: 100vh;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        color: inherit;
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+      .sidebar {
+        background: #090e19d9;
+        border-right: 1px solid var(--line);
+        padding: 22px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 2px 8px;
+      }
+      .logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #347dff, #9b6bff);
+        font-size: 24px;
+        font-weight: 800;
+        box-shadow: 0 7px 25px #477eff55;
+      }
+      .brand strong {
+        font-size: 16px;
+        letter-spacing: 0.08em;
+      }
+      .brand small {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        letter-spacing: 0.12em;
+      }
+      .nav-label {
+        font-size: 10px;
+        color: #66748d;
+        font-weight: 800;
+        letter-spacing: 0.15em;
+        padding: 0 11px;
+        margin-bottom: 8px;
+      }
+      .nav {
+        display: grid;
+        gap: 5px;
+      }
+      .nav button {
+        border: 0;
+        background: transparent;
+        color: #9eacc3;
+        padding: 11px 12px;
+        border-radius: 10px;
+        text-align: left;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .nav button:hover,
+      .nav button.active {
+        background: linear-gradient(90deg, #244b854d, #6d4b9b22);
+        color: #fff;
+      }
+      .nav .ico {
+        width: 19px;
+        text-align: center;
+        font-size: 16px;
+      }
+      .side-bottom {
+        margin-top: auto;
+      }
+      .plan {
+        border: 1px solid #31476a;
+        background: linear-gradient(145deg, #14243c, #19172f);
+        border-radius: 15px;
+        padding: 15px;
+      }
+      .plan b {
+        display: block;
+        margin-bottom: 5px;
+      }
+      .plan p {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0 0 12px;
+      }
+      .main {
+        min-width: 0;
+      }
+      .topbar {
+        height: 72px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 30px;
+        background: #090e19a8;
+        backdrop-filter: blur(16px);
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      .crumb {
+        color: var(--muted);
+      }
+      .crumb b {
+        color: var(--text);
+      }
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #337dff, #a06dff);
+        font-weight: 800;
+      }
+      .content {
+        padding: 28px 30px 50px;
+        max-width: 1600px;
+        margin: auto;
+      }
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+      }
+      .eyebrow {
+        color: var(--cyan);
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+      .heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+      .heading h1 {
+        font-size: clamp(25px, 3vw, 34px);
+        margin: 5px 0 6px;
+        letter-spacing: -0.04em;
+      }
+      .heading p {
+        color: var(--muted);
+        margin: 0;
+      }
+      .btn {
+        border: 1px solid var(--line);
+        background: #151e2e;
+        padding: 9px 14px;
+        border-radius: 9px;
+        font-weight: 650;
+        transition: 0.2s;
+      }
+      .btn:hover {
+        border-color: #5d8ed2;
+        transform: translateY(-1px);
+      }
+      .btn.primary {
+        background: linear-gradient(110deg, #347df4, #7658e9);
+        border: 0;
+        box-shadow: 0 7px 22px #426ff044;
+      }
+      .btn.success {
+        background: #153c35;
+        border-color: #236d5b;
+        color: #7af0c0;
+      }
+      .btn.danger {
+        color: #ff9aa8;
+      }
+      .btn.small {
+        padding: 7px 10px;
+        font-size: 12px;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-bottom: 20px;
+      }
+      .card {
+        background: linear-gradient(145deg, #121b2b, #0e1522);
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        padding: 18px;
+        box-shadow: var(--shadow);
+      }
+      .stat-top {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .stat-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: #243d66;
+        display: grid;
+        place-items: center;
+        color: #9fc5ff;
+      }
+      .stat-num {
+        font-size: 27px;
+        font-weight: 800;
+        margin: 13px 0 2px;
+        letter-spacing: -0.04em;
+      }
+      .stat-note {
+        font-size: 11px;
+        color: #71819b;
+      }
+      .dashboard-grid {
+        grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.8fr);
+      }
+      .section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+      .section-title h2 {
+        font-size: 16px;
+        margin: 0;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .project-list {
+        display: grid;
+        gap: 10px;
+      }
+      .project {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 13px;
+        border: 1px solid #202c40;
+        background: #0d1523;
+        border-radius: 12px;
+      }
+      .project-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #214d87, #553c83);
+        display: grid;
+        place-items: center;
+        font-size: 19px;
+      }
+      .project-info {
+        min-width: 0;
+        flex: 1;
+      }
+      .project-info b {
+        display: block;
+      }
+      .project-info small {
+        color: var(--muted);
+      }
+      .pill {
+        font-size: 10px;
+        padding: 4px 8px;
+        border-radius: 30px;
+        background: #1b2d43;
+        color: #9dc4ff;
+        border: 1px solid #2c4565;
+      }
+      .quick-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .quick {
+        padding: 15px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: #0d1523;
+        text-align: left;
+      }
+      .quick:hover {
+        border-color: #5586d0;
+      }
+      .quick strong {
+        display: block;
+        margin: 7px 0 3px;
+      }
+      .quick small {
+        color: var(--muted);
+      }
+      .editor-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+        gap: 16px;
+        align-items: stretch;
+      }
+      .editor-card {
+        padding: 0;
+        overflow: hidden;
+      }
+      .panel-head {
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: #111a29;
+      }
+      .panel-head strong {
+        font-size: 13px;
+      }
+      .tabs {
+        display: flex;
+        gap: 5px;
+      }
+      .tab {
+        background: transparent;
+        border: 0;
+        padding: 7px 10px;
+        border-radius: 7px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .tab.active {
+        background: #243d62;
+        color: #fff;
+      }
+      .editor-toolbar {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .code-area {
+        width: 100%;
+        min-height: 420px;
+        resize: vertical;
+        border: 0;
+        outline: 0;
+        background: #090f1b;
+        color: #b9d6ff;
+        padding: 17px;
+        font:
+          12px/1.65 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+        tab-size: 2;
+      }
+      .preview-frame {
+        width: 100%;
+        height: 480px;
+        border: 0;
+        background: #fff;
+      }
+      .preview-foot {
+        padding: 9px 13px;
+        color: var(--muted);
+        font-size: 11px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+      }
+      .field {
+        width: 100%;
+        background: #0a1220;
+        border: 1px solid #29364c;
+        color: var(--text);
+        padding: 11px 12px;
+        border-radius: 9px;
+        outline: none;
+      }
+      .field:focus {
+        border-color: #5b95ed;
+        box-shadow: 0 0 0 3px #478cff1a;
+      }
+      .search-row {
+        display: flex;
+        gap: 9px;
+        margin-bottom: 13px;
+      }
+      .result {
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #0c1422;
+        margin-top: 9px;
+      }
+      .result code {
+        color: #8fc5ff;
+        font-size: 12px;
+      }
+      .result small {
+        display: block;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .feature {
+        padding: 20px;
+      }
+      .feature h3 {
+        margin: 8px 0 5px;
+      }
+      .feature p {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0 0 14px;
+      }
+      .two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+      .version {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: #0c1422;
+        margin-top: 9px;
+      }
+      .version-main {
+        flex: 1;
+        min-width: 0;
+      }
+      .version-main b {
+        display: block;
+      }
+      .version-main small {
+        color: var(--muted);
+      }
+      .version-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .empty {
+        padding: 30px;
+        text-align: center;
+        color: var(--muted);
+        border: 1px dashed #34445d;
+        border-radius: 12px;
+      }
+      .toggle-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .switch {
+        accent-color: #628fff;
+        width: 17px;
+        height: 17px;
+      }
+      .toast {
+        position: fixed;
+        right: 22px;
+        bottom: 22px;
+        background: #17283c;
+        border: 1px solid #42618a;
+        padding: 12px 16px;
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        z-index: 20;
+        opacity: 0;
+        transform: translateY(12px);
+        transition: 0.25s;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: #0009;
+        z-index: 30;
+        place-items: center;
+        padding: 18px;
+      }
+      .modal-backdrop.show {
+        display: grid;
+      }
+      .modal {
+        width: min(480px, 100%);
+        background: #111a2a;
+        border: 1px solid #354761;
+        border-radius: 16px;
+        padding: 21px;
+        box-shadow: var(--shadow);
+      }
+      .modal h2 {
+        margin: 0 0 8px;
+      }
+      .modal p {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 18px;
+      }
+      .mobile-menu {
+        display: none;
+      }
       @media (max-width: 1050px) {
-        .app { grid-template-columns: 210px minmax(0, 1fr); }
-        .stats { grid-template-columns: repeat(2, 1fr); }
-        .editor-layout { grid-template-columns: 1fr; }
-        .preview-frame { height: 420px; }
+        .app {
+          grid-template-columns: 210px minmax(0, 1fr);
+        }
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .editor-layout {
+          grid-template-columns: 1fr;
+        }
+        .preview-frame {
+          height: 420px;
+        }
       }
       @media (max-width: 720px) {
-        .app { display: block; }
-        .sidebar { position: fixed; z-index: 15; left: -270px; top: 0; width: 250px; transition: 0.25s; box-shadow: var(--shadow); }
-        .sidebar.open { left: 0; }
-        .topbar { height: 62px; padding: 0 15px; }
-        .mobile-menu { display: inline-flex; }
-        .content { padding: 22px 14px 40px; }
-        .heading { flex-direction: column; }
-        .stats { gap: 10px; }
-        .stat-num { font-size: 23px; }
-        .dashboard-grid, .two-col, .feature-grid { grid-template-columns: 1fr; }
-        .editor-layout { grid-template-columns: minmax(0, 1fr); }
-        .code-area { min-height: 350px; }
-        .preview-frame { height: 390px; }
-        .top-actions .hide-mobile { display: none; }
-        .version { align-items: flex-start; flex-wrap: wrap; }
-        .version-actions { width: 100%; }
+        .app {
+          display: block;
+        }
+        .sidebar {
+          position: fixed;
+          z-index: 15;
+          left: -270px;
+          top: 0;
+          width: 250px;
+          transition: 0.25s;
+          box-shadow: var(--shadow);
+        }
+        .sidebar.open {
+          left: 0;
+        }
+        .topbar {
+          height: 62px;
+          padding: 0 15px;
+        }
+        .mobile-menu {
+          display: inline-flex;
+        }
+        .content {
+          padding: 22px 14px 40px;
+        }
+        .heading {
+          flex-direction: column;
+        }
+        .stats {
+          gap: 10px;
+        }
+        .stat-num {
+          font-size: 23px;
+        }
+        .dashboard-grid,
+        .two-col,
+        .feature-grid {
+          grid-template-columns: 1fr;
+        }
+        .editor-layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .code-area {
+          min-height: 350px;
+        }
+        .preview-frame {
+          height: 390px;
+        }
+        .top-actions .hide-mobile {
+          display: none;
+        }
+        .version {
+          align-items: flex-start;
+          flex-wrap: wrap;
+        }
+        .version-actions {
+          width: 100%;
+        }
+      }
+
+      body.locked .app {
+        display: none;
+      }
+      #loginScreen {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        overflow: hidden;
+        background: #05070f;
+        padding: 20px;
+      }
+      body.locked #loginScreen {
+        display: flex;
+      }
+      .lg-grid {
+        position: absolute;
+        inset: -40% -30% -10% -30%;
+        background-image:
+          linear-gradient(#3b6dff33 1px, transparent 1px),
+          linear-gradient(90deg, #3b6dff33 1px, transparent 1px);
+        background-size: 48px 48px;
+        transform: perspective(500px) rotateX(62deg);
+        animation: gridMove 6s linear infinite;
+        -webkit-mask-image: linear-gradient(to top, #000 20%, transparent 85%);
+        mask-image: linear-gradient(to top, #000 20%, transparent 85%);
+      }
+      @keyframes gridMove {
+        to {
+          background-position: 0 48px;
+        }
+      }
+      .lg-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(70px);
+        opacity: 0.55;
+        animation: floatOrb 9s ease-in-out infinite;
+      }
+      .lg-orb.o1 {
+        width: 300px;
+        height: 300px;
+        background: #347dff;
+        top: -60px;
+        left: -80px;
+      }
+      .lg-orb.o2 {
+        width: 260px;
+        height: 260px;
+        background: #9b6bff;
+        bottom: -50px;
+        right: -60px;
+        animation-delay: -3s;
+      }
+      .lg-orb.o3 {
+        width: 180px;
+        height: 180px;
+        background: #22d3ee;
+        top: 40%;
+        left: 55%;
+        animation-delay: -6s;
+        opacity: 0.3;
+      }
+      @keyframes floatOrb {
+        50% {
+          transform: translate(30px, -40px) scale(1.15);
+        }
+      }
+      .lg-card {
+        position: relative;
+        width: min(380px, 100%);
+        padding: 30px 24px 24px;
+        border-radius: 24px;
+        text-align: center;
+        background: linear-gradient(160deg, #0f1830cc, #0a1020cc);
+        border: 1px solid #3d5ea899;
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+        box-shadow:
+          0 0 0 1px #ffffff10 inset,
+          0 25px 80px #000a,
+          0 0 60px #3b6dff33;
+      }
+      .lg-logo {
+        width: 84px;
+        height: 84px;
+        margin: 0 auto 14px;
+        border-radius: 24px;
+        display: grid;
+        place-items: center;
+        font-size: 48px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #347dff, #9b6bff);
+        box-shadow: 0 0 40px #5b7bff88;
+        animation: pulseLogo 3s ease-in-out infinite;
+        overflow: hidden;
+      }
+      .lg-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      @keyframes pulseLogo {
+        50% {
+          box-shadow: 0 0 70px #8b6bffaa;
+        }
+      }
+      .lg-card h1 {
+        margin: 0;
+        font-size: 26px;
+        letter-spacing: 0.14em;
+      }
+      .lg-card h1 span {
+        background: linear-gradient(90deg, #70b6ff, #b18aff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .lg-tag {
+        margin: 6px 0 0;
+        color: #8fb0ff;
+        letter-spacing: 0.2em;
+        font-size: 11px;
+        text-transform: uppercase;
+      }
+      .lg-line {
+        height: 1px;
+        margin: 20px auto;
+        width: 70%;
+        background: linear-gradient(90deg, transparent, #5b8dff, transparent);
+      }
+      .lg-sub {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0 0 16px;
+      }
+      #gBtn {
+        display: flex;
+        justify-content: center;
+        min-height: 44px;
+      }
+      .lg-msg {
+        margin-top: 12px;
+        font-size: 12px;
+        color: #ffb4bf;
+        min-height: 16px;
+      }
+      .lg-feats {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 18px;
+      }
+      .lg-feats span {
+        font-size: 11px;
+        color: #9dc4ff;
+        border: 1px solid #2c4565;
+        background: #1b2d4366;
+        padding: 4px 9px;
+        border-radius: 30px;
+      }
+      .lg-foot {
+        position: relative;
+        margin-top: 18px;
+        font-size: 11px;
+        color: #6b7b96;
+        text-align: center;
+      }
+      .chat {
+        height: 46vh;
+        min-height: 260px;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 4px 2px 10px;
+      }
+      .bub {
+        max-width: 94%;
+        padding: 10px 12px;
+        border-radius: 14px;
+        font-size: 13px;
+        word-break: break-word;
+      }
+      .bub.user {
+        align-self: flex-end;
+        background: linear-gradient(110deg, #347df4, #7658e9);
+        white-space: pre-wrap;
+      }
+      .bub.ai {
+        align-self: flex-start;
+        background: #0c1422;
+        border: 1px solid var(--line);
+      }
+      .bub.err {
+        border-color: #7a3340;
+        color: #ffb4bf;
+      }
+      .atxt {
+        white-space: pre-wrap;
+        margin: 4px 0;
+      }
+      .codeblk {
+        margin: 8px 0;
+        border: 1px solid #29364c;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .codehead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        padding: 6px 8px;
+        background: #111a29;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .codeblk pre {
+        margin: 0;
+        padding: 10px;
+        max-height: 260px;
+        overflow: auto;
+        background: #090f1b;
+        color: #b9d6ff;
+        font:
+          12px/1.55 ui-monospace,
+          Consolas,
+          monospace;
+        white-space: pre;
+      }
+      .ai-row {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        margin-top: 10px;
+      }
+      .ai-row textarea {
+        flex: 1;
+        resize: none;
+      }
+      .btn.mic {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        padding: 0;
+        font-size: 18px;
+        flex: none;
+      }
+      .btn.mic.rec {
+        background: #7a1f2d;
+        border-color: #ff7185;
+        animation: pulseMic 1s infinite;
+      }
+      @keyframes pulseMic {
+        50% {
+          box-shadow: 0 0 0 8px #ff718533;
+        }
+      }
+      .chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+      .ai-opts {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-top: 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .ai-opts select {
+        width: auto;
+        padding: 5px 8px;
+      }
+      .acc {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .acc-av {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #337dff, #a06dff) center / cover;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 20px;
+        flex: none;
+      }
+      .modal pre {
+        max-height: 50vh;
+        overflow: auto;
+        background: #0a1220;
+        border: 1px solid #29364c;
+        border-radius: 9px;
+        padding: 10px;
+        font:
+          12px/1.5 ui-monospace,
+          Consolas,
+          monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: #b9d6ff;
+        margin: 0;
       }
     </style>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
-  <body>
+  <body class="locked">
+    <div id="loginScreen">
+      <div class="lg-grid"></div>
+      <div class="lg-orb o1"></div>
+      <div class="lg-orb o2"></div>
+      <div class="lg-orb o3"></div>
+      <div class="lg-card">
+        <div class="lg-logo">
+          <img src="icon.png" alt="" onerror="this.replaceWith(document.createTextNode('∞'))" />
+        </div>
+        <h1>INFINITY <span>CODE</span></h1>
+        <p class="lg-tag">Your Code. Your Vision.</p>
+        <div class="lg-line"></div>
+        <p class="lg-sub">Sign in with your Google account to open your workspace.</p>
+        <div id="gBtn"></div>
+        <div id="loginMsg" class="lg-msg"></div>
+        <div class="lg-feats">
+          <span>⌘ Code editor</span><span>✧ AI assistant</span><span>↗ Publish</span>
+        </div>
+      </div>
+      <div class="lg-foot">Your projects are saved privately on this device.</div>
+    </div>
     <div class="app">
       <aside class="sidebar" id="sidebar">
         <div class="brand">
@@ -159,7 +1026,7 @@
           <nav class="nav">
             <button data-page="smart"><span class="ico">⌕</span>Smart Intent Search</button>
             <button data-page="ai">
-              <span class="ico">✧</span>AI Assistant <span class="pill">PRO</span>
+              <span class="ico">✧</span>AI Assistant <span class="pill">NEW</span>
             </button>
             <button data-page="publish"><span class="ico">↗</span>Publish Website</button>
           </nav>
@@ -173,11 +1040,9 @@
         </div>
         <div class="side-bottom">
           <div class="plan">
-            <b>✦ Unlock Premium</b>
-            <p>Power up your workflow with AI-powered code tools.</p>
-            <button class="btn primary small" style="width: 100%" data-go="plans">
-              Explore Plans
-            </button>
+            <b>✦ INFINITY Code</b>
+            <p>AI assistant, 7 languages and one-tap publishing are included free.</p>
+            <button class="btn primary small" style="width: 100%" data-go="plans">See Plans</button>
           </div>
           <p class="muted" style="font-size: 10px; padding: 8px">INFINITY CODE · VERSION 1.0.0</p>
         </div>
@@ -191,12 +1056,21 @@
             </div>
           </div>
           <div class="top-actions">
-            <span class="pill hide-mobile">● All systems ready</span
-            ><button class="btn small hide-mobile" data-go="plans">Upgrade</button>
-            <div class="avatar">I</div>
+            <span class="pill hide-mobile" id="netPill">● Online</span>
+            <div
+              class="avatar"
+              id="avatar"
+              data-go="settings"
+              style="cursor: pointer; background-size: cover; background-position: center"
+            >
+              I
+            </div>
           </div>
         </header>
         <div class="content">
+          <div id="backRow" style="display: none; margin-bottom: 14px">
+            <button class="btn small" id="backBtn">← Back</button>
+          </div>
           <section class="page active" id="dashboard">
             <div class="heading">
               <div>
@@ -237,7 +1111,7 @@
                   <span>Published Sites</span><span class="stat-icon">↗</span>
                 </div>
                 <div class="stat-num" id="statPublished">0</div>
-                <div class="stat-note">Ready for your hosting connection</div>
+                <div class="stat-note">Sites you published to GitHub Pages</div>
               </div>
               <div class="card">
                 <div class="stat-top">
@@ -265,15 +1139,14 @@
                     <span>⌘</span><strong>Open Editor</strong><small>Write and preview code</small>
                   </button>
                   <button class="quick" data-go="smart">
-                    <span>⌕</span><strong>Find Code</strong
-                    ><small>Search with plain language</small>
+                    <span>⌕</span><strong>Find Code</strong><small>Search through your code</small>
                   </button>
                   <button class="quick" data-go="history">
                     <span>◷</span><strong>Version History</strong
                     ><small>Restore an earlier version</small>
                   </button>
                   <button class="quick" data-go="publish">
-                    <span>↗</span><strong>Publish Site</strong><small>Prepare your website</small>
+                    <span>↗</span><strong>Publish Site</strong><small>Put your site online</small>
                   </button>
                 </div>
               </div>
@@ -304,7 +1177,12 @@
             >
               <span class="muted">Project:</span
               ><strong id="activeProjectName">My First Website</strong
-              ><span class="pill">HTML · CSS · JS</span
+              ><select
+                id="modeSelect"
+                class="field"
+                style="width: auto; padding: 5px 8px"
+                aria-label="Language"
+              ></select
               ><span class="muted" id="saveState" style="margin-left: auto"
                 >Unsaved changes are temporary</span
               >
@@ -313,11 +1191,7 @@
               <div class="card editor-card">
                 <div class="panel-head">
                   <strong>⌘ Source Code</strong>
-                  <div class="tabs">
-                    <button class="tab active" data-lang="html">HTML</button
-                    ><button class="tab" data-lang="css">CSS</button
-                    ><button class="tab" data-lang="js">JS</button>
-                  </div>
+                  <div class="tabs" id="tabs"></div>
                 </div>
                 <div class="editor-toolbar">
                   <button class="btn small" id="formatBtn">Format</button
@@ -435,9 +1309,8 @@
             <div class="card" style="margin-top: 16px">
               <h3 style="margin-top: 0">How it works</h3>
               <p class="muted">
-                This prototype searches code text and common keywords. Full natural-language
-                understanding, spoken search and semantic code mapping will be powered by an AI
-                service in a future backend release.
+                Smart Search finds the lines of your code that match your words. For plain-language
+                help, use the AI Assistant.
               </p>
             </div>
           </section>
@@ -446,49 +1319,62 @@
               <div>
                 <div class="eyebrow">INTELLIGENT DEVELOPMENT</div>
                 <h1>AI Code Assistant</h1>
-                <p>Plan, update and extend your website with AI-assisted workflows.</p>
-              </div>
-              <span class="pill">PREMIUM CONCEPT</span>
-            </div>
-            <div class="grid feature-grid">
-              <div class="card feature">
-                <span class="eyebrow">UPDATE EXISTING</span>
-                <h3>Replace a code section</h3>
                 <p>
-                  Provide replacement code. The assistant will identify the best matching location
-                  while preserving unrelated code.
+                  Type or speak what you want. The AI writes the code and puts it in your editor.
                 </p>
-                <textarea
-                  id="replaceCode"
-                  class="field"
-                  rows="5"
-                  placeholder="Paste your replacement code here..."
-                ></textarea
-                ><button class="btn primary" style="margin-top: 10px" id="replaceBtn">
-                  Apply Replacement
+              </div>
+              <span class="pill" id="aiStatus">● Online</span>
+            </div>
+            <div class="card">
+              <div id="aiChat" class="chat"></div>
+              <div class="chips">
+                <button class="btn small" data-ai-chip="Explain what my code does">
+                  Explain my code
+                </button>
+                <button class="btn small" data-ai-chip="Find and fix the errors in my code">
+                  Fix errors
+                </button>
+                <button class="btn small" data-ai-chip="Make my page mobile friendly">
+                  Make it responsive
+                </button>
+                <button class="btn small" data-ai-chip="Draw a glowing heart shape using CSS">
+                  Heart shape
                 </button>
               </div>
-              <div class="card feature">
-                <span class="eyebrow">ADD NEW</span>
-                <h3>Add a new feature</h3>
-                <p>Describe or paste a new section to add to your current website.</p>
+              <div class="ai-row">
                 <textarea
-                  id="addCode"
+                  id="aiInput"
                   class="field"
-                  rows="5"
-                  placeholder="Paste a new HTML section here..."
-                ></textarea
-                ><button class="btn primary" style="margin-top: 10px" id="addBtn">
-                  Add to Project
+                  rows="2"
+                  placeholder="e.g. Make a login form with a neon button"
+                ></textarea>
+                <button class="btn mic" id="aiMic" title="Speak">🎤</button>
+                <button class="btn primary" id="aiSend">Send</button>
+              </div>
+              <div class="ai-opts">
+                <label
+                  ><input type="checkbox" id="aiUseCode" class="switch" checked /> Include my
+                  current code</label
+                >
+                <label
+                  >Voice:
+                  <select id="aiLang" class="field">
+                    <option value="en-IN">English</option>
+                    <option value="hi-IN">हिन्दी</option>
+                  </select></label
+                >
+                <button class="btn small" id="aiUndoBtn" style="display: none">
+                  ↶ Undo last AI change
                 </button>
+                <button class="btn small" id="aiClear">Clear chat</button>
               </div>
             </div>
             <div class="card" style="margin-top: 16px">
-              <h3 style="margin-top: 0">AI connection status</h3>
+              <h3 style="margin-top: 0">How it works</h3>
               <p class="muted">
-                AI actions in this standalone demo use safe basic insertion rules. Reliable intent
-                matching, syntax-aware edits, conflict detection and code validation require a
-                connected AI backend. Always review changes in Live Preview before saving.
+                Your message, and your current code if ticked, is sent to the INFINITY AI server.
+                Tap “Use in editor” on any code it writes, check it in Live Preview, then save a
+                version.
               </p>
             </div>
           </section>
@@ -497,9 +1383,9 @@
               <div>
                 <div class="eyebrow">GO LIVE</div>
                 <h1>Publish Website</h1>
-                <p>Prepare your project for a public launch.</p>
+                <p>Put your project online for free with GitHub Pages.</p>
               </div>
-              <span class="pill">HOSTING CONNECTION REQUIRED</span>
+              <span class="pill">GITHUB PAGES</span>
             </div>
             <div class="grid two-col">
               <div class="card">
@@ -511,24 +1397,46 @@
                   <span>Latest Saved Version</span><b id="publishVersion">Not saved yet</b>
                 </div>
                 <div class="toggle-row">
-                  <span>Build Status</span><span class="pill">Ready for setup</span>
+                  <span>Status</span><span class="pill" id="publishStatus">Not published</span>
                 </div>
-                <div style="margin-top: 18px">
+                <h3 style="margin: 18px 0 8px">1 · Connect GitHub</h3>
+                <div id="ghOff">
+                  <p class="muted" style="font-size: 12px; margin: 0 0 8px">
+                    Create a token at github.com/settings/tokens (classic, tick “public_repo”) and
+                    paste it here. It is kept only on this device.
+                  </p>
+                  <input
+                    id="ghTokenInput"
+                    class="field"
+                    type="password"
+                    placeholder="ghp_…"
+                    autocomplete="off"
+                  />
+                  <button class="btn small" id="ghConnect" style="margin-top: 8px">Connect</button>
+                </div>
+                <div id="ghOn" style="display: none">
+                  <span class="pill" id="ghUser">Connected</span>
+                  <button class="btn small danger" id="ghDisconnect">Disconnect</button>
+                </div>
+                <h3 style="margin: 18px 0 8px">2 · Publish</h3>
+                <input id="ghRepo" class="field" placeholder="repository-name" />
+                <div style="margin-top: 12px">
                   <button class="btn primary" id="publishBtn">↗ Publish Website</button>
                 </div>
-                <p class="muted" style="font-size: 12px; margin-top: 12px">
-                  Publishing is a demo action until a hosting provider and deployment API are
-                  connected.
-                </p>
+                <pre
+                  id="publishLog"
+                  class="muted"
+                  style="white-space: pre-wrap; font-size: 12px; margin: 12px 0 0"
+                ></pre>
               </div>
               <div class="card">
                 <h2 style="margin-top: 0">Deployment Checklist</h2>
-                <div class="toggle-row">
-                  <span>Project saved</span><span id="checkSaved">○</span>
-                </div>
-                <div class="toggle-row"><span>Preview checked</span><span>○</span></div>
-                <div class="toggle-row"><span>Hosting provider connected</span><span>○</span></div>
-                <div class="toggle-row"><span>Custom domain configured</span><span>○</span></div>
+                <div class="toggle-row"><span>Project saved</span><span id="chk1">○</span></div>
+                <div class="toggle-row"><span>Preview checked</span><span id="chk2">○</span></div>
+                <div class="toggle-row"><span>GitHub connected</span><span id="chk3">○</span></div>
+                <div class="toggle-row"><span>Website is live</span><span id="chk4">○</span></div>
+                <h3 style="margin: 18px 0 0">Published sites</h3>
+                <div id="publishedList"></div>
               </div>
             </div>
           </section>
@@ -537,24 +1445,24 @@
               <div>
                 <div class="eyebrow">SIMPLE, FLEXIBLE PLANS</div>
                 <h1>Choose your workflow</h1>
-                <p>Start free. Upgrade when you need advanced capabilities.</p>
+                <p>Everything below is free today.</p>
               </div>
             </div>
             <div class="grid two-col">
               <div class="card">
-                <span class="pill">START HERE</span>
+                <span class="pill">AVAILABLE NOW</span>
                 <h2>Free</h2>
                 <div class="stat-num">
                   $0 <small class="muted" style="font-size: 12px">/ forever</small>
                 </div>
-                <p class="muted">Everything you need to get started.</p>
+                <p class="muted">Everything you need to build and publish.</p>
                 <hr style="border-color: var(--line)" />
-                <p>✓ Code Editor</p>
-                <p>✓ HTML, CSS & JavaScript</p>
-                <p>✓ Live Preview</p>
-                <p>✓ Smart Intent Search</p>
-                <p>✓ Manual Save</p>
-                <p>✓ Basic Version History</p>
+                <p>✓ Code Editor with Live Preview</p>
+                <p>✓ HTML, CSS, JavaScript, Python, SQL, TypeScript &amp; JSON</p>
+                <p>✓ AI Assistant (type or speak)</p>
+                <p>✓ Publish to GitHub Pages</p>
+                <p>✓ Version history with restore and delete</p>
+                <p>✓ Google sign-in</p>
                 <button class="btn" style="width: 100%">Current Plan</button>
               </div>
               <div
@@ -564,17 +1472,13 @@
                 <span class="pill" style="background: #473578; color: #e3d5ff">✦ PREMIUM</span>
                 <h2>Premium</h2>
                 <div class="stat-num">Coming Soon</div>
-                <p class="muted">More power for ambitious projects.</p>
+                <p class="muted">Planned for the future. Not available yet.</p>
                 <hr style="border-color: var(--line)" />
-                <p>✦ AI Auto-Update</p>
-                <p>✦ AI Auto-Add</p>
-                <p>✦ Advanced Code Understanding</p>
-                <p>✦ Advanced Version History</p>
-                <p>✦ Larger project capacity</p>
-                <p>✦ Priority tools & workflows</p>
-                <button class="btn primary" style="width: 100%" id="premiumBtn">
-                  Join the Waitlist
-                </button>
+                <p>✦ Higher AI limits</p>
+                <p>✦ Cloud sync across devices</p>
+                <p>✦ Larger projects</p>
+                <p>✦ Priority support</p>
+                <button class="btn" style="width: 100%" disabled>Coming Soon</button>
               </div>
             </div>
           </section>
@@ -585,6 +1489,17 @@
                 <h1>Settings</h1>
                 <p>Manage your local workspace preferences.</p>
               </div>
+            </div>
+            <div class="card" style="margin-bottom: 16px">
+              <h3 style="margin-top: 0">Account</h3>
+              <div class="acc">
+                <div class="acc-av" id="accAvatar">I</div>
+                <div style="min-width: 0">
+                  <b id="accName">—</b>
+                  <div class="muted" id="accEmail" style="word-break: break-all"></div>
+                </div>
+              </div>
+              <button class="btn danger" style="margin-top: 14px" id="signOutBtn">Sign out</button>
             </div>
             <div class="card">
               <h3 style="margin-top: 0">Workspace Settings</h3>
@@ -623,6 +1538,7 @@
         <h2 id="modalTitle">Create project</h2>
         <p id="modalText">Enter a name for your new project.</p>
         <input class="field" id="modalInput" placeholder="Project name" />
+        <pre id="modalPre" style="display: none"></pre>
         <div class="modal-actions">
           <button class="btn" id="modalCancel">Cancel</button
           ><button class="btn primary" id="modalConfirm">Create</button>
@@ -658,8 +1574,11 @@
 <footer>Created with INFINITY Code ♾️</footer>  
 </body>  
 </html>`;
-
-const STORE = "infinity_code_workspace_v1";
+      const LEGACY_STORE = "infinity_code_workspace_v1";
+      let STORE = LEGACY_STORE,
+        currentPage = "dashboard",
+        previewSeen = false,
+        user = null;
       let state = { projects: [], activeId: null, published: [] },
         currentLang = "html",
         dirty = false,
@@ -709,10 +1628,7 @@ const STORE = "infinity_code_workspace_v1";
         p.seq = n + 1;
         p.versions.push({
           id: uid(),
-          label:
-            label ||
-            ["FIRST UPDATE", "SECOND UPDATE", "THIRD UPDATE"][n - 1] ||
-            "UPDATE " + n,
+          label: label || ["FIRST UPDATE", "SECOND UPDATE", "THIRD UPDATE"][n - 1] || "UPDATE " + n,
           files: { ...p.files },
           date: now(),
         });
@@ -738,7 +1654,7 @@ const STORE = "infinity_code_workspace_v1";
       function combined(p = getProject()) {
         return `<!-- HTML -->\n${p.files.html}\n\n<!-- CSS -->\n<style>\n${p.files.css}\n</style>\n\n<!-- JavaScript -->\n<script>\n${p.files.js}\n<\/script>`;
       }
-      function renderDoc(p = getProject()) {
+      function renderWeb(p) {
         let h = p.files.html || "";
         if (p.files.css.trim()) {
           const css = `<style>\n${p.files.css}\n</style>\n`;
@@ -746,7 +1662,8 @@ const STORE = "infinity_code_workspace_v1";
         }
         if (p.files.js.trim()) {
           const js = `<script>\n${p.files.js}\n<\/script>\n`;
-          h = /<\/body>/i.test(h) ? h.replace(/<\/body>/i, () => js + "</body>") : h + js;
+          const end = h.toLowerCase().lastIndexOf("</bo" + "dy>");
+          h = end < 0 ? h + js : h.slice(0, end) + js + h.slice(end);
         }
         return h;
       }
@@ -755,18 +1672,132 @@ const STORE = "infinity_code_workspace_v1";
         if (!p) return;
         const frame = document.getElementById("preview");
         frame.srcdoc = renderDoc(p);
+        previewSeen = true;
         document.getElementById("lineCount").textContent =
           document.getElementById("codeEditor").value.split("\n").length + " lines";
+      }
+      const MODES = {
+        web: { label: "Web (HTML · CSS · JS)", tabs: ["html", "css", "js"] },
+        python: { label: "Python", tabs: ["py"] },
+        sql: { label: "SQL", tabs: ["sql"] },
+        ts: { label: "TypeScript", tabs: ["ts"] },
+        json: { label: "JSON", tabs: ["json"] },
+      };
+      const TAB_NAMES = {
+        html: "HTML",
+        css: "CSS",
+        js: "JS",
+        py: "PY",
+        sql: "SQL",
+        ts: "TS",
+        json: "JSON",
+      };
+      const SAMPLES = {
+        py: 'print("Hello from INFINITY Code!")\n\nfor i in range(1, 6):\n    print(i, "x 2 =", i * 2)\n',
+        sql: "CREATE TABLE users (id INTEGER, name TEXT);\nINSERT INTO users VALUES (1, 'Asha'), (2, 'Ravi');\nSELECT * FROM users;\n",
+        ts: 'const greet = (name: string): string => "Hello, " + name + "!";\nconsole.log(greet("INFINITY Code"));\n',
+        json: '{\n  "name": "INFINITY Code",\n  "features": ["editor", "preview", "versions"]\n}\n',
+      };
+      const RUN_HEAD =
+        '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{margin:0;padding:14px;font:13px/1.6 ui-monospace,Consolas,monospace;background:#0b1220;color:#d6e4ff}pre{white-space:pre-wrap;margin:0}.err{color:#ff8a98}.ok{color:#6ee7b7}.note{color:#8b9ab3}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #2a3a56;padding:4px 10px;text-align:left}th{background:#16233a}</style></head><body><div class="note" id="st">Loading…</div><pre id="out"></pre>';
+      const RUN_UTIL =
+        'const out=document.getElementById("out"),st=document.getElementById("st");const add=(t,c)=>{const s=document.createElement("span");if(c)s.className=c;s.textContent=t+"\\n";out.appendChild(s)};const done=()=>{st.textContent="✓ Done";st.className="ok"};const fail=(e)=>{st.textContent="✗ Error";st.className="err";add(String((e&&e.message)||e),"err")};';
+      function embed(code) {
+        return JSON.stringify(code).replace(/</g, "\\u003c");
+      }
+      function runDoc(libs, body) {
+        return `${RUN_HEAD}${libs}<script>${RUN_UTIL}\n${body}<\/script></body></html>`;
+      }
+      function pyDoc(code) {
+        return runDoc(
+          '<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"><\/script>',
+          `(async()=>{try{
+if(typeof loadPyodide==="undefined")throw new Error("Could not load Python. Check your internet connection.");
+st.textContent="Loading Python (first time takes a few seconds)…";
+const py=await loadPyodide();
+py.setStdout({batched:t=>add(t)});py.setStderr({batched:t=>add(t,"err")});
+st.textContent="Running…";
+await py.runPythonAsync(${embed(code)});
+done();}catch(e){fail(e)}})();`,
+        );
+      }
+      function sqlDoc(code) {
+        return runDoc(
+          '<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"><\/script>',
+          `(async()=>{try{
+if(typeof initSqlJs==="undefined")throw new Error("Could not load SQL. Check your internet connection.");
+const SQL=await initSqlJs({locateFile:f=>"https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/"+f});
+const db=new SQL.Database();
+const res=db.exec(${embed(code)});
+if(!res.length)add("Statements ran successfully. No rows to show.","note");
+res.forEach(r=>{const t=document.createElement("table");const h=document.createElement("tr");
+r.columns.forEach(c=>{const th=document.createElement("th");th.textContent=c;h.appendChild(th)});t.appendChild(h);
+r.values.forEach(v=>{const tr=document.createElement("tr");v.forEach(x=>{const td=document.createElement("td");td.textContent=x===null?"NULL":x;tr.appendChild(td)});t.appendChild(tr)});
+document.body.appendChild(t)});
+done();}catch(e){fail(e)}})();`,
+        );
+      }
+      function tsDoc(code) {
+        return runDoc(
+          '<script src="https://cdnjs.cloudflare.com/ajax/libs/typescript/5.4.5/typescript.min.js"><\/script>',
+          `try{
+if(typeof ts==="undefined")throw new Error("Could not load TypeScript. Check your internet connection.");
+const r=ts.transpileModule(${embed(code)},{reportDiagnostics:true,compilerOptions:{target:"ES2020",module:"ESNext"}});
+(r.diagnostics||[]).forEach(d=>add("TS: "+ts.flattenDiagnosticMessageText(d.messageText,"\\n"),"err"));
+const fmt=a=>a.map(v=>typeof v==="object"?JSON.stringify(v):String(v)).join(" ");
+console.log=(...a)=>add(fmt(a));console.error=(...a)=>add(fmt(a),"err");
+(0,eval)(r.outputText);
+done();}catch(e){fail(e)}`,
+        );
+      }
+      function jsonDoc(code) {
+        return runDoc(
+          "",
+          `try{const v=JSON.parse(${embed(code)});out.textContent=JSON.stringify(v,null,2);st.textContent="✓ Valid JSON";st.className="ok";}catch(e){fail(e)}`,
+        );
+      }
+      function modeTabs() {
+        return MODES[(getProject() && getProject().mode) || "web"].tabs;
+      }
+      function renderTabs() {
+        const p = getProject();
+        const mode = p.mode || "web";
+        const tabs = MODES[mode].tabs;
+        if (!tabs.includes(currentLang)) currentLang = tabs[0];
+        document.getElementById("tabs").innerHTML = tabs
+          .map(
+            (t) =>
+              `<button class="tab${t === currentLang ? " active" : ""}" data-lang="${t}">${TAB_NAMES[t]}</button>`,
+          )
+          .join("");
+        const sel = document.getElementById("modeSelect");
+        if (!sel.options.length)
+          sel.innerHTML = Object.entries(MODES)
+            .map(([k, m]) => `<option value="${k}">${m.label}</option>`)
+            .join("");
+        sel.value = mode;
+      }
+      function renderDoc(p = getProject()) {
+        const f = p.files;
+        switch (p.mode) {
+          case "python":
+            return pyDoc(f.py || "");
+          case "sql":
+            return sqlDoc(f.sql || "");
+          case "ts":
+            return tsDoc(f.ts || "");
+          case "json":
+            return jsonDoc(f.json || "");
+        }
+        return renderWeb(p);
       }
       function setEditorFromState() {
         const p = getProject();
         if (!p) return;
         document.getElementById("activeProjectName").textContent = p.name;
         document.getElementById("publishProject").textContent = p.name;
+        renderTabs();
         document.getElementById("codeEditor").value = p.files[currentLang] || "";
-        document
-          .querySelectorAll("[data-lang]")
-          .forEach((b) => b.classList.toggle("active", b.dataset.lang === currentLang));
         document.getElementById("saveState").textContent = dirty
           ? "● Unsaved changes"
           : "✓ Last saved version";
@@ -781,14 +1812,11 @@ const STORE = "infinity_code_workspace_v1";
           0,
         );
         document.getElementById("statPublished").textContent = new Set(
-          state.published.map((x) => x.project),
+          state.published.filter((x) => x.url).map((x) => x.project),
         ).size;
         document.getElementById("historyProjectTitle").textContent = p.name;
         document.getElementById("publishProject").textContent = p.name;
-        document.getElementById("publishVersion").textContent = p.versions?.length
-          ? p.versions.at(-1).label
-          : "Not saved yet";
-        document.getElementById("checkSaved").textContent = dirty ? "○" : "✓";
+        renderPublish();
         renderProjects();
         renderHistory();
         setEditorFromState();
@@ -820,7 +1848,7 @@ const STORE = "infinity_code_workspace_v1";
           )
           .join("");
       }
-      function go(page) {
+      function go(page, push = true) {
         document
           .querySelectorAll(".page")
           .forEach((x) => x.classList.toggle("active", x.id === page));
@@ -840,11 +1868,22 @@ const STORE = "infinity_code_workspace_v1";
             settings: "Settings",
           }[page] || page;
         document.getElementById("sidebar").classList.remove("open");
+        currentPage = page;
+        document.getElementById("backRow").style.display = page === "dashboard" ? "none" : "block";
+        if (push && !(history.state && history.state.page === page))
+          history.pushState({ page }, "", "#" + page);
+        window.scrollTo(0, 0);
+        if (page === "settings") renderAccount();
+        if (page === "ai") renderAI();
         if (page === "history") renderHistory();
         if (page === "editor") setEditorFromState();
         if (page === "publish") updateUI();
       }
       function openModal(title, text, placeholder, action) {
+        document.getElementById("modalInput").style.display = "";
+        document.getElementById("modalInput").disabled = false;
+        document.getElementById("modalPre").style.display = "none";
+        document.getElementById("modalConfirm").textContent = "Create";
         document.getElementById("modalTitle").textContent = title;
         document.getElementById("modalText").textContent = text;
         document.getElementById("modalInput").placeholder = placeholder;
@@ -887,15 +1926,15 @@ const STORE = "infinity_code_workspace_v1";
         if (view) {
           const v = getProject().versions.find((x) => x.id === view.dataset.view);
           if (v) {
-            openModal(
-              "Version snapshot",
-              v.label + " · " + v.date,
-              "Snapshot is read-only",
-              () => {},
-            );
-            document.getElementById("modalInput").value =
-              "Snapshot preview is available through Restore This Version.";
-            document.getElementById("modalInput").disabled = true;
+            openModal("Version snapshot", v.label + " · " + v.date, "", () => {});
+            const tabs = MODES[getProject().mode || "web"].tabs;
+            document.getElementById("modalInput").style.display = "none";
+            const pre = document.getElementById("modalPre");
+            pre.style.display = "block";
+            pre.textContent = tabs
+              .map((t) => "/* " + TAB_NAMES[t] + " */\n" + ((v.files && v.files[t]) || ""))
+              .join("\n\n");
+            document.getElementById("modalConfirm").textContent = "Close";
           }
         }
         const restore = e.target.closest("[data-restore]");
@@ -914,14 +1953,26 @@ const STORE = "infinity_code_workspace_v1";
           }
         }
       });
-      document.querySelectorAll("[data-lang]").forEach((b) =>
-        b.addEventListener("click", () => {
-          const p = getProject();
-          p.files[currentLang] = document.getElementById("codeEditor").value;
-          currentLang = b.dataset.lang;
-          setEditorFromState();
-        }),
-      );
+      document.getElementById("tabs").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-lang]");
+        if (!b) return;
+        const p = getProject();
+        p.files[currentLang] = document.getElementById("codeEditor").value;
+        currentLang = b.dataset.lang;
+        setEditorFromState();
+      });
+      document.getElementById("modeSelect").addEventListener("change", (e) => {
+        const p = getProject();
+        p.files[currentLang] = document.getElementById("codeEditor").value;
+        p.mode = e.target.value;
+        currentLang = MODES[p.mode].tabs[0];
+        if (!(p.files[currentLang] || "").trim() && SAMPLES[currentLang])
+          p.files[currentLang] = SAMPLES[currentLang];
+        dirty = true;
+        setEditorFromState();
+        toast("Language changed to " + MODES[p.mode].label + ".");
+      });
+
       document.getElementById("codeEditor").addEventListener("input", (e) => {
         getProject().files[currentLang] = e.target.value;
         dirty = true;
@@ -937,7 +1988,7 @@ const STORE = "infinity_code_workspace_v1";
       };
       document.getElementById("newUpdateBtn").onclick = () => {
         if (dirty && !confirm("You have unsaved changes. Continue editing this project?")) return;
-        currentLang = "html";
+        currentLang = "";
         setEditorFromState();
         go("editor");
         toast("New update session started. Your previous versions are safe.");
@@ -955,9 +2006,7 @@ const STORE = "infinity_code_workspace_v1";
         f.srcdoc = renderDoc();
         w.document.body.appendChild(f);
       };
-      document.getElementById("formatBtn").onclick = () => {
-        toast("Basic formatting is not included in this prototype. Use your preferred formatter.");
-      };
+      document.getElementById("formatBtn").onclick = () => formatCode();
       document.getElementById("downloadCodeBtn").onclick = () => {
         const blob = new Blob([renderDoc()], { type: "text/html" });
         const a = document.createElement("a");
@@ -989,7 +2038,9 @@ const STORE = "infinity_code_workspace_v1";
         }
         const terms = q.split(/[^a-z0-9$-]+/).filter((x) => x.length > 2);
         const matches = [];
-        for (const [lang, code] of Object.entries(p.files)) {
+        for (const [lang, code] of Object.entries(p.files).filter(([l]) =>
+          modeTabs().includes(l),
+        )) {
           const lines = code.split("\n");
           lines.forEach((line, i) => {
             if (
@@ -1030,62 +2081,6 @@ const STORE = "infinity_code_workspace_v1";
           toast("Matching line selected.");
         }
       });
-      document.getElementById("replaceBtn").onclick = () => {
-        const code = document.getElementById("replaceCode").value.trim();
-        if (!code) {
-          toast("Paste replacement code first.");
-          return;
-        }
-        const p = getProject();
-        const old = prompt("Enter a unique text or phrase from the existing code to replace:");
-        if (!old) return;
-        let found = false;
-        for (const lang of ["html", "css", "js"])
-          if (p.files[lang].includes(old)) {
-            p.files[lang] = p.files[lang].replace(old, code);
-            currentLang = lang;
-            found = true;
-            break;
-          }
-        if (found) {
-          dirty = true;
-          setEditorFromState();
-          toast("First matching section replaced. Review before saving.");
-        } else toast("Could not find that exact text. No changes made.");
-      };
-      document.getElementById("addBtn").onclick = () => {
-        const code = document.getElementById("addCode").value.trim();
-        if (!code) {
-          toast("Paste the new code first.");
-          return;
-        }
-        const p = getProject();
-        p.files.html +=
-          "\n\n<!-- Added section -->\
-\n" + code;
-        currentLang = "html";
-        dirty = true;
-        setEditorFromState();
-        toast("Code added at the end of the HTML file. Review placement before saving.");
-      };
-      document.getElementById("publishBtn").onclick = () => {
-        if (dirty) {
-          toast("Save your latest changes before publishing.");
-          return;
-        }
-        const p = getProject();
-        state.published = state.published || [];
-        state.published.push({
-          project: p.name,
-          date: now(),
-          version: p.versions.at(-1)?.label || "Unsaved",
-        });
-        saveState(false);
-        updateUI();
-        toast("Demo publish recorded. Connect a hosting provider for a public URL.");
-      };
-      document.getElementById("premiumBtn").onclick = () =>
-        toast("Premium waitlist will be available after account services are connected.");
       document.getElementById("newProjectBtn").onclick = document.getElementById(
         "newProjectBtn2",
       ).onclick = () =>
@@ -1134,19 +2129,771 @@ const STORE = "infinity_code_workspace_v1";
         updateUI();
         toast("Version deleted.");
       });
-      let installPrompt = null;
-      const installBtn = document.createElement("button");
-      installBtn.className = "btn small primary";
-      installBtn.textContent = "⬇ Download App";
-      document.querySelector(".top-actions").prepend(installBtn);
-      if (matchMedia("(display-mode: standalone)").matches) installBtn.hidden = true;
-      window.addEventListener("appinstalled", () => {
-        installBtn.hidden = true;
-        toast("App installed.");
+      const apkBtn = document.createElement("a");
+      apkBtn.className = "btn small primary";
+      apkBtn.textContent = "⬇ Download APK";
+      apkBtn.href =
+        "https://github.com/officialinfinityofinfinity-pixel/officialinfinityofinfinity-pixel.github.io/releases/download/v1.0.0/INFINITY.Code.apk";
+      apkBtn.style.cssText = "text-decoration: none; color: #fff";
+      document.querySelector(".top-actions").prepend(apkBtn);
+      if (matchMedia("(display-mode: standalone)").matches) apkBtn.remove();
+      /* ---------- Sign in with Google ---------- */
+      const GOOGLE_CLIENT_ID = "PASTE_YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com";
+      const AI_URL = "https://infinity-ai.officialinfinityofinfinity.workers.dev";
+      function readSession() {
+        try {
+          const x = JSON.parse(localStorage.getItem("infinity_session"));
+          return x && x.email ? x : null;
+        } catch (e) {
+          return null;
+        }
+      }
+      function decodeJwt(t) {
+        const b = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+        const j = decodeURIComponent(
+          atob(b)
+            .split("")
+            .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+            .join(""),
+        );
+        return JSON.parse(j);
+      }
+      function loginMsg(t) {
+        document.getElementById("loginMsg").textContent = t;
+      }
+      function onGoogle(resp) {
+        try {
+          const c = decodeJwt(resp.credential);
+          if (c.aud !== GOOGLE_CLIENT_ID || !c.email || c.email_verified === false)
+            throw new Error("bad token");
+          user = {
+            email: c.email.toLowerCase(),
+            name: c.name || c.email,
+            picture: c.picture || "",
+          };
+          localStorage.setItem("infinity_session", JSON.stringify(user));
+          startApp();
+        } catch (e) {
+          loginMsg("Sign-in failed. Please try again.");
+        }
+      }
+      function initGoogle(tries = 0) {
+        if (GOOGLE_CLIENT_ID.startsWith("PASTE_")) {
+          loginMsg("Setup needed: put your Google Client ID in GOOGLE_CLIENT_ID in the app code.");
+          return;
+        }
+        if (!navigator.onLine) loginMsg("An internet connection is needed to sign in.");
+        if (!(window.google && google.accounts && google.accounts.id)) {
+          if (tries < 40) setTimeout(() => initGoogle(tries + 1), 500);
+          else loginMsg("Could not load Google sign-in. Check your internet connection.");
+          return;
+        }
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: onGoogle,
+          auto_select: false,
+        });
+        google.accounts.id.renderButton(document.getElementById("gBtn"), {
+          theme: "filled_black",
+          size: "large",
+          shape: "pill",
+          text: "continue_with",
+          width: 280,
+        });
+      }
+      function renderAvatar() {
+        const a = document.getElementById("avatar");
+        if (user.picture) {
+          a.style.backgroundImage = "url(" + user.picture + ")";
+          a.textContent = "";
+        } else a.textContent = (user.name || "I").trim()[0].toUpperCase();
+      }
+      function renderAccount() {
+        if (!user) return;
+        const av = document.getElementById("accAvatar");
+        if (user.picture) {
+          av.style.backgroundImage = "url(" + user.picture + ")";
+          av.textContent = "";
+        } else av.textContent = (user.name || "I").trim()[0].toUpperCase();
+        document.getElementById("accName").textContent = user.name;
+        document.getElementById("accEmail").textContent = user.email;
+      }
+      function startApp() {
+        STORE = LEGACY_STORE + "_" + user.email;
+        if (
+          !localStorage.getItem(STORE) &&
+          localStorage.getItem(LEGACY_STORE) &&
+          !localStorage.getItem("infinity_legacy_taken")
+        ) {
+          localStorage.setItem(STORE, localStorage.getItem(LEGACY_STORE));
+          localStorage.setItem("infinity_legacy_taken", user.email);
+        }
+        state = { projects: [], activeId: null, published: [] };
+        dirty = false;
+        loadState();
+        document.body.classList.remove("locked");
+        renderAvatar();
+        updateUI();
+        history.replaceState({ page: "dashboard" }, "", "#dashboard");
+        go("dashboard", false);
+      }
+      document.getElementById("signOutBtn").onclick = () => {
+        if (!confirm("Sign out of " + user.email + "? Your projects stay saved on this device."))
+          return;
+        localStorage.removeItem("infinity_session");
+        try {
+          google.accounts.id.disableAutoSelect();
+        } catch (e) {}
+        location.replace(location.pathname);
+      };
+
+      /* ---------- Back button ---------- */
+      window.addEventListener("popstate", (e) => {
+        const mb = document.getElementById("modalBackdrop");
+        if (mb.classList.contains("show")) mb.classList.remove("show");
+        if (document.body.classList.contains("locked")) return;
+        go((e.state && e.state.page) || "dashboard", false);
       });
-      loadState();
-      updateUI();
-      go("dashboard");
+      document.getElementById("backBtn").onclick = () => {
+        if (
+          history.length > 1 &&
+          history.state &&
+          history.state.page &&
+          history.state.page !== "dashboard"
+        )
+          history.back();
+        else go("dashboard");
+      };
+      function renderNet() {
+        const on = navigator.onLine;
+        ["netPill", "aiStatus"].forEach((id) => {
+          const el = document.getElementById(id);
+          el.textContent = on ? "● Online" : "● Offline";
+          el.style.color = on ? "" : "#ff9aa8";
+        });
+      }
+      window.addEventListener("online", renderNet);
+      window.addEventListener("offline", renderNet);
+
+      /* ---------- Format ---------- */
+      function loadScript(src) {
+        return new Promise((res, rej) => {
+          const el = document.createElement("script");
+          el.src = src;
+          el.onload = res;
+          el.onerror = () =>
+            rej(new Error("Could not load the formatter. Check your internet connection."));
+          document.head.appendChild(el);
+        });
+      }
+      let prettierReady = null;
+      function loadPrettier() {
+        if (!prettierReady) {
+          const base = "https://cdn.jsdelivr.net/npm/prettier@3.3.3/";
+          prettierReady = (async () => {
+            await loadScript(base + "standalone.js");
+            for (const f of ["babel", "estree", "html", "postcss", "typescript"])
+              await loadScript(base + "plugins/" + f + ".js");
+          })().catch((e) => {
+            prettierReady = null;
+            throw e;
+          });
+        }
+        return prettierReady;
+      }
+      function commitEditor() {
+        const ta = document.getElementById("codeEditor");
+        getProject().files[currentLang] = ta.value;
+        dirty = true;
+        document.getElementById("saveState").textContent = "● Unsaved changes";
+        updatePreview();
+      }
+      async function formatCode() {
+        const parsers = { html: "html", css: "css", js: "babel", ts: "typescript", json: "json" };
+        const parser = parsers[currentLang];
+        const ta = document.getElementById("codeEditor");
+        if (!parser) {
+          toast("Formatting works for HTML, CSS, JS, TypeScript and JSON.");
+          return;
+        }
+        if (!ta.value.trim()) return;
+        if (currentLang === "json") {
+          try {
+            ta.value = JSON.stringify(JSON.parse(ta.value), null, 2) + "\n";
+            commitEditor();
+            toast("JSON formatted.");
+          } catch (e) {
+            toast("Invalid JSON: " + e.message);
+          }
+          return;
+        }
+        try {
+          toast("Formatting…");
+          await loadPrettier();
+          ta.value = await prettier.format(ta.value, {
+            parser,
+            plugins: Object.values(prettierPlugins),
+            tabWidth: 2,
+            printWidth: 100,
+          });
+          commitEditor();
+          toast("Code formatted.");
+        } catch (e) {
+          toast(
+            "Could not format: " +
+              String(e.message || e)
+                .split("\n")[0]
+                .slice(0, 90),
+          );
+        }
+      }
+
+      /* ---------- AI Assistant ---------- */
+      const BT3 = "```";
+      const aiChat = [];
+      const aiCodes = [];
+      let aiBusy = false,
+        aiUndo = null,
+        rec = null,
+        voiceFailed = false;
+      const FENCE_TAB = {
+        html: "html",
+        css: "css",
+        js: "js",
+        javascript: "js",
+        python: "py",
+        py: "py",
+        sql: "sql",
+        ts: "ts",
+        typescript: "ts",
+        json: "json",
+      };
+      const AI_SYSTEM =
+        "You are INFINITY Code AI, a coding assistant inside a code editor. When you write code, always put it in fenced code blocks that name the language (html, css, js, python, sql, ts or json). For web pages prefer one complete HTML file with inline CSS and JS unless asked otherwise. Keep explanations short. Reply in the language the user writes in.";
+      function renderAI() {
+        renderChat();
+        document.getElementById("aiUndoBtn").style.display = aiUndo ? "" : "none";
+        renderNet();
+      }
+      function aiText(t) {
+        t = t.trim();
+        return t ? '<div class="atxt">' + escapeHTML(t) + "</div>" : "";
+      }
+      function fmtAI(text) {
+        let out = "",
+          last = 0,
+          m;
+        const block = (lang, code) => {
+          code = code.replace(/\n$/, "");
+          const i = aiCodes.push({ lang: (lang || "").toLowerCase(), code }) - 1;
+          return (
+            '<div class="codeblk"><div class="codehead"><span>' +
+            escapeHTML(lang || "code") +
+            '</span><span><button class="btn small" data-ai-use="' +
+            i +
+            '">Use in editor</button> <button class="btn small" data-ai-add="' +
+            i +
+            '">Add to end</button> <button class="btn small" data-ai-copy="' +
+            i +
+            '">Copy</button></span></div><pre>' +
+            escapeHTML(code) +
+            "</pre></div>"
+          );
+        };
+        const re = /```([\w+-]*)[ \t]*\n?([\s\S]*?)```/g;
+        while ((m = re.exec(text))) {
+          out += aiText(text.slice(last, m.index)) + block(m[1], m[2]);
+          last = re.lastIndex;
+        }
+        const rest = text.slice(last);
+        const open = rest.match(/```([\w+-]*)[ \t]*\n([\s\S]*)$/);
+        if (open) out += aiText(rest.slice(0, open.index)) + block(open[1], open[2]);
+        else out += aiText(rest);
+        return out;
+      }
+      function renderChat() {
+        const el = document.getElementById("aiChat");
+        aiCodes.length = 0;
+        if (!aiChat.length) {
+          el.innerHTML =
+            '<div class="empty">Ask for code, tap the microphone and speak, or type your idea. Example: “Make a heart shape with CSS”.</div>';
+          return;
+        }
+        el.innerHTML = aiChat
+          .map((m) =>
+            m.role === "user"
+              ? '<div class="bub user">' + escapeHTML(m.content) + "</div>"
+              : '<div class="bub ai' + (m.error ? " err" : "") + '">' + fmtAI(m.content) + "</div>",
+          )
+          .join("");
+        el.scrollTop = el.scrollHeight;
+      }
+      function pickAnswer(raw) {
+        let d;
+        try {
+          d = JSON.parse(raw);
+        } catch (e) {
+          return raw.trim();
+        }
+        const keys = [
+          "reply",
+          "response",
+          "answer",
+          "text",
+          "output",
+          "result",
+          "content",
+          "message",
+          "completion",
+          "data",
+          "choices",
+          "candidates",
+          "parts",
+        ];
+        const find = (v, depth) => {
+          if (typeof v === "string") return v.trim() ? v : null;
+          if (!v || typeof v !== "object" || depth > 5) return null;
+          if (Array.isArray(v)) {
+            for (const x of v) {
+              const r = find(x, depth + 1);
+              if (r) return r;
+            }
+            return null;
+          }
+          for (const k of keys)
+            if (k in v) {
+              const r = find(v[k], depth + 1);
+              if (r) return r;
+            }
+          return null;
+        };
+        const ans = find(d, 0);
+        if (ans) return ans;
+        if (d && d.error)
+          throw new Error(
+            typeof d.error === "string" ? d.error : JSON.stringify(d.error).slice(0, 160),
+          );
+        return null;
+      }
+      async function postAI(body) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 60000);
+        try {
+          const res = await fetch(AI_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            body: JSON.stringify(body),
+            signal: ctrl.signal,
+          });
+          const raw = await res.text();
+          if (!res.ok)
+            throw new Error("Server said " + res.status + (raw ? ": " + raw.slice(0, 140) : ""));
+          const ans = pickAnswer(raw);
+          if (!ans) throw new Error("The AI server sent an empty answer.");
+          return ans;
+        } catch (e) {
+          if (e.name === "AbortError") throw new Error("The AI took too long. Please try again.");
+          if (e instanceof TypeError)
+            throw new Error("Could not reach the AI server (network or CORS).");
+          throw e;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      async function callAI(prompt, history) {
+        const convo = history
+          .map((m) => (m.role === "user" ? "User: " : "Assistant: ") + m.content)
+          .join("\n");
+        const composed =
+          AI_SYSTEM +
+          "\n\n" +
+          (convo ? "Conversation so far:\n" + convo + "\n\n" : "") +
+          "User: " +
+          prompt;
+        const variants = [
+          { prompt: composed },
+          {
+            messages: [
+              { role: "system", content: AI_SYSTEM },
+              ...history,
+              { role: "user", content: prompt },
+            ],
+          },
+          { message: composed },
+        ];
+        const saved = Number(localStorage.getItem("infinity_ai_variant") || 0);
+        const order = [saved, ...[0, 1, 2].filter((i) => i !== saved)];
+        let firstErr = null;
+        for (const i of order) {
+          try {
+            const ans = await postAI(variants[i]);
+            localStorage.setItem("infinity_ai_variant", String(i));
+            return ans;
+          } catch (e) {
+            if (!firstErr) firstErr = e;
+            if (/reach the AI server|too long/.test(e.message)) throw e;
+          }
+        }
+        throw firstErr;
+      }
+      async function sendAI(text) {
+        const input = document.getElementById("aiInput");
+        text = (text || input.value).trim();
+        if (!text || aiBusy) return;
+        if (!navigator.onLine) {
+          toast("Internet is needed for the AI Assistant.");
+          return;
+        }
+        input.value = "";
+        aiChat.push({ role: "user", content: text });
+        aiBusy = true;
+        renderChat();
+        document
+          .getElementById("aiChat")
+          .insertAdjacentHTML("beforeend", '<div class="bub ai" id="aiTyping">Thinking…</div>');
+        document.getElementById("aiChat").scrollTop = 1e6;
+        try {
+          const p = getProject();
+          let ctx = "";
+          if (document.getElementById("aiUseCode").checked) {
+            const code = (p.files[currentLang] || "").slice(0, 12000);
+            if (code.trim())
+              ctx =
+                "\n\n[Project language: " +
+                MODES[p.mode || "web"].label +
+                ". Current file: " +
+                TAB_NAMES[currentLang] +
+                ".]\n" +
+                BT3 +
+                currentLang +
+                "\n" +
+                code +
+                "\n" +
+                BT3;
+          }
+          const history = aiChat
+            .slice(0, -1)
+            .filter((m) => !m.error)
+            .slice(-8)
+            .map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.content }));
+          aiChat.push({ role: "assistant", content: await callAI(text + ctx, history) });
+        } catch (e) {
+          aiChat.push({
+            role: "assistant",
+            error: true,
+            content: "Could not get an answer: " + (e.message || e),
+          });
+        }
+        aiBusy = false;
+        renderChat();
+      }
+      function applyCode(i, how) {
+        const b = aiCodes[i];
+        if (!b) return;
+        const p = getProject();
+        p.files[currentLang] = document.getElementById("codeEditor").value;
+        const backup = { id: p.id, files: { ...p.files }, mode: p.mode };
+        const tab = FENCE_TAB[b.lang] || currentLang;
+        if (!modeTabs().includes(tab)) {
+          const mode = Object.keys(MODES).find((k) => MODES[k].tabs.includes(tab));
+          if (
+            !mode ||
+            !confirm(
+              "This code is " +
+                TAB_NAMES[tab] +
+                ". Switch this project to " +
+                MODES[mode].label +
+                "?",
+            )
+          )
+            return;
+          p.mode = mode;
+        }
+        p.files[tab] =
+          how === "add"
+            ? (p.files[tab] || "").replace(/\s+$/, "") + "\n\n" + b.code + "\n"
+            : b.code + "\n";
+        aiUndo = backup;
+        currentLang = tab;
+        dirty = true;
+        setEditorFromState();
+        go("editor");
+        toast("Code applied. Check the preview, then Save Version. Undo is in the AI Assistant.");
+      }
+      function undoAI() {
+        if (!aiUndo) return;
+        const p = state.projects.find((x) => x.id === aiUndo.id);
+        if (p) {
+          p.files = aiUndo.files;
+          p.mode = aiUndo.mode;
+          state.activeId = p.id;
+          dirty = true;
+          currentLang = "";
+        }
+        aiUndo = null;
+        setEditorFromState();
+        renderAI();
+        toast("AI change undone.");
+      }
+      function toggleMic() {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          toast("Voice input is not supported here. Use the microphone on your keyboard.");
+          return;
+        }
+        if (rec) {
+          rec.stop();
+          return;
+        }
+        const btn = document.getElementById("aiMic");
+        const input = document.getElementById("aiInput");
+        voiceFailed = false;
+        rec = new SR();
+        rec.lang = document.getElementById("aiLang").value;
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.onresult = (e) => {
+          let t = "";
+          for (const r of e.results) t += r[0].transcript;
+          input.value = t;
+        };
+        rec.onerror = (e) => {
+          voiceFailed = true;
+          toast(
+            e.error === "not-allowed"
+              ? "Microphone is blocked. Allow it in your browser or app settings."
+              : "Voice error: " + e.error,
+          );
+        };
+        rec.onend = () => {
+          rec = null;
+          btn.classList.remove("rec");
+          btn.textContent = "🎤";
+          if (!voiceFailed && input.value.trim()) sendAI();
+        };
+        rec.start();
+        btn.classList.add("rec");
+        btn.textContent = "⏹";
+        toast("Listening… speak now.");
+      }
+      document.getElementById("aiSend").onclick = () => sendAI();
+      document.getElementById("aiMic").onclick = toggleMic;
+      document.getElementById("aiUndoBtn").onclick = undoAI;
+      document.getElementById("aiClear").onclick = () => {
+        aiChat.length = 0;
+        renderChat();
+      };
+      document.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-ai-chip]");
+        if (chip) {
+          const inp = document.getElementById("aiInput");
+          inp.value = chip.dataset.aiChip;
+          inp.focus();
+        }
+        const use = e.target.closest("[data-ai-use]");
+        if (use) applyCode(Number(use.dataset.aiUse), "use");
+        const add = e.target.closest("[data-ai-add]");
+        if (add) applyCode(Number(add.dataset.aiAdd), "add");
+        const cp = e.target.closest("[data-ai-copy]");
+        if (cp) {
+          const code = (aiCodes[Number(cp.dataset.aiCopy)] || {}).code || "";
+          (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(
+            () => toast("Code copied."),
+            () => toast("Could not copy. Select the code and copy it by hand."),
+          );
+        }
+      });
+
+      /* ---------- Publish to GitHub Pages ---------- */
+      const ghKey = () => "infinity_gh_token_" + user.email;
+      const ghLoginKey = () => "infinity_gh_login_" + user.email;
+      const ghToken = () => localStorage.getItem(ghKey()) || "";
+      const slug = (t) =>
+        (t || "site")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || "site";
+      const b64 = (t) => btoa(unescape(encodeURIComponent(t)));
+      async function gh(path, opt = {}, token = ghToken()) {
+        const r = await fetch("https://api.github.com" + path, {
+          ...opt,
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json",
+          },
+        });
+        let j = null;
+        try {
+          j = await r.json();
+        } catch (e) {}
+        return { status: r.status, ok: r.ok, json: j };
+      }
+      function renderPublish() {
+        const p = getProject();
+        if (!p || !user) return;
+        document.getElementById("publishProject").textContent = p.name;
+        document.getElementById("publishVersion").textContent = p.versions?.length
+          ? p.versions.at(-1).label
+          : "Not saved yet";
+        const mine = (state.published || []).filter((x) => x.url);
+        const last = mine.filter((x) => x.project === p.name).at(-1);
+        const st = document.getElementById("publishStatus");
+        st.textContent = last ? "Live ✓ " + last.date : "Not published";
+        const has = !!ghToken();
+        document.getElementById("chk1").textContent = !dirty && p.versions?.length ? "✓" : "○";
+        document.getElementById("chk2").textContent = previewSeen ? "✓" : "○";
+        document.getElementById("chk3").textContent = has ? "✓" : "○";
+        document.getElementById("chk4").textContent = last ? "✓" : "○";
+        document.getElementById("ghOff").style.display = has ? "none" : "";
+        document.getElementById("ghOn").style.display = has ? "" : "none";
+        document.getElementById("ghUser").textContent =
+          "Connected" +
+          (localStorage.getItem(ghLoginKey()) ? " as " + localStorage.getItem(ghLoginKey()) : "");
+        const repo = document.getElementById("ghRepo");
+        if (repo.dataset.for !== p.id) {
+          repo.value = slug(p.name);
+          repo.dataset.for = p.id;
+        }
+        document.getElementById("publishedList").innerHTML = mine.length
+          ? mine
+              .slice()
+              .reverse()
+              .map(
+                (x) =>
+                  '<div class="version"><div class="version-main"><b>' +
+                  escapeHTML(x.project) +
+                  "</b><small>" +
+                  escapeHTML(x.date) +
+                  '</small></div><a class="btn small primary" style="text-decoration: none; color: #fff" href="' +
+                  escapeHTML(x.url) +
+                  '" target="_blank" rel="noopener">Open</a></div>',
+              )
+              .join("")
+          : '<div class="empty" style="margin-top: 10px">Nothing published yet.</div>';
+      }
+      document.getElementById("ghConnect").onclick = async () => {
+        const tok = document.getElementById("ghTokenInput").value.trim();
+        if (!tok) {
+          toast("Paste your GitHub token first.");
+          return;
+        }
+        try {
+          const me = await gh("/user", {}, tok);
+          if (!me.ok) throw new Error("GitHub did not accept this token.");
+          localStorage.setItem(ghKey(), tok);
+          localStorage.setItem(ghLoginKey(), me.json.login);
+          document.getElementById("ghTokenInput").value = "";
+          renderPublish();
+          toast("GitHub connected.");
+        } catch (e) {
+          toast(
+            e instanceof TypeError ? "Could not reach GitHub. Check your internet." : e.message,
+          );
+        }
+      };
+      document.getElementById("ghDisconnect").onclick = () => {
+        localStorage.removeItem(ghKey());
+        localStorage.removeItem(ghLoginKey());
+        renderPublish();
+        toast("GitHub disconnected.");
+      };
+      document.getElementById("publishBtn").onclick = async () => {
+        const p = getProject();
+        const log = document.getElementById("publishLog");
+        const btn = document.getElementById("publishBtn");
+        const say = (t) => (log.textContent = t);
+        if (dirty) return toast("Save your latest changes before publishing.");
+        if (!ghToken()) return toast("Connect GitHub first.");
+        const repo = slug(document.getElementById("ghRepo").value || p.name);
+        btn.disabled = true;
+        try {
+          say("Checking your GitHub account…");
+          const me = await gh("/user");
+          if (!me.ok)
+            throw new Error("GitHub token is invalid or expired. Disconnect and connect again.");
+          const owner = me.json.login;
+          say("Checking the repository…");
+          let rp = await gh("/repos/" + owner + "/" + repo);
+          if (rp.status === 404) {
+            say("Creating the repository…");
+            rp = await gh("/user/repos", {
+              method: "POST",
+              body: JSON.stringify({
+                name: repo,
+                description: "Published with INFINITY Code",
+                auto_init: true,
+                private: false,
+              }),
+            });
+            if (!rp.ok)
+              throw new Error(
+                "Could not create the repository: " + ((rp.json && rp.json.message) || rp.status),
+              );
+            await new Promise((r) => setTimeout(r, 1500));
+          } else if (rp.ok) {
+            if (
+              !confirm(
+                'The repository "' +
+                  repo +
+                  '" already exists. Its index.html will be replaced. Continue?',
+              )
+            )
+              return say("Cancelled.");
+          } else throw new Error("GitHub error: " + ((rp.json && rp.json.message) || rp.status));
+          const branch = (rp.json && rp.json.default_branch) || "main";
+          say("Uploading your website…");
+          const ex = await gh(
+            "/repos/" + owner + "/" + repo + "/contents/index.html?ref=" + branch,
+          );
+          const put = await gh("/repos/" + owner + "/" + repo + "/contents/index.html", {
+            method: "PUT",
+            body: JSON.stringify({
+              message: "Publish from INFINITY Code",
+              content: b64(renderDoc(p)),
+              branch,
+              ...(ex.ok && ex.json && ex.json.sha ? { sha: ex.json.sha } : {}),
+            }),
+          });
+          if (!put.ok)
+            throw new Error("Upload failed: " + ((put.json && put.json.message) || put.status));
+          say("Turning on the website…");
+          await gh("/repos/" + owner + "/" + repo + "/pages", {
+            method: "POST",
+            body: JSON.stringify({ source: { branch, path: "/" } }),
+          });
+          const url =
+            repo === owner.toLowerCase() + ".github.io"
+              ? "https://" + owner + ".github.io/"
+              : "https://" + owner + ".github.io/" + repo + "/";
+          state.published = state.published || [];
+          state.published.push({
+            project: p.name,
+            repo,
+            url,
+            date: now(),
+            version: p.versions.at(-1)?.label || "Unsaved",
+          });
+          saveState(false);
+          updateUI();
+          say("✓ Published! It can take 1–2 minutes to go live.\n" + url);
+        } catch (e) {
+          say(
+            "✗ " +
+              (e instanceof TypeError
+                ? "Could not reach GitHub. Check your internet."
+                : e.message || e),
+          );
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      /* ---------- Start ---------- */
+      renderNet();
+      user = readSession();
+      if (user) startApp();
+      else initGoogle();
     </script>
 
     <script>
@@ -1154,69 +2901,5 @@ const STORE = "infinity_code_workspace_v1";
         navigator.serviceWorker.register("sw.js").catch(() => {});
       }
     </script>
-    <script>
-(function() {
-  const WORKER_URL = "https://infinity-ai" + ".officialinfinityofinfinity.workers.dev";
-
-  async function callInfinityAI(promptText, mode) {
-    const res = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: mode + ": " + promptText })
-    });
-    const data = await res.json();
-    if (data.error) throw new Error(data.error);
-    return data.reply.replace(/```html|```css|```javascript|```js|```/g, "").trim();
-  }
-
-  document.addEventListener("click", async function(e) {
-    const btn = e.target.closest("button");
-    if (!btn) return;
-    const label = btn.innerText.trim();
-
-    if (label.includes("Add to Project") || label.includes("Apply Replacement")) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-
-      const card = btn.closest("div, section") || document;
-      const inputBox = card.querySelector("textarea, input[type='text']");
-      const userPrompt = inputBox ? inputBox.value.trim() : "";
-
-      if (!userPrompt) {
-        alert("Please describe what you want AI to build first!");
-        return;
-      }
-
-      const oldText = btn.innerText;
-      btn.innerText = "AI Thinking...";
-      btn.disabled = true;
-
-      try {
-        const aiCode = await callInfinityAI(userPrompt, label);
-        const allTextareas = Array.from(document.querySelectorAll("textarea"));
-        const codeEditor = allTextareas.find(t => t !== inputBox);
-
-        if (codeEditor) {
-          if (label.includes("Add to Project")) {
-            codeEditor.value += "\n\n" + aiCode;
-          } else {
-            codeEditor.value = aiCode;
-          }
-          codeEditor.dispatchEvent(new Event("input", { bubbles: true }));
-          alert("INFINITY AI updated your code! Check Code Editor & Live Preview.");
-        } else {
-          navigator.clipboard.writeText(aiCode);
-          alert("AI Code generated and copied to clipboard!");
-        }
-      } catch (err) {
-        alert("AI Error: " + err.message);
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
-    }
-  }, true);
-})();
-</script>
   </body>
 </html>

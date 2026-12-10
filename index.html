@@ -2900,6 +2900,13 @@ done();}catch(e){fail(e)}`,
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("sw.js").catch(() => {});
       }
+      if (window.matchMedia('(display-mode: standalone)').matches || navigator.userAgent.includes('wv')) {
+  document.querySelector('meta[name="viewport"]').setAttribute(
+    'content',
+    'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'
+  );
+      }
+      
     </script>
   </body>
 </html>

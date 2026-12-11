@@ -1031,6 +1031,34 @@ margin: 0;
 .sharev .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--text); }
 .sharev iframe { flex: 1; width: 100%; border: 0; background: #fff; }
 .sharev pre { flex: 1; margin: 0; padding: 14px; overflow: auto; color: #b9d6ff; font: 12px/1.6 ui-monospace, Consolas, monospace; display: none; }
+
+/* INFINITY integrated Python terminal */
+.infinity-terminal{margin-top:16px;overflow:hidden;border:1px solid #263b59;background:#0b1220;border-radius:14px;color:#e5edff}
+.infinity-terminal *{box-sizing:border-box}
+.infinity-terminal .it-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid #263b59;background:#101a2c}
+.infinity-terminal .it-title{font-weight:700;font-size:15px}
+.infinity-terminal .it-sub{font-size:11px;color:#8b9ab3}
+.infinity-terminal .it-tabs{display:flex;gap:5px;overflow-x:auto;padding:9px 12px;border-bottom:1px solid #263b59;background:#0d1728}
+.infinity-terminal button{font:inherit;cursor:pointer}
+.infinity-terminal .it-btn{border:1px solid #344967;border-radius:7px;padding:8px 11px;background:#1a2b45;color:#e5edff}
+.infinity-terminal .it-btn:hover{background:#29466d}
+.infinity-terminal .it-btn.primary{background:#536dfe;border-color:#657cff}
+.infinity-terminal .it-tab.active{background:#536dfe;border-color:#657cff}
+.infinity-terminal .it-panel{display:none;padding:13px}
+.infinity-terminal .it-panel.active{display:block}
+.infinity-terminal .it-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 10px}
+.infinity-terminal .it-editor,.infinity-terminal .it-input{width:100%;border:1px solid #2b405f;border-radius:8px;background:#060c17;color:#d9e7ff;padding:12px;font:13px/1.6 ui-monospace,Consolas,monospace;outline:none}
+.infinity-terminal .it-editor{min-height:190px;resize:vertical;tab-size:4;white-space:pre}
+.infinity-terminal .it-input{min-width:0;flex:1}
+.infinity-terminal .it-output{min-height:155px;max-height:300px;overflow:auto;padding:12px;border:1px solid #263b59;border-radius:8px;background:#050914;color:#d9e7ff;font:12px/1.65 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.infinity-terminal .it-muted{color:#8b9ab3;font-size:12px}
+.infinity-terminal .it-status{padding:9px 13px;border-top:1px solid #263b59;color:#8b9ab3;font-size:11px}
+.infinity-terminal .it-file{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px;border-bottom:1px solid #263b59;font:12px ui-monospace,Consolas,monospace}
+.infinity-terminal .it-file-name{flex:1;min-width:100px;overflow-wrap:anywhere}
+.infinity-terminal .it-file button{padding:5px 8px;font-size:11px}
+.infinity-terminal .it-library-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:600px){.infinity-terminal .it-panel{padding:10px}.infinity-terminal .it-editor{min-height:160px}.infinity-terminal .it-head{align-items:flex-start}}
+
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -1297,6 +1325,47 @@ sandbox="allow-scripts allow-forms allow-modals"
 </div>
 </div>
 </div>
+
+<!-- INFINITY TERMINAL: placed directly below Live Preview -->
+<section class="card infinity-terminal" id="infinityTerminal">
+  <div class="it-head">
+    <div><div class="it-title">⌘ INFINITY TERMINAL</div><div class="it-sub">Python workspace · browser-based runtime</div></div>
+    <div class="it-toolbar" style="margin:0"><button class="it-btn" id="itClear">Clear</button><button class="it-btn" id="itRestart">Restart Runtime</button></div>
+  </div>
+  <div class="it-tabs" role="tablist">
+    <button class="it-btn it-tab active" data-it-tab="terminal">Terminal</button>
+    <button class="it-btn it-tab" data-it-tab="python">Python</button>
+    <button class="it-btn it-tab" data-it-tab="files">Files</button>
+    <button class="it-btn it-tab" data-it-tab="libraries">Libraries</button>
+  </div>
+  <div class="it-panel active" id="itPanel-terminal">
+    <div class="it-output" id="itOutput" aria-live="polite"><span style="color:#65e6a4">INFINITY Terminal ready.</span>\nType <b>help</b> to see supported commands.\n</div>
+    <div class="it-toolbar" style="margin-top:10px;margin-bottom:0">
+      <input class="it-input" id="itCommand" autocomplete="off" placeholder="Command: help, python, ls, pwd, pip install ..." />
+      <button class="it-btn primary" id="itRunCommand">Run</button>
+    </div>
+  </div>
+  <div class="it-panel" id="itPanel-python">
+    <div class="it-toolbar"><span class="it-muted">Python 3 · Pyodide</span><span class="it-muted" id="itPythonVersion"></span></div>
+    <textarea class="it-editor" id="itPythonCode" spellcheck="false">print("Welcome to INFINITY Code Studio!")
+print("2 + 3 =", 2 + 3)</textarea>
+    <div class="it-toolbar" style="margin-top:10px"><button class="it-btn primary" id="itRunPython">▶ Run Python</button><button class="it-btn" id="itClearPython">Clear Code</button></div>
+    <div class="it-output" id="itPythonOutput">Python output will appear here.</div>
+  </div>
+  <div class="it-panel" id="itPanel-files">
+    <div class="it-toolbar"><button class="it-btn" id="itNewFile">＋ New File</button><button class="it-btn" id="itNewFolder">＋ New Folder</button><button class="it-btn" id="itRefreshFiles">↻ Refresh</button></div>
+    <div class="it-muted" style="margin-bottom:9px">Project files are stored in this browser's local workspace. Download files to keep a separate copy.</div>
+    <div id="itFileList" class="it-output">Load the Python runtime to view files.</div>
+  </div>
+  <div class="it-panel" id="itPanel-libraries">
+    <div class="it-muted">Install packages compatible with Pyodide. This is not a full desktop pip environment; native OS packages and packages requiring unavailable system binaries may not install.</div>
+    <div class="it-toolbar" style="margin-top:12px"><input class="it-input" id="itPackageName" placeholder="Package name, e.g. requests" autocomplete="off"><button class="it-btn primary" id="itInstallPackage">Install</button></div>
+    <div class="it-output" id="itLibraryOutput">No installation started.</div>
+    <div class="it-library-list" id="itInstalledPackages"></div>
+  </div>
+  <div class="it-status" id="itStatus">● Runtime not loaded · It will load when you run Python or a terminal command.</div>
+</section>
+
 <div class="grid feature-grid" style="margin-top: 16px">
 <div class="card feature">
 <div class="eyebrow">SMART WORKFLOW</div>
@@ -3551,5 +3620,183 @@ if ("serviceWorker" in navigator) {
 navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>
+
+<script>
+/* INFINITY Terminal controller. Uses an isolated Pyodide runtime and a virtual project folder. */
+(function(){
+  const root=document.getElementById('infinityTerminal');
+  if(!root || root.dataset.initialized==='1') return;
+  root.dataset.initialized='1';
+  const $=id=>document.getElementById(id);
+  const output=$('itOutput');
+  const STORE_KEY='infinity_code_python_terminal_files_v1';
+  let py=null, loading=null, installed=new Set();
+  const projectDir='/home/pyodide/infinity-project';
+  function status(msg){$('itStatus').textContent=msg;}
+  function write(target,msg,kind){
+    const line=document.createElement('div');
+    line.textContent=String(msg);
+    if(kind==='error') line.style.color='#ff8585';
+    else if(kind==='success') line.style.color='#65e6a4';
+    else if(kind==='info') line.style.color='#73baff';
+    target.appendChild(line);target.scrollTop=target.scrollHeight;
+  }
+  function setText(id,msg){$(id).textContent=String(msg);}
+  function tab(name){
+    root.querySelectorAll('.it-tab').forEach(b=>b.classList.toggle('active',b.dataset.itTab===name));
+    root.querySelectorAll('.it-panel').forEach(p=>p.classList.toggle('active',p.id==='itPanel-'+name));
+    if(name==='files') refreshFiles().catch(e=>write($('itFileList'),e,'error'));
+  }
+  root.querySelectorAll('.it-tab').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.itTab)));
+  async function loadRuntime(){
+    if(py)return py;if(loading)return loading;
+    loading=(async()=>{
+      status('◌ Loading Python runtime… (first load needs internet)');
+      if(!window.loadPyodide){
+        await new Promise((resolve,reject)=>{
+          const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js';
+          s.onload=resolve;s.onerror=()=>reject(new Error('Could not download Pyodide. Check your internet connection.'));
+          document.head.appendChild(s);
+        });
+      }
+      py=await window.loadPyodide();
+      await py.runPythonAsync(`import os, json\nos.makedirs(${JSON.stringify(projectDir)}, exist_ok=True)\nos.chdir(${JSON.stringify(projectDir)})`);
+      const saved=localStorage.getItem(STORE_KEY);
+      if(saved){
+        py.globals.set('_infinity_saved_files',saved);
+        await py.runPythonAsync(`\nimport json, os\nfor _path,_content in json.loads(_infinity_saved_files).items():\n    _full=os.path.normpath(os.path.join(${JSON.stringify(projectDir)},_path))\n    if not _full.startswith(${JSON.stringify(projectDir)}+os.sep): continue\n    os.makedirs(os.path.dirname(_full),exist_ok=True)\n    with open(_full,'w',encoding='utf-8') as _f: _f.write(_content)\n`);
+        py.globals.delete('_infinity_saved_files');
+      }
+      const version=await py.runPythonAsync('import sys; sys.version.split()[0]');
+      setText('itPythonVersion','Python '+version);
+      status('● Python '+version+' ready · Project files are local to this browser.');
+      return py;
+    })();
+    try{return await loading;}catch(e){py=null;status('● Runtime failed to load');throw e;}finally{loading=null;}
+  }
+  async function persistFiles(){
+    const runtime=await loadRuntime();
+    const json=await runtime.runPythonAsync(`\nimport os, json\n_data={}\nfor _root,_dirs,_files in os.walk(${JSON.stringify(projectDir)}):\n    for _name in _files:\n        _path=os.path.join(_root,_name)\n        try:\n            with open(_path,'r',encoding='utf-8') as _f: _data[os.path.relpath(_path,${JSON.stringify(projectDir)}).replace('\\\\','/')] = _f.read()\n        except (UnicodeDecodeError,OSError): pass\njson.dumps(_data)\n`);
+    localStorage.setItem(STORE_KEY,json);
+  }
+  async function runPython(code,target){
+    target.replaceChildren();
+    try{
+      const runtime=await loadRuntime();
+      runtime.globals.set('_infinity_user_code',code);
+      const result=await runtime.runPythonAsync(`\nimport io, contextlib, traceback\n_infinity_buffer=io.StringIO()\ntry:\n    with contextlib.redirect_stdout(_infinity_buffer), contextlib.redirect_stderr(_infinity_buffer):\n        exec(compile(_infinity_user_code,'<infinity-terminal>','exec'),globals())\nexcept Exception:\n    _infinity_buffer.write(traceback.format_exc())\n_infinity_buffer.getvalue()\n`);
+      runtime.globals.delete('_infinity_user_code');
+      write(target,result || '✓ Program finished with no output.',result.includes('Traceback')?'error':'success');
+      await persistFiles();
+    }catch(e){write(target,e.stack||e,'error');}
+  }
+  function parseArgs(line){
+    const re=/"([^"\\]*(?:\\.[^"\\]*)*)"|'([^']*)'|(\S+)/g,arr=[];let m;
+    while((m=re.exec(line))!==null)arr.push(m[1]??m[2]??m[3]);return arr;
+  }
+  async function command(line){
+    if(!line.trim())return;
+    write(output,'$ '+line,'info');
+    const args=parseArgs(line),cmd=args[0];
+    try{
+      if(cmd==='help'){
+        ['Supported commands:','help                 Show commands','python               Open Python editor','run                  Run code in Python editor','pwd                  Show current folder','ls                   List project files','cd FOLDER            Change folder','mkdir NAME           Create folder','touch FILE           Create file','cat FILE             Show text file','rm FILE              Delete file or folder','pip install PACKAGE  Install a Pyodide-compatible package','clear                Clear terminal'].forEach(x=>write(output,x));return;
+      }
+      if(cmd==='clear'){output.replaceChildren();return;}
+      if(cmd==='python'){tab('python');return;}
+      if(cmd==='run'){tab('python');$('itRunPython').click();return;}
+      if(cmd==='pip'&&args[1]==='install'){await installPackage(args.slice(2).join(' '));return;}
+      const runtime=await loadRuntime();
+      runtime.globals.set('_it_args',JSON.stringify(args));
+      const result=await runtime.runPythonAsync(`
+import os, json, shutil, io, contextlib
+a=json.loads(_it_args); c=a[0]; _it_buf=io.StringIO()
+with contextlib.redirect_stdout(_it_buf):
+    if c=='pwd': print(os.getcwd())
+    elif c=='ls': print('\n'.join(('📁 ' if os.path.isdir(x) else '📄 ')+x for x in sorted(os.listdir('.'))) or '(empty)')
+    elif c=='cd':
+        os.chdir(a[1] if len(a)>1 else ${JSON.stringify('/home/pyodide/infinity-project')})
+        print(os.getcwd())
+    elif c=='mkdir': os.mkdir(a[1]); print('Folder created: '+a[1])
+    elif c=='touch': open(a[1],'a',encoding='utf-8').close(); print('File created: '+a[1])
+    elif c=='cat': print(open(a[1],encoding='utf-8').read())
+    elif c=='rm':
+        p=a[1]
+        shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+        print('Deleted: '+p)
+    else: raise ValueError('Unknown command. Type help.')
+_it_buf.getvalue()
+`);
+      runtime.globals.delete('_it_args');
+      if(result!==undefined && result!==null)write(output,result,'success');else write(output,'✓ Command completed.','success');
+      await persistFiles();
+      if($('itPanel-files').classList.contains('active'))await refreshFiles();
+    }catch(e){write(output,e.message||e,'error');}
+  }
+  async function installPackage(name){
+    if(!name.trim()){setText('itLibraryOutput','Enter a package name first.');return;}
+    setText('itLibraryOutput','Installing '+name+'…');
+    try{
+      const runtime=await loadRuntime();
+      await runtime.loadPackage('micropip');
+      runtime.globals.set('_it_package_name',name.trim());
+      await runtime.runPythonAsync('import micropip\nawait micropip.install(_it_package_name)');
+      runtime.globals.delete('_it_package_name');
+      installed.add(name.trim());
+      setText('itLibraryOutput','✓ Installed '+name+'.');
+      const chip=document.createElement('span');chip.className='it-muted';chip.textContent='✓ '+name;
+      $('itInstalledPackages').appendChild(chip);
+      write(output,'Installed package: '+name,'success');
+    }catch(e){setText('itLibraryOutput','Installation failed: '+(e.message||e));}
+  }
+  async function refreshFiles(){
+    const box=$('itFileList');box.textContent='Loading…';
+    const runtime=await loadRuntime();
+    const raw=await runtime.runPythonAsync(`\nimport os, json\njson.dumps([(os.path.relpath(os.path.join(r,n),${JSON.stringify(projectDir)}).replace('\\\\','/'),os.path.isdir(os.path.join(r,n))) for r,ds,fs in os.walk(${JSON.stringify(projectDir)}) for n in sorted(ds+fs)])\n`);
+    const entries=JSON.parse(raw);box.replaceChildren();
+    if(!entries.length){box.textContent='Project folder is empty.';return;}
+    for(const [name,isDir] of entries){
+      const row=document.createElement('div');row.className='it-file';
+      const label=document.createElement('span');label.className='it-file-name';label.textContent=(isDir?'📁 ':'📄 ')+name;row.appendChild(label);
+      if(!isDir){
+        const edit=document.createElement('button');edit.className='it-btn';edit.textContent='Edit';edit.onclick=async()=>{
+          runtime.globals.set('_it_path',name);
+          const content=await runtime.runPythonAsync(`open(os.path.join(${JSON.stringify(projectDir)},_it_path),encoding='utf-8').read()`);
+          const updated=prompt('Edit '+name+' (text files only):',content);
+          if(updated!==null){runtime.globals.set('_it_content',updated);await runtime.runPythonAsync(`open(os.path.join(${JSON.stringify(projectDir)},_it_path),'w',encoding='utf-8').write(_it_content)`);await persistFiles();await refreshFiles();}
+        };row.appendChild(edit);
+        const dl=document.createElement('button');dl.className='it-btn';dl.textContent='Download';dl.onclick=async()=>{
+          runtime.globals.set('_it_path',name);const content=await runtime.runPythonAsync(`open(os.path.join(${JSON.stringify(projectDir)},_it_path),'rb').read()`);
+          const bytes=content.toJs();const blob=new Blob([new Uint8Array(bytes)],{type:'application/octet-stream'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name.split('/').pop();a.click();URL.revokeObjectURL(url);
+        };row.appendChild(dl);
+      }
+      const del=document.createElement('button');del.className='it-btn';del.textContent='Delete';del.onclick=async()=>{
+        if(!confirm('Delete '+name+'?'))return;
+        runtime.globals.set('_it_path',name);
+        await runtime.runPythonAsync(`\n_p=os.path.normpath(os.path.join(${JSON.stringify(projectDir)},_it_path))\nif not _p.startswith(${JSON.stringify(projectDir)}+os.sep): raise ValueError('Invalid path')\nshutil.rmtree(_p) if os.path.isdir(_p) else os.remove(_p)\n`);
+        await persistFiles();await refreshFiles();
+      };row.appendChild(del);box.appendChild(row);
+    }
+  }
+  $('itRunCommand').addEventListener('click',()=>{const v=$('itCommand').value;$('itCommand').value='';command(v);});
+  $('itCommand').addEventListener('keydown',e=>{if(e.key==='Enter'){$('itRunCommand').click();}});
+  $('itRunPython').addEventListener('click',()=>runPython($('itPythonCode').value,$('itPythonOutput')));
+  $('itClearPython').addEventListener('click',()=>{$('itPythonCode').value='';setText('itPythonOutput','');});
+  $('itInstallPackage').addEventListener('click',()=>installPackage($('itPackageName').value));
+  $('itPackageName').addEventListener('keydown',e=>{if(e.key==='Enter')$('itInstallPackage').click();});
+  $('itClear').addEventListener('click',()=>output.replaceChildren());
+  $('itRestart').addEventListener('click',()=>{py=null;loading=null;status('● Runtime reset · It will reload on the next command.');write(output,'Runtime reset.','info');});
+  $('itRefreshFiles').addEventListener('click',()=>refreshFiles().catch(e=>setText('itFileList',e.message||e)));
+  $('itNewFile').addEventListener('click',async()=>{
+    const name=prompt('New file name (example: main.py)');if(!name)return;
+    try{const runtime=await loadRuntime();runtime.globals.set('_it_new_name',name);await runtime.runPythonAsync(`\n_p=os.path.normpath(os.path.join(${JSON.stringify(projectDir)},_it_new_name))\nif not _p.startswith(${JSON.stringify(projectDir)}+os.sep): raise ValueError('Invalid file path')\nos.makedirs(os.path.dirname(_p),exist_ok=True)\nopen(_p,'a',encoding='utf-8').close()\n`);await persistFiles();await refreshFiles();}catch(e){alert(e.message||e);}
+  });
+  $('itNewFolder').addEventListener('click',async()=>{
+    const name=prompt('New folder name');if(!name)return;
+    try{const runtime=await loadRuntime();runtime.globals.set('_it_new_name',name);await runtime.runPythonAsync(`\n_p=os.path.normpath(os.path.join(${JSON.stringify(projectDir)},_it_new_name))\nif not _p.startswith(${JSON.stringify(projectDir)}+os.sep): raise ValueError('Invalid folder path')\nos.makedirs(_p,exist_ok=False)\n`);await persistFiles();await refreshFiles();}catch(e){alert(e.message||e);}
+  });
+})();
+</script>
+
 </body>
 </html>

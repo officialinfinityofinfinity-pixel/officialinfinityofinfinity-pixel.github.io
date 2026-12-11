@@ -418,7 +418,8 @@ outline: 0;
 background: #090f1b;
 color: #b9d6ff;
 padding: 17px;
-font:12px/1.65 ui-monospace,
+font:
+12px/1.65 ui-monospace,
 SFMono-Regular,
 Consolas,
 monospace;
@@ -441,7 +442,7 @@ justify-content: space-between;
 .field {
 width: 100%;
 background: #0a1220;
-border: 1px solid #29364c;
+  border: 1px solid #29364c;
 color: var(--text);
 padding: 11px 12px;
 border-radius: 9px;
@@ -839,7 +840,7 @@ position: relative;
 margin-top: 18px;
 font-size: 11px;
 color: #6b7b96;
-  text-align: center;
+text-align: center;
 }
 .chat {
 height: 46vh;
@@ -886,7 +887,7 @@ display: flex;
 justify-content: space-between;
 align-items: center;
 gap: 6px;
-flex-wrap: wrap;
+  flex-wrap: wrap;
 padding: 6px 8px;
 background: #111a29;
 font-size: 11px;
@@ -1019,6 +1020,17 @@ margin: 0;
 .gsearch { margin: 0 8px; }
 .ed-box { height: 420px; }
 }
+
+.ctx { position: fixed; z-index: 200; min-width: 210px; background: #111a2a; border: 1px solid #354761; border-radius: 14px; box-shadow: var(--shadow); padding: 6px; display: none; }
+.ctx.show { display: block; }
+.ctx button { display: flex; width: 100%; gap: 10px; align-items: center; text-align: left; padding: 11px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--text); font-size: 14px; }
+.ctx button:hover { background: #1b2d4a; }
+.ctx hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+.sharev { position: fixed; inset: 0; z-index: 500; background: #070c16; display: none; flex-direction: column; }
+.sharev.show { display: flex; }
+.sharev .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--text); }
+.sharev iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+.sharev pre { flex: 1; margin: 0; padding: 14px; overflow: auto; color: #b9d6ff; font: 12px/1.6 ui-monospace, Consolas, monospace; display: none; }
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -1233,7 +1245,7 @@ flex-wrap: wrap;
 </div>
 <div class="editor-toolbar">
 <button class="btn small" id="formatBtn">Format</button
-><button class="btn small" id="downloadCodeBtn">Export Code</button
+><button class="btn small" id="moreBtn" aria-label="More options" title="More options">⋮ More</button
 ><button class="btn small" id="clearBtn">Clear</button
 ><button class="btn small" id="lineToggle">Line numbers</button
 ><span class="muted" style="font-size: 11px; margin-left: auto"
@@ -1260,7 +1272,7 @@ autocorrect="off"
 autocapitalize="off"
 aria-label="Code editor"
 ></textarea>
-  </div>
+</div>
 </div>
 <div class="preview-foot">
 <span id="lineCount">1 line</span><span>● Local workspace</span>
@@ -1320,7 +1332,7 @@ sandbox="allow-scripts allow-forms allow-modals"
 <section class="page" id="history">
 <div class="heading">
 <div>
-<div class="eyebrow">CHANGE TRACKING</div>
+  <div class="eyebrow">CHANGE TRACKING</div>
 <h1>Version History</h1>
 <p>Every saved version stays separate. Restoring never deletes other versions.</p>
 </div>
@@ -1611,6 +1623,20 @@ Clear Local Workspace
 </div>
 </div>
 </div>
+<div class="ctx" id="ctxMenu"></div>
+<div class="sharev" id="shareView">
+<div class="bar">
+<b>∞ INFINITY Code</b><span class="muted">Shared code</span>
+<span style="margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap">
+<button class="btn small" id="svToggle">View code</button>
+<button class="btn small" id="svCopy">Copy code</button>
+<button class="btn small" id="svDownload">Download file</button>
+<button class="btn small primary" id="svImport">Open in my editor</button>
+</span>
+</div>
+<iframe id="svFrame" sandbox="allow-scripts allow-forms allow-modals" title="Shared preview"></iframe>
+<pre id="svCode"></pre>
+</div>
 <script>
 const starterHTML = `<!DOCTYPE html>  
 <html lang="en">  
@@ -1681,7 +1707,7 @@ function loadState() {
 try {
 const x = JSON.parse(localStorage.getItem(STORE));
 if (x && Array.isArray(x.projects)) state = x;
-  } catch (e) {}
+} catch (e) {}
 migrate();
 if (!state.projects.length) {
 const p = {
@@ -1750,7 +1776,7 @@ const no = document.getElementById("dlgCancel");
 document.getElementById("dlgTitle").textContent = title;
 document.getElementById("dlgText").textContent = text;
 const ic = document.getElementById("dlgIcon");
-ic.textContent = danger ? "!" : "?";
+  ic.textContent = danger ? "!" : "?";
 ic.className = "dlg-ic" + (danger ? " warn" : "");
 ok.textContent = okLabel || "Continue";
 ok.className = "btn " + (danger ? "danger" : "primary");
@@ -2102,7 +2128,7 @@ if (!findQ) return out;
 const lc = $("codeEditor").value.toLowerCase(),
 lq = findQ.toLowerCase();
 let i = 0;
-  while ((i = lc.indexOf(lq, i)) >= 0 && out.length < 3000) {
+while ((i = lc.indexOf(lq, i)) >= 0 && out.length < 3000) {
 out.push(i);
 i += lq.length;
 }
@@ -2194,7 +2220,7 @@ const heavy = ["py", "sql", "ts"].includes(detectLang($("codeEditor").value));
 previewTimer = setTimeout(updatePreview, heavy ? 900 : 300);
 }
 function setEditorFromState() {
-const p = getProject();
+  const p = getProject();
 if (!p) return;
 $("activeProjectName").textContent = p.name;
 $("publishProject").textContent = p.name;
@@ -2245,7 +2271,7 @@ el.innerHTML = [...p.versions]
 .reverse()
 .map(
 (v) =>
-`<div class="version"><div class="project-icon">◷</div><div class="version-main"><b>${escapeHTML(v.label)}</b><small>${escapeHTML(v.date)} · Complete project snapshot</small></div><div class="version-actions"><button class="btn small" data-view="${v.id}">View</button><button class="btn small primary" data-restore="${v.id}">Restore This Version</button><button class="btn small danger" data-delete="${v.id}">Delete</button></div></div>`,
+`<div class="version"><div class="project-icon">◷</div><div class="version-main"><b>${escapeHTML(v.label)}</b><small>${escapeHTML(v.date)} · Complete project snapshot</small></div><div class="version-actions"><button class="btn small" data-view="${v.id}">View</button><button class="btn small primary" data-restore="${v.id}">Restore This Version</button><button class="btn small" data-vmenu="${v.id}" aria-label="Share or export">⋮</button><button class="btn small danger" data-delete="${v.id}">Delete</button></div></div>`,
 )
 .join("");
 }
@@ -2429,16 +2455,167 @@ f.srcdoc = renderDoc();
 w.document.body.appendChild(f);
 };
 document.getElementById("formatBtn").onclick = () => formatCode();
-document.getElementById("downloadCodeBtn").onclick = () => {
-const lang = detectLang(getProject().code);
-const ext = { html: "html", css: "css", js: "js", ts: "ts", py: "py", sql: "sql", json: "json", c: "c", java: "java", php: "php" }[lang] || "txt";
-const blob = new Blob([getProject().code || ""], { type: "text/plain" });
+/* ---------- Export & Share ---------- */
+const EXTS = { html: "html", css: "css", js: "js", ts: "ts", py: "py", sql: "sql", json: "json", c: "c", java: "java", php: "php" };
+function fileNameFor(code, base) {
+const ext = EXTS[detectLang(code)] || "txt";
+return (String(base || "infinity-project").replace(/[^a-z0-9-]/gi, "-").replace(/-+/g, "-") || "infinity-project") + "." + ext;
+}
+function exportFile(code, base) {
+const name = fileNameFor(code, base);
+const blob = new Blob([code || ""], { type: "text/plain" });
 const a = document.createElement("a");
 a.href = URL.createObjectURL(blob);
-a.download = (getProject().name.replace(/[^a-z0-9-]/gi, "-") || "infinity-project") + "." + ext;
+a.download = name;
 a.click();
 setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-toast("Code exported as ." + ext);
+toast("File saved: " + name);
+}
+async function shareFile(code, base) {
+const name = fileNameFor(code, base);
+try {
+const f = new File([code || ""], name, { type: name.endsWith(".html") ? "text/html" : "text/plain" });
+if (navigator.canShare && navigator.canShare({ files: [f] })) {
+await navigator.share({ files: [f], title: name });
+return;
+}
+} catch (e) {
+if (e && e.name === "AbortError") return;
+}
+exportFile(code, base);
+toast("Sharing files is not supported here. The file was downloaded instead.");
+}
+function b64u(bytes) {
+let b = "";
+bytes.forEach((x) => (b += String.fromCharCode(x)));
+return btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function unb64u(t) {
+t = t.replace(/-/g, "+").replace(/_/g, "/");
+while (t.length % 4) t += "=";
+const b = atob(t);
+return Uint8Array.from(b, (c) => c.charCodeAt(0));
+}
+async function pipeBytes(bytes, stream) {
+const out = new Blob([bytes]).stream().pipeThrough(stream);
+return new Uint8Array(await new Response(out).arrayBuffer());
+}
+async function encodeShare(code) {
+const raw = new TextEncoder().encode(code);
+if (typeof CompressionStream === "undefined") return "r" + b64u(raw);
+return "z" + b64u(await pipeBytes(raw, new CompressionStream("deflate-raw")));
+}
+async function decodeShare(t) {
+const bytes = unb64u(t.slice(1));
+if (t[0] === "r") return new TextDecoder().decode(bytes);
+return new TextDecoder().decode(await pipeBytes(bytes, new DecompressionStream("deflate-raw")));
+}
+async function shareLink(code, title, copyOnly) {
+if (!(code || "").trim()) return toast("Nothing to share yet. Write some code first.");
+const data = await encodeShare(code);
+const url = location.origin + location.pathname + "#s=" + data;
+if (url.length > 60000) return toast("This code is too large for a link. Use Export file or Share file instead.");
+if (!copyOnly && navigator.share) {
+try {
+await navigator.share({ title: title || "INFINITY Code", url });
+return;
+} catch (e) {
+if (e && e.name === "AbortError") return;
+}
+}
+try {
+await navigator.clipboard.writeText(url);
+toast("Share link copied. Anyone with the link can view this code.");
+} catch (e) {
+prompt("Copy this link:", url);
+}
+}
+async function copyCode(code) {
+try {
+await navigator.clipboard.writeText(code || "");
+toast("Code copied.");
+} catch (e) {
+toast("Could not copy. Select the code and copy it manually.");
+}
+}
+function showMenu(anchor, items) {
+const m = $("ctxMenu");
+m.innerHTML = items.map((it, i) => (it === "-" ? "<hr />" : '<button data-ctx="' + i + '">' + escapeHTML(it.l) + "</button>")).join("");
+m.classList.add("show");
+const r = anchor.getBoundingClientRect();
+const w = m.offsetWidth,
+h = m.offsetHeight;
+m.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + "px";
+m.style.top = (r.bottom + h + 12 > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + "px";
+m._items = items;
+}
+document.addEventListener("click", (e) => {
+const m = $("ctxMenu");
+const b = e.target.closest("[data-ctx]");
+if (b && m.contains(b)) {
+const it = m._items[Number(b.dataset.ctx)];
+m.classList.remove("show");
+it.f();
+return;
+}
+const vb = e.target.closest("[data-vmenu]");
+if (vb) {
+const v = (getProject().versions || []).find((x) => x.id === vb.dataset.vmenu);
+if (!v) return;
+const code = v.code != null ? v.code : legacyCode(v.files, getProject().mode);
+const nm = getProject().name + "-" + v.label;
+showMenu(vb, [
+{ l: "⬇ Download this version", f: () => exportFile(code, nm) },
+{ l: "↗ Share this version (link)", f: () => shareLink(code, nm) },
+{ l: "📎 Share as file", f: () => shareFile(code, nm) },
+{ l: "⧉ Copy code", f: () => copyCode(code) },
+]);
+return;
+}
+if (e.target.closest("#moreBtn")) {
+const p = getProject();
+const cur = () => $("codeEditor").value;
+showMenu($("moreBtn"), [
+{ l: "⬇ Export as file", f: () => exportFile(cur(), p.name) },
+{ l: "↗ Share link", f: () => shareLink(cur(), p.name) },
+{ l: "🔗 Copy share link", f: () => shareLink(cur(), p.name, true) },
+{ l: "📎 Share as file", f: () => shareFile(cur(), p.name) },
+{ l: "⧉ Copy code", f: () => copyCode(cur()) },
+"-",
+{ l: "🌐 Publish website", f: () => go("publish") },
+]);
+return;
+}
+if (!e.target.closest("#ctxMenu")) m.classList.remove("show");
+});
+/* ---------- Shared link viewer ---------- */
+let sharedCode = "";
+async function openShared() {
+const m = location.hash.match(/^#s=(.+)$/);
+if (!m) return;
+try {
+sharedCode = await decodeShare(m[1]);
+} catch (e) {
+return toast("This share link is broken or incomplete.");
+}
+$("svFrame").srcdoc = renderDoc({ code: sharedCode });
+$("svCode").textContent = sharedCode;
+$("shareView").classList.add("show");
+}
+$("svToggle").onclick = () => {
+const on = $("svCode").style.display === "block";
+$("svCode").style.display = on ? "none" : "block";
+$("svFrame").style.display = on ? "" : "none";
+$("svToggle").textContent = on ? "View code" : "View preview";
+};
+$("svCopy").onclick = () => copyCode(sharedCode);
+$("svDownload").onclick = () => exportFile(sharedCode, "shared-code");
+$("svImport").onclick = () => {
+try {
+localStorage.setItem("infinity_import", sharedCode);
+} catch (e) {}
+history.replaceState(null, "", location.pathname);
+location.reload();
 };
 document.getElementById("clearBtn").onclick = () => {
 const ta = document.getElementById("codeEditor");
@@ -2488,7 +2665,7 @@ out.innerHTML = matches
 document.addEventListener("click", (e) => {
 const j = e.target.closest("[data-jump]");
 if (j) {
-gotoLine(Number(j.dataset.jump));
+  gotoLine(Number(j.dataset.jump));
 toast("Matching line selected.");
 }
 });
@@ -2523,7 +2700,7 @@ if (
 await askConfirm(
 "Delete all workspace data?",
 "This permanently removes your projects and versions from this device. Export anything you need first.",
-  "Delete everything",
+"Delete everything",
 true,
 )
 ) {
@@ -2645,6 +2822,17 @@ localStorage.setItem("infinity_legacy_taken", user.email);
 state = { projects: [], activeId: null, published: [] };
 dirty = false;
 loadState();
+try {
+const imp = localStorage.getItem("infinity_import");
+if (imp) {
+localStorage.removeItem("infinity_import");
+const np = { id: uid(), name: "Shared Code", code: imp, versions: [], created: now(), updated: now() };
+state.projects.push(np);
+state.activeId = np.id;
+saveVersion(np, "STARTING (Original)", true);
+saveState(false);
+}
+} catch (e) {}
 document.body.classList.remove("locked");
 renderAvatar();
 updateUI();
@@ -2922,7 +3110,7 @@ AI_SYSTEM +
 "User: " +
 prompt;
 const variants = [
-{ prompt: composed },
+  { prompt: composed },
 {
 messages: [
 { role: "system", content: AI_SYSTEM },
@@ -2943,8 +3131,8 @@ return ans;
 } catch (e) {
 if (!firstErr) firstErr = e;
 if (/reach the AI server|too long/.test(e.message)) throw e;
-  }
- }
+}
+}
 throw firstErr;
 }
 async function sendAI(text) {
@@ -3299,7 +3487,7 @@ const GS = [
 { l: "New Project", k: "create new project add", t: "Action", f: () => document.getElementById("newProjectBtn").click() },
 { l: "Save Version", k: "save version snapshot commit", t: "Action", f: () => { go("editor"); document.getElementById("saveBtn").click(); } },
 { l: "Format code", k: "format beautify prettify indent", t: "Action", f: () => { go("editor"); formatCode(); } },
-{ l: "Export code", k: "export download file save code", t: "Action", f: () => { go("editor"); document.getElementById("downloadCodeBtn").click(); } },
+{ l: "Export code", k: "export download file save code", t: "Action", f: () => { go("editor"); exportFile($("codeEditor").value, getProject().name); } },
 { l: "Find in code", k: "find search code text replace", t: "Action", f: () => { go("editor"); setTimeout(() => $("codeFind").focus(), 50); } },
 { l: "Toggle line numbers", k: "line numbers gutter count", t: "Action", f: () => { go("editor"); $("lineToggle").click(); } },
 { l: "Connect GitHub", k: "github token connect publish", t: "Action", f: () => go("publish") },
@@ -3351,6 +3539,7 @@ if (!e.target.closest(".gsearch")) $("gResults").classList.remove("show");
 });
 
 /* ---------- Start ---------- */
+openShared();
 renderNet();
 user = readSession();
 if (user) startApp();
@@ -3364,4 +3553,3 @@ navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>
-  

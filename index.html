@@ -553,6 +553,12 @@
         opacity: 1;
         transform: translateY(0);
       }
+      #dlgBackdrop { z-index: 60; }
+      #dlgBackdrop .modal { text-align: center; max-width: 360px; border-color: #3d5ea8; box-shadow: 0 0 0 1px #ffffff10 inset, 0 20px 70px #000a, 0 0 50px #3b6dff33; }
+      .dlg-ic { width: 54px; height: 54px; margin: 0 auto 12px; border-radius: 16px; display: grid; place-items: center; font-size: 26px; font-weight: 800; background: linear-gradient(135deg, #347dff, #9b6bff); box-shadow: 0 0 30px #5b7bff66; }
+      .dlg-ic.warn { background: linear-gradient(135deg, #ff5d7a, #ff9a5d); box-shadow: 0 0 30px #ff5d7a66; }
+      #dlgBackdrop .modal-actions { justify-content: center; }
+      .toast .tact { margin-left: 12px; padding: 2px 10px; border-radius: 8px; border: 1px solid #5b86c4; background: #23406a; color: #fff; font: inherit; font-weight: 700; cursor: pointer; pointer-events: auto; }
       .modal-backdrop {
         display: none;
         position: fixed;
@@ -979,6 +985,41 @@
         color: #b9d6ff;
         margin: 0;
       }
+
+      .gsearch { position: relative; flex: 1; max-width: 380px; margin: 0 14px; }
+      .gsearch .field { padding: 8px 14px; font-size: 13px; border-radius: 30px; }
+      .gres { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #111a2a; border: 1px solid #354761; border-radius: 14px; box-shadow: var(--shadow); z-index: 50; max-height: 60vh; overflow-y: auto; }
+      .gres.show { display: block; }
+      .gres button { display: flex; width: 100%; gap: 10px; align-items: center; text-align: left; padding: 11px 14px; border: 0; background: transparent; color: var(--text); }
+      .gres button:hover, .gres button.sel { background: #1b2d4a; }
+      .gres small { color: var(--muted); margin-left: auto; font-size: 11px; }
+      .gres .none { padding: 12px 14px; color: var(--muted); }
+      .find-row { display: flex; gap: 6px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+      .find-row .field { padding: 7px 10px; font-size: 12px; }
+      #findCount { font-size: 11px; min-width: 38px; text-align: center; }
+      .ed-box { position: relative; display: flex; height: 480px; background: #090f1b; overflow: hidden; }
+      .ed-gut { width: var(--gw, 46px); flex: none; overflow: hidden; background: #0b1322; border-right: 1px solid var(--line); text-align: right; color: #4f627f; }
+      .ed-box.nonum .ed-gut { display: none; }
+      .ed-clip { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+      .ed-gut pre, .ed-layer, .ed-box textarea { font: 12px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 2; letter-spacing: 0; }
+      .ed-gut pre { margin: 0; padding: 17px 8px 17px 0; }
+      .ed-layer { position: absolute; left: 0; top: 0; margin: 0; padding: 17px; white-space: pre; pointer-events: none; color: #b9d6ff; }
+      .ed-box textarea { position: absolute; left: 0; top: 0; width: 100%; height: 100%; margin: 0; padding: 17px; border: 0; outline: 0; resize: none; background: transparent; color: transparent; caret-color: #fff; white-space: pre; overflow: auto; }
+      .ed-box textarea::selection { background: #3a5ea8aa; }
+      .ed-layer mark { background: #f5c54240; color: transparent; border-radius: 2px; }
+      .ed-layer mark.cur { background: #f59e0bbb; }
+      .t-k { color: #c792ea; }
+      .t-s { color: #c3e88d; }
+      .t-n { color: #f78c6c; }
+      .t-c { color: #637777; font-style: italic; }
+      .t-f { color: #82aaff; }
+      .t-t { color: #f07178; }
+      .t-a { color: #ffcb6b; }
+      @media (max-width: 720px) {
+        .crumb { display: none; }
+        .gsearch { margin: 0 8px; }
+        .ed-box { height: 420px; }
+      }
     </style>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
   </head>
@@ -1054,6 +1095,10 @@
             <div class="crumb">
               Workspace <span style="color: #53617a">/</span> <b id="crumbName">Dashboard</b>
             </div>
+          </div>
+          <div class="gsearch">
+            <input id="gSearch" class="field" placeholder="Search options (e.g. publish, history)" autocomplete="off" />
+            <div class="gres" id="gResults"></div>
           </div>
           <div class="top-actions">
             <span class="pill hide-mobile" id="netPill">● Online</span>
@@ -1177,12 +1222,6 @@
             >
               <span class="muted">Project:</span
               ><strong id="activeProjectName">My First Website</strong
-              ><select
-                id="modeSelect"
-                class="field"
-                style="width: auto; padding: 5px 8px"
-                aria-label="Language"
-              ></select
               ><span class="muted" id="saveState" style="margin-left: auto"
                 >Unsaved changes are temporary</span
               >
@@ -1191,22 +1230,39 @@
               <div class="card editor-card">
                 <div class="panel-head">
                   <strong>⌘ Source Code</strong>
-                  <div class="tabs" id="tabs"></div>
+                  <span class="pill" id="langBadge">HTML</span>
                 </div>
                 <div class="editor-toolbar">
                   <button class="btn small" id="formatBtn">Format</button
                   ><button class="btn small" id="downloadCodeBtn">Export Code</button
                   ><button class="btn small" id="clearBtn">Clear</button
+                  ><button class="btn small" id="lineToggle">Line numbers</button
                   ><span class="muted" style="font-size: 11px; margin-left: auto"
                     >Live editing enabled</span
                   >
                 </div>
-                <textarea
-                  id="codeEditor"
-                  class="code-area"
-                  spellcheck="false"
-                  aria-label="Code editor"
-                ></textarea>
+                <div class="find-row">
+                  <input id="codeFind" class="field" placeholder="Find in code…" autocomplete="off" />
+                  <span class="muted" id="findCount">0/0</span>
+                  <button class="btn small" id="findPrev" title="Previous">↑</button>
+                  <button class="btn small" id="findNext" title="Next">↓</button>
+                </div>
+                <div class="ed-box" id="edBox">
+                  <div class="ed-gut"><pre id="edNums">1</pre></div>
+                  <div class="ed-clip">
+                    <pre class="ed-layer" id="edMark" aria-hidden="true"></pre>
+                    <pre class="ed-layer" id="edHl" aria-hidden="true"></pre>
+                    <textarea
+                      id="codeEditor"
+                      wrap="off"
+                      spellcheck="false"
+                      autocomplete="off"
+                      autocorrect="off"
+                      autocapitalize="off"
+                      aria-label="Code editor"
+                    ></textarea>
+                  </div>
+                </div>
                 <div class="preview-foot">
                   <span id="lineCount">1 line</span><span>● Local workspace</span>
                 </div>
@@ -1353,14 +1409,14 @@
               </div>
               <div class="ai-opts">
                 <label
-                  ><input type="checkbox" id="aiUseCode" class="switch" checked /> Include my
+                  ><input type="checkbox" id="aiUseCode" class="switch" /> Include my
                   current code</label
                 >
                 <label
                   >Voice:
                   <select id="aiLang" class="field">
                     <option value="en-IN">English</option>
-                    <option value="hi-IN">हिन्दी</option>
+                    <option value="hi-IN">Hindi</option>
                   </select></label
                 >
                 <button class="btn small" id="aiUndoBtn" style="display: none">
@@ -1372,7 +1428,7 @@
             <div class="card" style="margin-top: 16px">
               <h3 style="margin-top: 0">How it works</h3>
               <p class="muted">
-                Your message, and your current code if ticked, is sent to the INFINITY AI server.
+                Your message, and your current code if you tick the box, is sent to the INFINITY AI server.
                 Tap “Use in editor” on any code it writes, check it in Live Preview, then save a
                 version.
               </p>
@@ -1533,6 +1589,17 @@
       </main>
     </div>
     <div class="toast" id="toast"></div>
+    <div class="modal-backdrop" id="dlgBackdrop">
+      <div class="modal">
+        <div class="dlg-ic" id="dlgIcon">?</div>
+        <h2 id="dlgTitle"></h2>
+        <p id="dlgText" style="white-space: pre-line"></p>
+        <div class="modal-actions">
+          <button class="btn" id="dlgCancel">Cancel</button
+          ><button class="btn primary" id="dlgOk">Continue</button>
+        </div>
+      </div>
+    </div>
     <div class="modal-backdrop" id="modalBackdrop">
       <div class="modal">
         <h2 id="modalTitle">Create project</h2>
@@ -1580,7 +1647,6 @@
         previewSeen = false,
         user = null;
       let state = { projects: [], activeId: null, published: [] },
-        currentLang = "html",
         dirty = false,
         modalAction = null;
       function uid() {
@@ -1589,20 +1655,40 @@
       function now() {
         return new Date().toLocaleString();
       }
+      function legacyCode(f, mode) {
+        f = f || {};
+        if (mode === "python") return f.py || "";
+        if (mode === "sql") return f.sql || "";
+        if (mode === "ts") return f.ts || "";
+        if (mode === "json") return f.json || "";
+        const clean = (t, ph) => (t && t.trim() !== ph ? t : "");
+        return renderWeb({
+          files: {
+            html: f.html || "",
+            css: clean(f.css, "/* Add your CSS here */"),
+            js: clean(f.js, "// Add your JavaScript here"),
+          },
+        });
+      }
+      function migrate() {
+        (state.projects || []).forEach((p) => {
+          if (p.code == null) p.code = legacyCode(p.files, p.mode);
+          (p.versions || []).forEach((v) => {
+            if (v.code == null) v.code = legacyCode(v.files, p.mode);
+          });
+        });
+      }
       function loadState() {
         try {
           const x = JSON.parse(localStorage.getItem(STORE));
           if (x && Array.isArray(x.projects)) state = x;
         } catch (e) {}
+        migrate();
         if (!state.projects.length) {
           const p = {
             id: uid(),
             name: "My First Website",
-            files: {
-              html: starterHTML,
-              css: "/* Add your CSS here */",
-              js: "// Add your JavaScript here",
-            },
+            code: starterHTML,
             versions: [],
             created: now(),
             updated: now(),
@@ -1629,7 +1715,7 @@
         p.versions.push({
           id: uid(),
           label: label || ["FIRST UPDATE", "SECOND UPDATE", "THIRD UPDATE"][n - 1] || "UPDATE " + n,
-          files: { ...p.files },
+          code: p.code || "",
           date: now(),
         });
         p.updated = now();
@@ -1639,11 +1725,48 @@
         updateUI();
         toast("New version saved successfully.");
       }
-      function toast(msg) {
+      let toastTimer = 0;
+      function toast(msg, actionLabel, action) {
         const t = document.getElementById("toast");
         t.textContent = msg;
+        if (actionLabel) {
+          const b = document.createElement("button");
+          b.className = "tact";
+          b.textContent = actionLabel;
+          b.onclick = () => {
+            t.classList.remove("show");
+            action();
+          };
+          t.appendChild(b);
+        }
         t.classList.add("show");
-        setTimeout(() => t.classList.remove("show"), 2600);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), actionLabel ? 6000 : 2600);
+      }
+      function askConfirm(title, text, okLabel, danger) {
+        return new Promise((resolve) => {
+          const bd = document.getElementById("dlgBackdrop");
+          const ok = document.getElementById("dlgOk");
+          const no = document.getElementById("dlgCancel");
+          document.getElementById("dlgTitle").textContent = title;
+          document.getElementById("dlgText").textContent = text;
+          const ic = document.getElementById("dlgIcon");
+          ic.textContent = danger ? "!" : "?";
+          ic.className = "dlg-ic" + (danger ? " warn" : "");
+          ok.textContent = okLabel || "Continue";
+          ok.className = "btn " + (danger ? "danger" : "primary");
+          const done = (v) => {
+            bd.classList.remove("show");
+            ok.onclick = no.onclick = bd.onclick = null;
+            resolve(v);
+          };
+          ok.onclick = () => done(true);
+          no.onclick = () => done(false);
+          bd.onclick = (e) => {
+            if (e.target === bd) done(false);
+          };
+          bd.classList.add("show");
+        });
       }
       function escapeHTML(s) {
         return String(s).replace(
@@ -1673,31 +1796,204 @@
         const frame = document.getElementById("preview");
         frame.srcdoc = renderDoc(p);
         previewSeen = true;
-        document.getElementById("lineCount").textContent =
-          document.getElementById("codeEditor").value.split("\n").length + " lines";
       }
-      const MODES = {
-        web: { label: "Web (HTML · CSS · JS)", tabs: ["html", "css", "js"] },
-        python: { label: "Python", tabs: ["py"] },
-        sql: { label: "SQL", tabs: ["sql"] },
-        ts: { label: "TypeScript", tabs: ["ts"] },
-        json: { label: "JSON", tabs: ["json"] },
-      };
-      const TAB_NAMES = {
+      const LANG_INFO = {
         html: "HTML",
         css: "CSS",
-        js: "JS",
-        py: "PY",
+        js: "JavaScript",
+        ts: "TypeScript",
+        py: "Python",
         sql: "SQL",
-        ts: "TS",
         json: "JSON",
+        c: "C / C++ / C#",
+        java: "Java / Kotlin",
+        php: "PHP",
+        other: "Text",
       };
-      const SAMPLES = {
-        py: 'print("Hello from INFINITY Code!")\n\nfor i in range(1, 6):\n    print(i, "x 2 =", i * 2)\n',
-        sql: "CREATE TABLE users (id INTEGER, name TEXT);\nINSERT INTO users VALUES (1, 'Asha'), (2, 'Ravi');\nSELECT * FROM users;\n",
-        ts: 'const greet = (name: string): string => "Hello, " + name + "!";\nconsole.log(greet("INFINITY Code"));\n',
-        json: '{\n  "name": "INFINITY Code",\n  "features": ["editor", "preview", "versions"]\n}\n',
+      function detectLang(code) {
+        const t = (code || "").trim();
+        if (!t) return "html";
+        if (/^[\[{]/.test(t)) {
+          try {
+            JSON.parse(t);
+            return "json";
+          } catch (e) {}
+        }
+        if (/^<\?php/i.test(t)) return "php";
+        const jsish =
+          /\b(const|let|var|function|class|return|import|export|require)\b|=>|console\.|document\.|window\./.test(
+            t,
+          );
+        if (/^<!doctype|^<html|^<head|^<body|^<!-{2}|^<[a-z][\w-]*[\s>\/]/i.test(t)) return "html";
+        if (
+          !jsish &&
+          /<\/(div|p|body|html|script|style|span|section|h[1-6]|ul|ol|li|a|button|form|main|header|footer|table|svg)>/i.test(
+            t,
+          )
+        )
+          return "html";
+        if (/^\s*#include\s*[<"]|^\s*using\s+(namespace|System)\b|\bint\s+main\s*\(|\bConsole\.Write|\bstd::/m.test(t))
+          return "c";
+        if (
+          /\bpublic\s+(static\s+)?(class|void|int)\b|System\.out\.print|^\s*package\s+[\w.]+;|\bfun\s+main\s*\(|\bval\s+\w+\s*[:=]\s/m.test(
+            t,
+          )
+        )
+          return "java";
+        if (
+          /^\s*(select|insert\s+into|update|delete\s+from|create\s+(table|database|index|view)|drop\s+table|alter\s+table|with)\b/im.test(
+            t,
+          ) &&
+          !jsish &&
+          /;|\bfrom\b|\btable\b|\binto\b|\bvalues\b/i.test(t)
+        )
+          return "sql";
+        const pyish =
+          /^\s*(def\s+\w+|class\s+\w+.*:\s*$|elif\b|from\s+\w+\s+import|import\s+\w+\s*$|if\s+__name__|for\s+\w+\s+in\s+.+:\s*$|while\s+.+:\s*$|print\s*\()/m.test(
+            t,
+          );
+        if (pyish && !/^\s*(const|let|var|function)\b/m.test(t) && !/=>|;\s*$/m.test(t)) return "py";
+        if (jsish)
+          return /:\s*(string|number|boolean|any|void|unknown|never)\b|\binterface\s+\w+|\benum\s+\w+|\btype\s+\w+\s*=|\bas\s+(string|number|any|const)\b/.test(
+            t,
+          )
+            ? "ts"
+            : "js";
+        if (
+          /[^{}]+\{[^{}]*[\w-]+\s*:\s*[^;{}]+;?[^{}]*\}/.test(t) &&
+          !/^\s*(if|for|while|function)\b/m.test(t)
+        )
+          return "css";
+        return "html";
+      }
+      const KW = {
+        js: "break case catch class const continue debugger default delete do else export extends finally for function if import in instanceof let new of return static super switch this throw try typeof var void while with yield async await get set null true false undefined NaN",
+        ts: "break case catch class const continue default delete do else export extends finally for function if import in instanceof let new of return static super switch this throw try typeof var void while with yield async await null true false undefined interface type enum implements private public protected readonly abstract namespace declare as keyof number string boolean any unknown never",
+        py: "and as assert async await break class continue def del elif else except finally for from global if import in is lambda None nonlocal not or pass raise return try while with yield True False self",
+        sql: "select from where insert into values update set delete create table drop alter add join left right inner outer on group by order having limit offset as and or not null primary key foreign references distinct union all index view case when then else end like in is between exists integer text int varchar real default autoincrement",
+        c: "if else for while do switch case break continue return class struct enum public private protected static void int long short float double char bool boolean string new this null true false const final include using namespace import package extends implements try catch finally throw throws function echo foreach var let def fun val sizeof typedef unsigned signed",
+        json: "true false null",
+        css: "important inherit initial unset auto none",
       };
+      const KWS = {};
+      Object.keys(KW).forEach((k) => (KWS[k] = new Set(KW[k].split(" "))));
+      const esc = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const sp = (c, x) => '<span class="' + c + '">' + esc(x) + "</span>";
+      const RX = {};
+      function hlCode(code, lang) {
+        const fam = { py: "py", sql: "sql", css: "css", json: "json" }[lang] || "c";
+        const kws = KWS[lang] || KWS.c;
+        if (!RX[fam]) {
+          const cm = {
+            c: /\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\n]*/,
+            py: /#[^\n]*/,
+            sql: /--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/,
+            css: /\/\*[\s\S]*?(?:\*\/|$)/,
+            json: /(?!)/,
+          }[fam].source;
+          const str = /"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\.|[^`\\])*`?/.source;
+          const num = (
+            fam === "css"
+              ? /#[0-9a-fA-F]{3,8}\b|\d[\d_]*(?:\.\d+)?[a-z%]*/
+              : /\b\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?\b/
+          ).source;
+          const word = (fam === "css" ? /[A-Za-z_@-][\w-]*/ : /[A-Za-z_$][\w$]*/).source;
+          RX[fam] = new RegExp("(" + cm + ")|(" + str + ")|(" + num + ")|(" + word + ")", "g");
+        }
+        const re = RX[fam];
+        re.lastIndex = 0;
+        let out = "",
+          last = 0,
+          depth = 0,
+          m;
+        while ((m = re.exec(code))) {
+          const gap = code.slice(last, m.index);
+          if (fam === "css")
+            for (const ch of gap) {
+              if (ch === "{") depth++;
+              else if (ch === "}") depth = Math.max(0, depth - 1);
+            }
+          out += esc(gap);
+          const tok = m[0];
+          last = re.lastIndex;
+          if (m[1] !== undefined) out += sp("t-c", tok);
+          else if (m[2] !== undefined)
+            out += sp(fam === "json" && /^\s*:/.test(code.slice(last, last + 20)) ? "t-a" : "t-s", tok);
+          else if (m[3] !== undefined) out += sp("t-n", tok);
+          else {
+            const lw = fam === "sql" ? tok.toLowerCase() : tok;
+            const after = code.charAt(last);
+            let cls = "";
+            if (fam === "css") {
+              if (depth > 0 && /^\s*:/.test(code.slice(last, last + 20))) cls = "t-a";
+              else if (tok[0] === "@" || kws.has(lw)) cls = "t-k";
+              else if (after === "(") cls = "t-f";
+              else if (depth === 0) cls = "t-t";
+            } else if (kws.has(lw)) cls = "t-k";
+            else if (after === "(") cls = "t-f";
+            else if (/^[A-Z]/.test(tok) && fam !== "json") cls = "t-t";
+            out += cls ? sp(cls, tok) : esc(tok);
+          }
+        }
+        return out + esc(code.slice(last));
+      }
+      function hlAttrs(x) {
+        let out = "",
+          last = 0,
+          m;
+        const re = /([^\s=\/>"']+)(\s*=\s*)?("[^"]*"?|'[^']*'?|[^\s"'>]+)?/g;
+        while ((m = re.exec(x))) {
+          out += esc(x.slice(last, m.index)) + sp("t-a", m[1]);
+          if (m[2]) out += esc(m[2]);
+          if (m[3] !== undefined) out += sp("t-s", m[3]);
+          last = re.lastIndex;
+        }
+        return out + esc(x.slice(last));
+      }
+      function hlHtml(code) {
+        const re = /<!-{2}[\s\S]*?(?:-{2}>|$)|<![^>]*>?|<\/?[A-Za-z][^>]*>?/g;
+        const low = code.toLowerCase();
+        let out = "",
+          pos = 0,
+          mode = "html";
+        while (pos < code.length) {
+          if (mode !== "html") {
+            const end = low.indexOf("</" + (mode === "js" ? "script" : "style"), pos);
+            const stop = end < 0 ? code.length : end;
+            out += hlCode(code.slice(pos, stop), mode);
+            pos = stop;
+            mode = "html";
+            continue;
+          }
+          re.lastIndex = pos;
+          const m = re.exec(code);
+          if (!m) {
+            out += esc(code.slice(pos));
+            break;
+          }
+          out += esc(code.slice(pos, m.index));
+          const tok = m[0];
+          pos = re.lastIndex;
+          if (tok.startsWith("<!" + "-" + "-")) out += sp("t-c", tok);
+          else if (tok.startsWith("<!")) out += sp("t-k", tok);
+          else {
+            const tm = tok.match(/^(<\/?)([A-Za-z][\w:-]*)([\s\S]*?)(\/?>?)$/);
+            if (!tm) out += esc(tok);
+            else {
+              out += esc(tm[1]) + sp("t-t", tm[2]) + hlAttrs(tm[3]) + esc(tm[4]);
+              const name = tm[2].toLowerCase();
+              if (tm[1] === "<" && tok.endsWith(">")) {
+                if (name === "script") mode = "js";
+                else if (name === "style") mode = "css";
+              }
+            }
+          }
+        }
+        return out;
+      }
+      function highlight(code, lang) {
+        return lang === "html" ? hlHtml(code) : hlCode(code, lang);
+      }
       const RUN_HEAD =
         '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{margin:0;padding:14px;font:13px/1.6 ui-monospace,Consolas,monospace;background:#0b1220;color:#d6e4ff}pre{white-space:pre-wrap;margin:0}.err{color:#ff8a98}.ok{color:#6ee7b7}.note{color:#8b9ab3}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #2a3a56;padding:4px 10px;text-align:left}th{background:#16233a}</style></head><body><div class="note" id="st">Loading…</div><pre id="out"></pre>';
       const RUN_UTIL =
@@ -1756,51 +2052,157 @@ done();}catch(e){fail(e)}`,
           `try{const v=JSON.parse(${embed(code)});out.textContent=JSON.stringify(v,null,2);st.textContent="✓ Valid JSON";st.className="ok";}catch(e){fail(e)}`,
         );
       }
-      function modeTabs() {
-        return MODES[(getProject() && getProject().mode) || "web"].tabs;
+      function jsDoc(code) {
+        return runDoc(
+          "",
+          `try{
+const fmt=a=>a.map(v=>typeof v==="object"?JSON.stringify(v):String(v)).join(" ");
+console.log=(...a)=>add(fmt(a));console.error=(...a)=>add(fmt(a),"err");console.warn=(...a)=>add(fmt(a));
+(0,eval)(${embed(code)});
+done();}catch(e){fail(e)}`,
+        );
       }
-      function renderTabs() {
-        const p = getProject();
-        const mode = p.mode || "web";
-        const tabs = MODES[mode].tabs;
-        if (!tabs.includes(currentLang)) currentLang = tabs[0];
-        document.getElementById("tabs").innerHTML = tabs
-          .map(
-            (t) =>
-              `<button class="tab${t === currentLang ? " active" : ""}" data-lang="${t}">${TAB_NAMES[t]}</button>`,
-          )
-          .join("");
-        const sel = document.getElementById("modeSelect");
-        if (!sel.options.length)
-          sel.innerHTML = Object.entries(MODES)
-            .map(([k, m]) => `<option value="${k}">${m.label}</option>`)
-            .join("");
-        sel.value = mode;
+      function cssDoc(code) {
+        return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${code}</style></head><body><p style="font:14px sans-serif;color:#667;padding:14px">CSS detected. Add HTML elements to see these styles applied.</p></body></html>`;
+      }
+      function otherDoc(label) {
+        return `<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body style="margin:0;padding:18px;font:14px/1.6 sans-serif;background:#0b1220;color:#d6e4ff"><b>${label}</b><p style="color:#8b9ab3">Live preview is not available for this language yet. You can still write it with colors and line numbers, search it, save versions and export it.</p></body></html>`;
       }
       function renderDoc(p = getProject()) {
-        const f = p.files;
-        switch (p.mode) {
-          case "python":
-            return pyDoc(f.py || "");
+        const code = p.code || "";
+        const lang = detectLang(code);
+        switch (lang) {
+          case "py":
+            return pyDoc(code);
           case "sql":
-            return sqlDoc(f.sql || "");
+            return sqlDoc(code);
           case "ts":
-            return tsDoc(f.ts || "");
+            return tsDoc(code);
           case "json":
-            return jsonDoc(f.json || "");
+            return jsonDoc(code);
+          case "js":
+            return jsDoc(code);
+          case "css":
+            return cssDoc(code);
+          case "c":
+          case "java":
+          case "php":
+          case "other":
+            return otherDoc(LANG_INFO[lang]);
         }
-        return renderWeb(p);
+        return code;
+      }
+      /* ---------- editor core ---------- */
+      const $ = (id) => document.getElementById(id);
+      let findQ = "",
+        findCur = 0,
+        previewTimer = 0;
+      function findIdx() {
+        const out = [];
+        if (!findQ) return out;
+        const lc = $("codeEditor").value.toLowerCase(),
+          lq = findQ.toLowerCase();
+        let i = 0;
+        while ((i = lc.indexOf(lq, i)) >= 0 && out.length < 3000) {
+          out.push(i);
+          i += lq.length;
+        }
+        return out;
+      }
+      function markHtml(code, q, cur) {
+        if (!q) return "";
+        const lc = code.toLowerCase(),
+          lq = q.toLowerCase();
+        let out = "",
+          last = 0,
+          i,
+          n = 0;
+        while ((i = lc.indexOf(lq, last)) >= 0 && n < 3000) {
+          out +=
+            esc(code.slice(last, i)) +
+            "<mark" +
+            (n === cur ? ' class="cur"' : "") +
+            ">" +
+            esc(code.slice(i, i + q.length)) +
+            "</mark>";
+          last = i + q.length;
+          n++;
+        }
+        return out + esc(code.slice(last));
+      }
+      function syncScroll() {
+        const ta = $("codeEditor");
+        const tr = "translate(" + -ta.scrollLeft + "px," + -ta.scrollTop + "px)";
+        $("edHl").style.transform = tr;
+        $("edMark").style.transform = tr;
+        $("edNums").style.transform = "translateY(" + -ta.scrollTop + "px)";
+      }
+      function edLayers() {
+        const ta = $("codeEditor");
+        const code = ta.value;
+        const lang = detectLang(code);
+        $("langBadge").textContent = LANG_INFO[lang];
+        $("edHl").innerHTML = highlight(code, lang) + "\n";
+        $("edMark").innerHTML = findQ ? markHtml(code, findQ, findCur) + "\n" : "";
+        const n = code.split("\n").length;
+        let nums = "";
+        for (let i = 1; i <= n; i++) nums += i + "\n";
+        $("edNums").textContent = nums;
+        $("edBox").style.setProperty("--gw", Math.max(40, String(n).length * 8 + 26) + "px");
+        $("lineCount").textContent = n + (n === 1 ? " line" : " lines");
+        syncScroll();
+      }
+      function scrollToIndex(pos) {
+        const ta = $("codeEditor");
+        const before = ta.value.slice(0, pos);
+        const line = before.split("\n").length - 1;
+        const col = pos - before.lastIndexOf("\n") - 1;
+        const lh = parseFloat(getComputedStyle(ta).lineHeight) || 19.8;
+        const cv = document.createElement("canvas").getContext("2d");
+        cv.font = "12px ui-monospace, Consolas, monospace";
+        const cw = cv.measureText("M").width || 7.2;
+        ta.scrollTop = Math.max(0, line * lh - ta.clientHeight / 2);
+        ta.scrollLeft = Math.max(0, col * cw - ta.clientWidth / 2);
+        syncScroll();
+      }
+      function doFind(dir) {
+        findQ = $("codeFind").value;
+        const idx = findIdx();
+        if (!idx.length) {
+          findCur = 0;
+          $("findCount").textContent = findQ ? "0/0" : "";
+          edLayers();
+          return;
+        }
+        findCur = dir ? (findCur + dir + idx.length) % idx.length : Math.min(findCur, idx.length - 1);
+        $("findCount").textContent = findCur + 1 + "/" + idx.length;
+        edLayers();
+        if (dir) scrollToIndex(idx[findCur]);
+      }
+      function gotoLine(n) {
+        go("editor");
+        const ta = $("codeEditor");
+        const lines = ta.value.split("\n");
+        let pos = 0;
+        for (let i = 0; i < n - 1; i++) pos += (lines[i] || "").length + 1;
+        ta.focus();
+        ta.setSelectionRange(pos, pos + (lines[n - 1] || "").length);
+        scrollToIndex(pos);
+      }
+      function schedulePreview() {
+        clearTimeout(previewTimer);
+        const heavy = ["py", "sql", "ts"].includes(detectLang($("codeEditor").value));
+        previewTimer = setTimeout(updatePreview, heavy ? 900 : 300);
       }
       function setEditorFromState() {
         const p = getProject();
         if (!p) return;
-        document.getElementById("activeProjectName").textContent = p.name;
-        document.getElementById("publishProject").textContent = p.name;
-        renderTabs();
-        document.getElementById("codeEditor").value = p.files[currentLang] || "";
-        document.getElementById("saveState").textContent = dirty
-          ? "● Unsaved changes"
-          : "✓ Last saved version";
+        $("activeProjectName").textContent = p.name;
+        $("publishProject").textContent = p.name;
+        $("codeEditor").value = p.code || "";
+        $("saveState").textContent = dirty ? "● Unsaved changes" : "✓ Last saved version";
+        edLayers();
+        if (findQ) doFind(0);
         updatePreview();
       }
       function updateUI() {
@@ -1896,7 +2298,7 @@ done();}catch(e){fail(e)}`,
         const p = {
           id: uid(),
           name,
-          files: { html: starterHTML, css: "", js: "" },
+          code: starterHTML,
           versions: [],
           created: now(),
           updated: now(),
@@ -1910,7 +2312,7 @@ done();}catch(e){fail(e)}`,
         go("editor");
         toast("Project created. Save your edits when ready.");
       }
-      document.addEventListener("click", (e) => {
+      document.addEventListener("click", async (e) => {
         const nav = e.target.closest("[data-page]");
         if (nav) go(nav.dataset.page);
         const dest = e.target.closest("[data-go]");
@@ -1927,13 +2329,10 @@ done();}catch(e){fail(e)}`,
           const v = getProject().versions.find((x) => x.id === view.dataset.view);
           if (v) {
             openModal("Version snapshot", v.label + " · " + v.date, "", () => {});
-            const tabs = MODES[getProject().mode || "web"].tabs;
             document.getElementById("modalInput").style.display = "none";
             const pre = document.getElementById("modalPre");
             pre.style.display = "block";
-            pre.textContent = tabs
-              .map((t) => "/* " + TAB_NAMES[t] + " */\n" + ((v.files && v.files[t]) || ""))
-              .join("\n\n");
+            pre.textContent = v.code != null ? v.code : legacyCode(v.files, getProject().mode);
             document.getElementById("modalConfirm").textContent = "Close";
           }
         }
@@ -1942,9 +2341,9 @@ done();}catch(e){fail(e)}`,
           const v = getProject().versions.find((x) => x.id === restore.dataset.restore);
           if (
             v &&
-            confirm("Restore this snapshot into the editor? Existing versions will remain safe.")
+            (await askConfirm("Restore this version?", "It will be loaded into the editor. Your saved versions stay safe.", "Restore"))
           ) {
-            getProject().files = { ...v.files };
+            getProject().code = v.code != null ? v.code : legacyCode(v.files, getProject().mode);
             dirty = true;
             saveState(false);
             updateUI();
@@ -1953,42 +2352,66 @@ done();}catch(e){fail(e)}`,
           }
         }
       });
-      document.getElementById("tabs").addEventListener("click", (e) => {
-        const b = e.target.closest("[data-lang]");
-        if (!b) return;
-        const p = getProject();
-        p.files[currentLang] = document.getElementById("codeEditor").value;
-        currentLang = b.dataset.lang;
-        setEditorFromState();
-      });
-      document.getElementById("modeSelect").addEventListener("change", (e) => {
-        const p = getProject();
-        p.files[currentLang] = document.getElementById("codeEditor").value;
-        p.mode = e.target.value;
-        currentLang = MODES[p.mode].tabs[0];
-        if (!(p.files[currentLang] || "").trim() && SAMPLES[currentLang])
-          p.files[currentLang] = SAMPLES[currentLang];
-        dirty = true;
-        setEditorFromState();
-        toast("Language changed to " + MODES[p.mode].label + ".");
-      });
-
-      document.getElementById("codeEditor").addEventListener("input", (e) => {
-        getProject().files[currentLang] = e.target.value;
+      const edTa = document.getElementById("codeEditor");
+      edTa.addEventListener("input", () => {
+        getProject().code = edTa.value;
         dirty = true;
         document.getElementById("saveState").textContent = "● Unsaved changes";
-        document.getElementById("lineCount").textContent =
-          e.target.value.split("\n").length + " lines";
-        if (document.getElementById("liveToggle").checked) updatePreview();
+        if (findQ) doFind(0);
+        else edLayers();
+        if (document.getElementById("liveToggle").checked) schedulePreview();
       });
+      edTa.addEventListener("scroll", syncScroll);
+      edTa.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          if (!document.execCommand("insertText", false, "  ")) {
+            edTa.setRangeText("  ", edTa.selectionStart, edTa.selectionEnd, "end");
+            edTa.dispatchEvent(new Event("input"));
+          }
+        }
+      });
+      edTa.addEventListener("beforeinput", (e) => {
+        if (e.inputType !== "insertLineBreak") return;
+        const v = edTa.value,
+          s = edTa.selectionStart;
+        const ls = v.lastIndexOf("\n", s - 1) + 1;
+        const line = v.slice(ls, s);
+        let ind = (line.match(/^[ \t]*/) || [""])[0];
+        if (/[{(\[]\s*$/.test(line)) ind += "  ";
+        e.preventDefault();
+        if (!document.execCommand("insertText", false, "\n" + ind)) {
+          edTa.setRangeText("\n" + ind, edTa.selectionStart, edTa.selectionEnd, "end");
+          edTa.dispatchEvent(new Event("input"));
+        }
+      });
+      $("codeFind").addEventListener("input", () => doFind(1));
+      $("codeFind").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          doFind(e.shiftKey ? -1 : 1);
+        }
+      });
+      $("findNext").onclick = () => doFind(1);
+      $("findPrev").onclick = () => doFind(-1);
+      function applyLineNums() {
+        const on = localStorage.getItem("infinity_linenums") !== "0";
+        $("edBox").classList.toggle("nonum", !on);
+        $("lineToggle").textContent = on ? "Line numbers: On" : "Line numbers: Off";
+      }
+      $("lineToggle").onclick = () => {
+        localStorage.setItem("infinity_linenums", localStorage.getItem("infinity_linenums") === "0" ? "1" : "0");
+        applyLineNums();
+      };
+      applyLineNums();
+
       document.getElementById("saveBtn").onclick = () => {
         const p = getProject();
-        p.files[currentLang] = document.getElementById("codeEditor").value;
+        p.code = document.getElementById("codeEditor").value;
         saveVersion(p, p.versions.length === 0 ? "STARTING (Original)" : undefined);
       };
-      document.getElementById("newUpdateBtn").onclick = () => {
-        if (dirty && !confirm("You have unsaved changes. Continue editing this project?")) return;
-        currentLang = "";
+      document.getElementById("newUpdateBtn").onclick = async () => {
+        if (dirty && !(await askConfirm("Unsaved changes", "You have changes that are not saved as a version. Start a new update anyway?", "Continue"))) return;
         setEditorFromState();
         go("editor");
         toast("New update session started. Your previous versions are safe.");
@@ -2008,26 +2431,32 @@ done();}catch(e){fail(e)}`,
       };
       document.getElementById("formatBtn").onclick = () => formatCode();
       document.getElementById("downloadCodeBtn").onclick = () => {
-        const blob = new Blob([renderDoc()], { type: "text/html" });
+        const lang = detectLang(getProject().code);
+        const ext = { html: "html", css: "css", js: "js", ts: "ts", py: "py", sql: "sql", json: "json", c: "c", java: "java", php: "php" }[lang] || "txt";
+        const blob = new Blob([getProject().code || ""], { type: "text/plain" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download =
-          (getProject().name.replace(/[^a-z0-9-]/gi, "-") || "infinity-project") + ".html";
+        a.download = (getProject().name.replace(/[^a-z0-9-]/gi, "-") || "infinity-project") + "." + ext;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        toast("HTML export downloaded.");
+        toast("Code exported as ." + ext);
       };
       document.getElementById("clearBtn").onclick = () => {
-        if (
-          confirm(
-            "Clear the current editor file? Save your project first if you want to keep a snapshot.",
-          )
-        ) {
-          document.getElementById("codeEditor").value = "";
-          getProject().files[currentLang] = "";
+        const ta = document.getElementById("codeEditor");
+        const old = ta.value;
+        if (!old) return;
+        ta.value = "";
+        getProject().code = "";
+        dirty = true;
+        edLayers();
+        updatePreview();
+        toast("Editor cleared.", "Undo", () => {
+          ta.value = old;
+          getProject().code = old;
           dirty = true;
+          edLayers();
           updatePreview();
-        }
+        });
       };
       document.getElementById("searchIntentBtn").onclick = () => {
         const q = document.getElementById("intentInput").value.trim().toLowerCase();
@@ -2038,19 +2467,11 @@ done();}catch(e){fail(e)}`,
         }
         const terms = q.split(/[^a-z0-9$-]+/).filter((x) => x.length > 2);
         const matches = [];
-        for (const [lang, code] of Object.entries(p.files).filter(([l]) =>
-          modeTabs().includes(l),
-        )) {
-          const lines = code.split("\n");
-          lines.forEach((line, i) => {
-            if (
-              terms.some((t) => line.toLowerCase().includes(t)) ||
-              line.toLowerCase().includes(q)
-            ) {
-              matches.push({ lang, line: i + 1, text: line.trim().slice(0, 180) });
-            }
-          });
-        }
+        (p.code || "").split("\n").forEach((line, i) => {
+          const l = line.toLowerCase();
+          if (terms.some((t) => l.includes(t)) || l.includes(q))
+            matches.push({ line: i + 1, text: line.trim().slice(0, 180) });
+        });
         const out = document.getElementById("searchResults");
         if (!matches.length) {
           out.innerHTML =
@@ -2061,23 +2482,14 @@ done();}catch(e){fail(e)}`,
           .slice(0, 50)
           .map(
             (m) =>
-              `<div class="result"><div style="display:flex;justify-content:space-between"><b>${m.lang.toUpperCase()} · Line ${m.line}</b><button class="btn small" data-jump="${m.lang}:${m.line}">Open in Editor</button></div><code>${escapeHTML(m.text || "(blank line)")}</code></div>`,
+              `<div class="result"><div style="display:flex;justify-content:space-between"><b>Line ${m.line}</b><button class="btn small" data-jump="${m.line}">Open in Editor</button></div><code>${escapeHTML(m.text || "(blank line)")}</code></div>`,
           )
           .join("");
       };
       document.addEventListener("click", (e) => {
         const j = e.target.closest("[data-jump]");
         if (j) {
-          const [lang, line] = j.dataset.jump.split(":");
-          currentLang = lang;
-          setEditorFromState();
-          go("editor");
-          const ta = document.getElementById("codeEditor");
-          const lines = ta.value.split("\n");
-          let pos = 0;
-          for (let i = 0; i < Number(line) - 1; i++) pos += (lines[i] || "").length + 1;
-          ta.focus();
-          ta.setSelectionRange(pos, pos + (lines[Number(line) - 1] || "").length);
+          gotoLine(Number(j.dataset.jump));
           toast("Matching line selected.");
         }
       });
@@ -2107,22 +2519,25 @@ done();}catch(e){fail(e)}`,
       document.getElementById("liveToggle").onchange = () => {
         if (document.getElementById("liveToggle").checked) updatePreview();
       };
-      document.getElementById("clearStorageBtn").onclick = () => {
+      document.getElementById("clearStorageBtn").onclick = async () => {
         if (
-          confirm(
-            "This permanently clears this browser’s INFINITY Code workspace. Export anything you need first.",
+          await askConfirm(
+            "Delete all workspace data?",
+            "This permanently removes your projects and versions from this device. Export anything you need first.",
+            "Delete everything",
+            true,
           )
         ) {
           localStorage.removeItem(STORE);
           location.reload();
         }
       };
-      document.addEventListener("click", (e) => {
+      document.addEventListener("click", async (e) => {
         const del = e.target.closest("[data-delete]");
         if (!del) return;
         const p = getProject();
         const v = p.versions.find((x) => x.id === del.dataset.delete);
-        if (!v || !confirm(`Delete "${v.label}" permanently?`)) return;
+        if (!v || !(await askConfirm("Delete this version?", `"${v.label}" will be removed permanently.`, "Delete", true))) return;
         p.seq = p.seq ?? p.versions.length;
         p.versions = p.versions.filter((x) => x.id !== v.id);
         saveState(false);
@@ -2237,8 +2652,8 @@ done();}catch(e){fail(e)}`,
         history.replaceState({ page: "dashboard" }, "", "#dashboard");
         go("dashboard", false);
       }
-      document.getElementById("signOutBtn").onclick = () => {
-        if (!confirm("Sign out of " + user.email + "? Your projects stay saved on this device."))
+      document.getElementById("signOutBtn").onclick = async () => {
+        if (!(await askConfirm("Sign out?", user.email + "\nYour projects stay saved on this device.", "Sign out", true)))
           return;
         localStorage.removeItem("infinity_session");
         try {
@@ -2303,21 +2718,23 @@ done();}catch(e){fail(e)}`,
       }
       function commitEditor() {
         const ta = document.getElementById("codeEditor");
-        getProject().files[currentLang] = ta.value;
+        getProject().code = ta.value;
         dirty = true;
         document.getElementById("saveState").textContent = "● Unsaved changes";
+        edLayers();
         updatePreview();
       }
       async function formatCode() {
         const parsers = { html: "html", css: "css", js: "babel", ts: "typescript", json: "json" };
-        const parser = parsers[currentLang];
         const ta = document.getElementById("codeEditor");
+        const lang = detectLang(ta.value);
+        const parser = parsers[lang];
         if (!parser) {
-          toast("Formatting works for HTML, CSS, JS, TypeScript and JSON.");
+          toast("Formatting works for HTML, CSS, JavaScript, TypeScript and JSON.");
           return;
         }
         if (!ta.value.trim()) return;
-        if (currentLang === "json") {
+        if (lang === "json") {
           try {
             ta.value = JSON.stringify(JSON.parse(ta.value), null, 2) + "\n";
             commitEditor();
@@ -2339,12 +2756,7 @@ done();}catch(e){fail(e)}`,
           commitEditor();
           toast("Code formatted.");
         } catch (e) {
-          toast(
-            "Could not format: " +
-              String(e.message || e)
-                .split("\n")[0]
-                .slice(0, 90),
-          );
+          toast("Could not format: " + String(e.message || e).split("\n")[0].slice(0, 90));
         }
       }
 
@@ -2369,7 +2781,7 @@ done();}catch(e){fail(e)}`,
         json: "json",
       };
       const AI_SYSTEM =
-        "You are INFINITY Code AI, a coding assistant inside a code editor. When you write code, always put it in fenced code blocks that name the language (html, css, js, python, sql, ts or json). For web pages prefer one complete HTML file with inline CSS and JS unless asked otherwise. Keep explanations short. Reply in the language the user writes in.";
+        "You are INFINITY Code AI, a coding assistant inside a code editor. Always reply in English, even if the user writes in another language, and write all text inside websites in English unless the user asks for another language. When you write code, always put it in fenced code blocks that name the language (html, css, js, python, sql, ts or json). For web pages give ONE complete HTML file with the CSS inside a style tag and the JavaScript inside a script tag, so everything stays in one place. Keep explanations short.";
       function renderAI() {
         renderChat();
         document.getElementById("aiUndoBtn").style.display = aiUndo ? "" : "none";
@@ -2556,20 +2968,11 @@ done();}catch(e){fail(e)}`,
           const p = getProject();
           let ctx = "";
           if (document.getElementById("aiUseCode").checked) {
-            const code = (p.files[currentLang] || "").slice(0, 12000);
+            const code = (p.code || "").slice(0, 12000);
+            const dl = detectLang(p.code);
             if (code.trim())
               ctx =
-                "\n\n[Project language: " +
-                MODES[p.mode || "web"].label +
-                ". Current file: " +
-                TAB_NAMES[currentLang] +
-                ".]\n" +
-                BT3 +
-                currentLang +
-                "\n" +
-                code +
-                "\n" +
-                BT3;
+                "\n\n[Current code in the editor, language: " + LANG_INFO[dl] + ".]\n" + BT3 + dl + "\n" + code + "\n" + BT3;
           }
           const history = aiChat
             .slice(0, -1)
@@ -2587,34 +2990,28 @@ done();}catch(e){fail(e)}`,
         aiBusy = false;
         renderChat();
       }
+      const injectCode = (html, kind, code) => {
+        const tag =
+          kind === "css" ? "<style>\n" + code + "\n</style>\n" : "<script>\n" + code + "\n<\/script>\n";
+        if (kind === "css")
+          return /<\/head>/i.test(html) ? html.replace(/<\/head>/i, () => tag + "</head>") : tag + html;
+        const end = html.toLowerCase().lastIndexOf("</bo" + "dy>");
+        return end < 0 ? html + "\n" + tag : html.slice(0, end) + tag + html.slice(end);
+      };
       function applyCode(i, how) {
         const b = aiCodes[i];
         if (!b) return;
         const p = getProject();
-        p.files[currentLang] = document.getElementById("codeEditor").value;
-        const backup = { id: p.id, files: { ...p.files }, mode: p.mode };
-        const tab = FENCE_TAB[b.lang] || currentLang;
-        if (!modeTabs().includes(tab)) {
-          const mode = Object.keys(MODES).find((k) => MODES[k].tabs.includes(tab));
-          if (
-            !mode ||
-            !confirm(
-              "This code is " +
-                TAB_NAMES[tab] +
-                ". Switch this project to " +
-                MODES[mode].label +
-                "?",
-            )
-          )
-            return;
-          p.mode = mode;
-        }
-        p.files[tab] =
-          how === "add"
-            ? (p.files[tab] || "").replace(/\s+$/, "") + "\n\n" + b.code + "\n"
-            : b.code + "\n";
+        p.code = document.getElementById("codeEditor").value;
+        const backup = { id: p.id, code: p.code };
+        const bl = FENCE_TAB[b.lang] || "";
+        let next;
+        if ((bl === "css" || bl === "js") && detectLang(p.code) === "html" && p.code.trim())
+          next = injectCode(p.code, bl, b.code);
+        else if (how === "add") next = (p.code || "").replace(/\s+$/, "") + "\n\n" + b.code + "\n";
+        else next = b.code + "\n";
+        p.code = next;
         aiUndo = backup;
-        currentLang = tab;
         dirty = true;
         setEditorFromState();
         go("editor");
@@ -2624,11 +3021,9 @@ done();}catch(e){fail(e)}`,
         if (!aiUndo) return;
         const p = state.projects.find((x) => x.id === aiUndo.id);
         if (p) {
-          p.files = aiUndo.files;
-          p.mode = aiUndo.mode;
+          p.code = aiUndo.code;
           state.activeId = p.id;
           dirty = true;
-          currentLang = "";
         }
         aiUndo = null;
         setEditorFromState();
@@ -2833,11 +3228,12 @@ done();}catch(e){fail(e)}`,
             await new Promise((r) => setTimeout(r, 1500));
           } else if (rp.ok) {
             if (
-              !confirm(
-                'The repository "' +
-                  repo +
-                  '" already exists. Its index.html will be replaced. Continue?',
-              )
+              !(await askConfirm(
+                "Replace existing site?",
+                'The repository "' + repo + '" already exists. Its index.html will be replaced.',
+                "Replace",
+                true,
+              ))
             )
               return say("Cancelled.");
           } else throw new Error("GitHub error: " + ((rp.json && rp.json.message) || rp.status));
@@ -2888,6 +3284,72 @@ done();}catch(e){fail(e)}`,
           btn.disabled = false;
         }
       };
+
+      /* ---------- Global search ---------- */
+      const GS = [
+        { l: "Dashboard", k: "home overview start", t: "Page", f: () => go("dashboard") },
+        { l: "Code Editor", k: "editor write code type", t: "Page", f: () => go("editor") },
+        { l: "My Projects", k: "projects library open", t: "Page", f: () => go("projects") },
+        { l: "Version History", k: "history versions restore delete snapshot", t: "Page", f: () => go("history") },
+        { l: "Smart Intent Search", k: "smart find search code intent", t: "Page", f: () => go("smart") },
+        { l: "AI Assistant", k: "ai chat voice speak microphone generate", t: "Page", f: () => go("ai") },
+        { l: "Publish Website", k: "publish github pages deploy online live host", t: "Page", f: () => go("publish") },
+        { l: "Plans & Pricing", k: "plans pricing free premium upgrade", t: "Page", f: () => go("plans") },
+        { l: "Settings", k: "settings account preferences profile", t: "Page", f: () => go("settings") },
+        { l: "Sign out", k: "logout log out account google", t: "Action", f: () => go("settings") },
+        { l: "New Project", k: "create new project add", t: "Action", f: () => document.getElementById("newProjectBtn").click() },
+        { l: "Save Version", k: "save version snapshot commit", t: "Action", f: () => { go("editor"); document.getElementById("saveBtn").click(); } },
+        { l: "Format code", k: "format beautify prettify indent", t: "Action", f: () => { go("editor"); formatCode(); } },
+        { l: "Export code", k: "export download file save code", t: "Action", f: () => { go("editor"); document.getElementById("downloadCodeBtn").click(); } },
+        { l: "Find in code", k: "find search code text replace", t: "Action", f: () => { go("editor"); setTimeout(() => $("codeFind").focus(), 50); } },
+        { l: "Toggle line numbers", k: "line numbers gutter count", t: "Action", f: () => { go("editor"); $("lineToggle").click(); } },
+        { l: "Connect GitHub", k: "github token connect publish", t: "Action", f: () => go("publish") },
+        { l: "Download APK", k: "apk android app download install", t: "Action", f: () => window.open("https://github.com/officialinfinityofinfinity-pixel/officialinfinityofinfinity-pixel.github.io/releases/download/v1.0.0/INFINITY.Code.apk") },
+      ];
+      let gsSel = 0,
+        gsList = [];
+      function gsRender() {
+        const q = $("gSearch").value.trim().toLowerCase();
+        const box = $("gResults");
+        if (!q) {
+          box.classList.remove("show");
+          return;
+        }
+        const words = q.split(/\s+/);
+        gsList = GS.filter((it) => {
+          const hay = (it.l + " " + it.k).toLowerCase();
+          return words.every((w) => hay.includes(w));
+        }).slice(0, 8);
+        gsSel = 0;
+        box.innerHTML = gsList.length
+          ? gsList.map((it, i) => '<button data-gs="' + i + '"' + (i === 0 ? ' class="sel"' : "") + ">" + escapeHTML(it.l) + "<small>" + it.t + "</small></button>").join("")
+          : '<div class="none">No matching option</div>';
+        box.classList.add("show");
+      }
+      function gsRun(i) {
+        const it = gsList[i];
+        if (!it) return;
+        $("gSearch").value = "";
+        $("gResults").classList.remove("show");
+        $("gSearch").blur();
+        it.f();
+      }
+      $("gSearch").addEventListener("input", gsRender);
+      $("gSearch").addEventListener("focus", gsRender);
+      $("gSearch").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") gsRun(gsSel);
+        else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (!gsList.length) return;
+          gsSel = (gsSel + (e.key === "ArrowDown" ? 1 : -1) + gsList.length) % gsList.length;
+          [...$("gResults").children].forEach((b, i) => b.classList.toggle("sel", i === gsSel));
+        } else if (e.key === "Escape") $("gResults").classList.remove("show");
+      });
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-gs]");
+        if (b) return gsRun(Number(b.dataset.gs));
+        if (!e.target.closest(".gsearch")) $("gResults").classList.remove("show");
+      });
 
       /* ---------- Start ---------- */
       renderNet();

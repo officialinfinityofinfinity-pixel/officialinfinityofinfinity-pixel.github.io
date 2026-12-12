@@ -1093,6 +1093,12 @@ margin: 0;
 .symbar{display:none;gap:6px;overflow-x:auto;padding:7px 10px;border-top:1px solid var(--line);background:#0b1322}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<style id="gtHide">
+.goog-te-banner-frame,iframe.skiptranslate,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}
+body{top:0!important}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
+font{background:none!important;box-shadow:none!important}
+</style>
 </head>
 <body class="locked">
 <div id="loginScreen">
@@ -1687,7 +1693,14 @@ style="border-color: #6555ad; background: linear-gradient(145deg, #191b38, #1117
 <div class="card" style="margin-bottom: 16px">
 <h3 style="margin-top: 0">🌐 App Language</h3>
 <div class="muted" style="margin-bottom: 12px">Choose the language of the app. The AI voice input uses it too.</div>
-<div id="langList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px"></div>
+<div id="langWrap" class="notranslate" translate="no">
+<button type="button" class="btn" id="langToggle" aria-expanded="false" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left">
+<span style="display:flex;align-items:center;gap:10px;min-width:0"><span id="langCurFlag" style="font-size:24px">🇺🇸</span><span id="langCurText" style="min-width:0"><b>English</b>, USA</span></span>
+<span id="langArrow" style="opacity:.7">▾</span>
+</button>
+<div id="langList" style="display:none;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px;max-height:55vh;overflow:auto"></div>
+</div>
+<div id="google_translate_element" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden"></div>
 </div>
 <div class="card">
 <h3 style="margin-top: 0">Workspace Settings</h3>
@@ -4033,7 +4046,6 @@ setInterval(() => { const c = document.getElementById("codeEditor").value; if (c
 </script>
 
 <script>
-/* App Language (Settings) */
 const APP_LANGS = [
 ["hi","हिन्दी","India","🇮🇳","hi-IN"],["en","English","USA","🇺🇸","en-US"],["zh","中文","China","🇨🇳","zh-CN"],["ko","한국어","South Korea","🇰🇷","ko-KR"],
 ["ja","日本語","Japan","🇯🇵","ja-JP"],["th","ไทย","Thailand","🇹🇭","th-TH"],["fr","Français","France","🇫🇷","fr-FR"],["de","Deutsch","Germany","🇩🇪","de-DE"],
@@ -4044,25 +4056,111 @@ const APP_LANGS = [
 ["pa","ਪੰਜਾਬੀ","Punjab, India","🇮🇳","pa-IN"],["ml","മലയാളം","Kerala, India","🇮🇳","ml-IN"],["pl","Polski","Poland","🇵🇱","pl-PL"],["uk","Українська","Ukraine","🇺🇦","uk-UA"],
 ["fa","فارسی","Iran","🇮🇷","fa-IR"],["he","עברית","Israel","🇮🇱","he-IL"],["ms","Bahasa Melayu","Malaysia","🇲🇾","ms-MY"],["sw","Kiswahili","Kenya","🇰🇪","sw-KE"]
 ];
+const GT_MAP = { zh: "zh-CN", he: "iw" };
+function gtCode(c) { return GT_MAP[c] || c; }
 function getAppLang() { try { return localStorage.getItem("infinity_app_lang") || "en"; } catch (e) { return "en"; } }
 function appVoiceLang() { const l = APP_LANGS.find((x) => x[0] === getAppLang()); return l ? l[4] : "en-US"; }
-function applyAppLang() {
-const code = getAppLang();
-document.documentElement.lang = code;
-document.documentElement.dir = ["ar", "ur", "fa", "he"].includes(code) ? "rtl" : "ltr";
+function setCookieGT(code) {
+try {
+if (code === "en") document.cookie = "googtrans=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+else document.cookie = "googtrans=/en/" + gtCode(code) + "; path=/";
+} catch (e) {}
+}
+let gtState = "idle", gtWanted = null;
+window.gtInit = function () {
+try {
+new google.translate.TranslateElement({ pageLanguage: "en", autoDisplay: false, includedLanguages: APP_LANGS.map((l) => gtCode(l[0])).join(",") + ",en" }, "google_translate_element");
+} catch (e) {}
+gtState = "ready";
+gtPush();
+};
+function gtLoad() {
+if (gtState !== "idle" && gtState !== "failed") return;
+gtState = "loading";
+const sc = document.createElement("script");
+sc.src = "https://translate.google.com/translate_a/element.js?cb=gtInit";
+sc.async = true;
+sc.onerror = function () { gtState = "failed"; toast("Internet is needed to translate the app."); };
+document.head.appendChild(sc);
+}
+function gtPush() {
+if (gtWanted === null) return;
+const want = gtWanted;
+let tries = 0;
+(function wait() {
+const combo = document.querySelector("select.goog-te-combo");
+if (!combo) { if (tries++ < 40) setTimeout(wait, 250); return; }
+if (want === "en") {
+if (!/translated-(ltr|rtl)/.test(document.documentElement.className)) return;
+if (combo.querySelector('option[value="en"]')) { combo.value = "en"; combo.dispatchEvent(new Event("change", { bubbles: true })); }
+else { setCookieGT("en"); location.reload(); }
+return;
+}
+combo.value = gtCode(want);
+combo.dispatchEvent(new Event("change", { bubbles: true }));
+})();
+}
+function renderLangUI(code) {
+const cur = APP_LANGS.find((x) => x[0] === code) || APP_LANGS[1];
+document.getElementById("langCurFlag").textContent = cur[3];
+document.getElementById("langCurText").innerHTML = "<b>" + cur[1] + "</b>, " + cur[2];
 const box = document.getElementById("langList");
-if (!box) return;
 box.replaceChildren();
 APP_LANGS.forEach((l) => {
 const b = document.createElement("button");
+b.type = "button";
 b.className = "btn small" + (l[0] === code ? " primary" : "");
 b.style.cssText = "text-align:left;display:flex;gap:8px;align-items:center;justify-content:flex-start";
 b.innerHTML = '<span style="font-size:20px">' + l[3] + '</span><span><b>' + l[1] + '</b><br><small style="opacity:.7">' + l[2] + "</small></span>";
-b.onclick = () => { try { localStorage.setItem("infinity_app_lang", l[0]); } catch (e) {} applyAppLang(); toast("Language: " + l[1]); };
+b.onclick = () => {
+try { localStorage.setItem("infinity_app_lang", l[0]); } catch (e) {}
+closeLangList();
+applyAppLang(true);
+toast("Language: " + l[1]);
+};
 box.appendChild(b);
 });
 }
-applyAppLang();
+function closeLangList() {
+const box = document.getElementById("langList");
+if (box) box.style.display = "none";
+const tg = document.getElementById("langToggle");
+if (tg) tg.setAttribute("aria-expanded", "false");
+const ar = document.getElementById("langArrow");
+if (ar) ar.textContent = "▾";
+}
+function applyAppLang(fromUser) {
+const code = getAppLang();
+document.documentElement.lang = code;
+document.documentElement.dir = ["ar", "ur", "fa", "he"].includes(code) ? "rtl" : "ltr";
+if (document.getElementById("langList")) renderLangUI(code);
+if (code === "en" && !fromUser) return;
+gtWanted = code;
+setCookieGT(code);
+if (code !== "en") gtLoad();
+if (gtState === "ready") gtPush();
+}
+(function () {
+const tg = document.getElementById("langToggle");
+if (tg) tg.onclick = function () {
+const box = document.getElementById("langList");
+const open = box.style.display === "none";
+box.style.display = open ? "grid" : "none";
+tg.setAttribute("aria-expanded", open ? "true" : "false");
+document.getElementById("langArrow").textContent = open ? "▴" : "▾";
+};
+})();
+function markNoTr() {
+document.querySelectorAll("pre,code,textarea,#codeEditor,#edNums,#edErr,#itOutput,#itPythonOutput,#itPythonCode").forEach(function (e) {
+if (!e.hasAttribute("translate")) { e.setAttribute("translate", "no"); e.classList.add("notranslate"); }
+});
+}
+markNoTr();
+(function () {
+let t = null;
+new MutationObserver(function () { clearTimeout(t); t = setTimeout(markNoTr, 300); }).observe(document.body, { childList: true, subtree: true });
+})();
+applyAppLang(false);
 </script>
 
 <script>

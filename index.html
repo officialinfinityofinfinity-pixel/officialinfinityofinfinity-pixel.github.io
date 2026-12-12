@@ -4511,5 +4511,27 @@ document.addEventListener('click',e=>{
 });
 })();
 </script>
+<script>
+/* ===== Top bar cleanup: Theme -> Settings, "More" menu for Admin/Community/Share ===== */
+(function(){
+const $=id=>document.getElementById(id);
+const css=document.createElement('style');css.textContent=`#moreBtn2{font-size:18px;font-weight:800;line-height:1;padding:8px 12px}
+#moreMenu{position:fixed;z-index:9998;display:none;flex-direction:column;gap:6px;min-width:200px;background:var(--panel2,#0c1220);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:var(--shadow)}
+#moreMenu.show{display:flex}#moreMenu>*{width:100%;justify-content:flex-start;text-align:left;display:flex!important;align-items:center;gap:6px}#moreMenu .hide-mobile{display:inline!important}
+#themeCard #themeBtn{width:100%;max-width:260px;padding:8px 12px}`;document.head.appendChild(css);
+/* Theme into Settings */
+const st=$('settings'),card=document.createElement('div');card.className='card';card.id='themeCard';card.style.marginBottom='16px';
+card.innerHTML='<h3 style="margin-top:0">Appearance</h3><div class="muted" style="margin-bottom:10px">Tap Theme to choose Dark, Light, Auto or Infinity Neo. The mode in use is shown below the name.</div>';
+card.appendChild($('themeBtn'));
+const firstCard=st.querySelector('.card');st.insertBefore(card,firstCard);
+/* More menu */
+const more=document.createElement('button');more.className='btn small';more.id='moreBtn2';more.title='More';more.setAttribute('aria-label','More');more.textContent='☰';
+$('netPill').parentNode.insertBefore(more,$('netPill'));
+const menu=document.createElement('div');menu.id='moreMenu';document.body.appendChild(menu);
+['coinPill','communityBtn','shareAppBtn'].forEach(id=>{const e=$(id);if(e)menu.appendChild(e)});
+more.onclick=e=>{e.stopPropagation();const r=more.getBoundingClientRect();menu.style.top=r.bottom+6+'px';menu.style.right=Math.max(8,innerWidth-r.right)+'px';menu.classList.toggle('show')};
+document.addEventListener('click',e=>{if(e.target.closest('#moreMenu button')||!e.target.closest('#moreMenu'))menu.classList.remove('show')});
+})();
+</script>
 </body>
 </html>

@@ -3833,7 +3833,7 @@ shareList.appendChild(d);
 document.getElementById("shareAppBtn").onclick = () => document.getElementById("shareModal").classList.add("show");
 
 /* ===== Part 9: Public Reviews (needs REVIEWS_URL for shared reviews) ===== */
-const REVIEWS_URL = ""; /* paste your reviews Apps Script Web App URL here (see reviews-backend.gs) */
+const REVIEWS_URL = "https://script.google.com/macros/s/AKfycby1jDmMrCkzaglq3VUTPi2ltIslRTMJEdF8TkIjp7tNm7U8SIfVHKi_rzPEeY42-hFB/exec"; /* paste your reviews Apps Script Web App URL here (see reviews-backend.gs) */
 let rvStars = 5, rvData = [];
 function rvLocalLoad() { try { return JSON.parse(localStorage.getItem("infinity_reviews_local") || "[]"); } catch (e) { return []; } }
 function rvView(db, me) { return db.map((r) => ({ id: r.id, name: r.name, stars: r.stars, text: r.text, time: r.time, likes: (r.likes || []).length, liked: (r.likes || []).includes(me), replies: r.replies || [] })); }

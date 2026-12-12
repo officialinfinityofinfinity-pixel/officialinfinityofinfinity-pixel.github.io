@@ -1059,6 +1059,38 @@ margin: 0;
 .infinity-terminal .it-library-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 @media(max-width:600px){.infinity-terminal .it-panel{padding:10px}.infinity-terminal .it-editor{min-height:160px}.infinity-terminal .it-head{align-items:flex-start}}
 
+
+/* ===== Parts 6-10 ===== */
+.coin-pill{font-weight:800;border-color:#6b5a1f!important;background:#2a2410!important;color:#ffd66b!important}
+.coin-pill.admin{border-color:#7b5cff!important;background:#1d1640!important;color:#cdb8ff!important}
+.adbox{position:relative;height:210px;border-radius:14px;overflow:hidden;display:grid;place-items:center;text-align:center;padding:18px;background:linear-gradient(120deg,#1b3a8a,#6a3fd1,#0fa5b5,#1b3a8a);background-size:300% 300%;animation:adbg 6s ease infinite}
+@keyframes adbg{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+.adbox .adlogo{font-size:46px;font-weight:900;text-shadow:0 0 25px #fff8;animation:adpulse 1.6s ease-in-out infinite}
+@keyframes adpulse{50%{transform:scale(1.18)}}
+.adbox .adtxt{font-size:16px;font-weight:700;min-height:46px;margin-top:6px}
+.adbar{height:7px;border-radius:9px;background:#223049;overflow:hidden;margin:12px 0 6px}
+.adbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#55e2e8,#9c7bff);transition:width .5s linear}
+.social-link{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);text-decoration:none;margin-bottom:8px}
+.social-link:hover{border-color:#3d5ea8}
+.sharerow{border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:10px;background:var(--panel2)}
+.sharerow code{display:block;word-break:break-all;color:var(--cyan);margin:4px 0 8px;font-size:12px}
+.stars button{background:none;border:0;font-size:26px;color:#44516b;padding:0 2px}
+.stars button.on{color:#ffc94d}
+.rv{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--panel2)}
+.rv .rvh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rv .rvs{color:#ffc94d;letter-spacing:2px}
+.rv .rvrep{margin:10px 0 0 14px;padding-left:12px;border-left:2px solid var(--line)}
+.ac-box{position:absolute;left:calc(var(--gw,46px) + 8px);right:8px;bottom:8px;z-index:4;display:none;flex-wrap:wrap;gap:6px;padding:7px;border:1px solid #31476a;border-radius:11px;background:#0e1730f2;box-shadow:0 10px 30px #000a}
+.ac-box.show{display:flex}
+.ac-box button{border:1px solid #2c4068;background:#142244;color:#cfe3ff;border-radius:8px;padding:5px 10px;font:12px ui-monospace,Consolas,monospace}
+.ac-box button:first-child{border-color:var(--cyan);color:var(--cyan)}
+.lint-box{max-height:96px;overflow:auto;border-top:1px solid var(--line);background:#0b1322;font-size:12px;padding:6px 12px}
+.lint-box .ok{color:var(--green)}
+.lint-box button{display:block;width:100%;text-align:left;background:none;border:0;color:#ff9aa8;padding:2px 0}
+.lint-box button b{color:#ff7185}
+.ed-layer .eline{background:#ff718538;box-shadow:inset 0 -2px 0 #ff7185;color:transparent}
+#edErr{color:transparent}
+.symbar{display:none;gap:6px;overflow-x:auto;padding:7px 10px;border-top:1px solid var(--line);background:#0b1322}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -1115,6 +1147,7 @@ margin: 0;
 <div class="nav-label">ACCOUNT</div>
 <nav class="nav">
 <button data-page="plans"><span class="ico">♢</span>Plans & Pricing</button>
+<button data-page="reviews"><span class="ico">💬</span>Reviews &amp; Feedback</button>
 <button data-page="settings"><span class="ico">⚙</span>Settings</button>
 </nav>
 </div>
@@ -1140,6 +1173,9 @@ Workspace <span style="color: #53617a">/</span> <b id="crumbName">Dashboard</b>
 <div class="gres" id="gResults"></div>
 </div>
 <div class="top-actions">
+<button class="btn small coin-pill" id="coinPill" title="Coins">🪙 0</button>
+<button class="btn small" id="communityBtn" title="Community &amp; Follow Us">👥<span class="hide-mobile"> Community</span></button>
+<button class="btn small" id="shareAppBtn" title="Share App">📤<span class="hide-mobile"> Share App</span></button>
 <span class="pill hide-mobile" id="netPill">● Online</span>
 <div
 class="avatar"
@@ -1273,12 +1309,11 @@ flex-wrap: wrap;
 </div>
 <div class="editor-toolbar">
 <button class="btn small" id="formatBtn">Format</button
-><button class="btn small" id="moreBtn" aria-label="More options" title="More options">⋮ More</button
 ><button class="btn small" id="clearBtn">Clear</button
 ><button class="btn small" id="lineToggle">Line numbers</button
 ><span class="muted" style="font-size: 11px; margin-left: auto"
 >Live editing enabled</span
->
+><button class="btn small" id="moreBtn" aria-label="More options" title="More options" style="font-size:18px;line-height:1;padding:4px 11px;font-weight:800">⋮</button>
 </div>
 <div class="find-row">
 <input id="codeFind" class="field" placeholder="Find in code…" autocomplete="off" />
@@ -1289,6 +1324,7 @@ flex-wrap: wrap;
 <div class="ed-box" id="edBox">
 <div class="ed-gut"><pre id="edNums">1</pre></div>
 <div class="ed-clip">
+<pre class="ed-layer" id="edErr" aria-hidden="true"></pre>
 <pre class="ed-layer" id="edMark" aria-hidden="true"></pre>
 <pre class="ed-layer" id="edHl" aria-hidden="true"></pre>
 <textarea
@@ -1300,8 +1336,11 @@ autocorrect="off"
 autocapitalize="off"
 aria-label="Code editor"
 ></textarea>
+<div class="ac-box" id="acBox"></div>
 </div>
 </div>
+<div class="ac-host" style="display:none"></div>
+<div class="lint-box" id="lintBox"><span class="ok">✓ No problems found</span></div>
 <div class="preview-foot">
 <span id="lineCount">1 line</span><span>● Local workspace</span>
 </div>
@@ -1330,7 +1369,8 @@ sandbox="allow-scripts allow-forms allow-modals"
 <section class="card infinity-terminal" id="infinityTerminal">
   <div class="it-head">
     <div><div class="it-title">⌘ INFINITY TERMINAL</div><div class="it-sub">Python workspace · browser-based runtime</div></div>
-    <div class="it-toolbar" style="margin:0"><button class="it-btn" id="itClear">Clear</button><button class="it-btn" id="itRestart">Restart Runtime</button></div>
+    <div class="it-toolbar" style="margin:0"><button class="it-btn" data-tut="terminal">▶ Watch Tutorial</button>
+    <button class="it-btn" id="itClear">Clear</button><button class="it-btn" id="itRestart">Restart Runtime</button></div>
   </div>
   <div class="it-tabs" role="tablist">
     <button class="it-btn it-tab active" data-it-tab="terminal">Terminal</button>
@@ -1459,7 +1499,7 @@ help, use the AI Assistant.
 Type or speak what you want. The AI writes the code and puts it in your editor.
 </p>
 </div>
-<span class="pill" id="aiStatus">● Online</span>
+<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn small" data-tut="ai">▶ Watch Tutorial</button><span class="pill" id="aiStatus">● Online</span></span>
 </div>
 <div class="card">
 <div id="aiChat" class="chat"></div>
@@ -1492,13 +1532,6 @@ placeholder="e.g. Make a login form with a neon button"
 ><input type="checkbox" id="aiUseCode" class="switch" /> Include my
 current code</label
 >
-<label
->Voice:
-<select id="aiLang" class="field">
-<option value="en-IN">English</option>
-<option value="hi-IN">Hindi</option>
-</select></label
->
 <button class="btn small" id="aiUndoBtn" style="display: none">
 ↶ Undo last AI change
 </button>
@@ -1521,7 +1554,11 @@ version.
 <h1>Publish Website</h1>
 <p>Put your project online for free with GitHub Pages.</p>
 </div>
-<span class="pill">GITHUB PAGES</span>
+<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn small" data-tut="publish">▶ Watch Tutorial</button><span class="pill">GITHUB PAGES</span></span>
+</div>
+<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<div style="flex:1;min-width:180px"><b>🪙 Publish Coins: <span id="coinBal">0</span></b><div class="muted">Each publish or update costs 100 Coins. Free: 100 Coins on first login, +25 per ad.</div></div>
+<button class="btn small" id="watchAdBtn">▶ Watch Ad (+25)</button><button class="btn small" data-tut="coins">▶ Watch Tutorial</button>
 </div>
 <div class="grid two-col">
 <div class="card">
@@ -1618,6 +1655,16 @@ style="border-color: #6555ad; background: linear-gradient(145deg, #191b38, #1117
 </div>
 </div>
 </section>
+<section class="page" id="reviews">
+<div class="heading"><div><div class="eyebrow">COMMUNITY</div><h1>Reviews &amp; Feedback</h1><p>Rate INFINITY Code and read what other users say.</p></div><span class="pill" id="rvMode">…</span></div>
+<div class="card" style="margin-bottom:16px">
+<div class="stars" id="rvStars"></div>
+<textarea id="rvText" class="field" rows="3" placeholder="Write your feedback…" style="margin:8px 0"></textarea>
+<button class="btn primary" id="rvPost">Post review</button>
+</div>
+<div class="muted" id="rvSummary" style="margin-bottom:10px"></div>
+<div id="rvList"></div>
+</section>
 <section class="page" id="settings">
 <div class="heading">
 <div>
@@ -1636,6 +1683,11 @@ style="border-color: #6555ad; background: linear-gradient(145deg, #191b38, #1117
 </div>
 </div>
 <button class="btn danger" style="margin-top: 14px" id="signOutBtn">Sign out</button>
+</div>
+<div class="card" style="margin-bottom: 16px">
+<h3 style="margin-top: 0">🌐 App Language</h3>
+<div class="muted" style="margin-bottom: 12px">Choose the language of the app. The AI voice input uses it too.</div>
+<div id="langList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px"></div>
 </div>
 <div class="card">
 <h3 style="margin-top: 0">Workspace Settings</h3>
@@ -1692,6 +1744,10 @@ Clear Local Workspace
 </div>
 </div>
 </div>
+<div class="modal-backdrop" id="communityModal"><div class="modal"><h2>👥 Community &amp; Follow Us</h2><p>Follow, subscribe and join INFINITY Code Studio.</p><div id="socialList"></div><div class="modal-actions"><button class="btn" data-close="communityModal">Close</button></div></div></div>
+<div class="modal-backdrop" id="shareModal"><div class="modal"><h2>📤 Share App</h2><p>Share clean links. Your friends can open the website or install the APK.</p><div id="shareList"></div><div class="modal-actions"><button class="btn" data-close="shareModal">Close</button></div></div></div>
+<div class="modal-backdrop" id="coinModal"><div class="modal"><h2>🪙 Coins</h2><p id="coinMsg"></p><div class="modal-actions"><button class="btn" data-close="coinModal">Close</button><button class="btn primary" id="coinWatch">▶ Watch Ad (+25 Coins)</button></div></div></div>
+<div class="modal-backdrop" id="adModal"><div class="modal"><div class="adbox"><div><div class="adlogo">∞</div><div class="adtxt" id="adTxt"></div></div></div><div class="adbar"><i id="adFill"></i></div><div class="muted" id="adInfo" style="text-align:center"></div><div class="modal-actions"><button class="btn" id="adSkip">Close (no reward)</button><button class="btn primary" id="adClaim" disabled>Watch full ad…</button></div></div></div>
 <div class="ctx" id="ctxMenu"></div>
 <div class="sharev" id="shareView">
 <div class="bar">
@@ -1888,6 +1944,11 @@ function updatePreview() {
 const p = getProject();
 if (!p) return;
 const frame = document.getElementById("preview");
+if (detectLang($("codeEditor").value) === "py") {
+frame.srcdoc = '<body style="margin:0;padding:18px;font:13px/1.6 system-ui;background:#0b1220;color:#8b9ab3">🐍 Python code detected.<br>Press <b style="color:#55e2e8">▶ Run</b> to run it in the INFINITY Terminal below.</body>';
+previewSeen = true;
+return;
+}
 frame.srcdoc = renderDoc(p);
 previewSeen = true;
 }
@@ -1942,7 +2003,7 @@ t,
 /;|\bfrom\b|\btable\b|\binto\b|\bvalues\b/i.test(t)
 )
 return "sql";
-const pyish =
+  const pyish =
 /^\s*(def\s+\w+|class\s+\w+.*:\s*$|elif\b|from\s+\w+\s+import|import\s+\w+\s*$|if\s+__name__|for\s+\w+\s+in\s+.+:\s*$|while\s+.+:\s*$|print\s*\()/m.test(
 t,
 );
@@ -2229,6 +2290,7 @@ const ta = $("codeEditor");
 const tr = "translate(" + -ta.scrollLeft + "px," + -ta.scrollTop + "px)";
 $("edHl").style.transform = tr;
 $("edMark").style.transform = tr;
+$("edErr").style.transform = tr;
 $("edNums").style.transform = "translateY(" + -ta.scrollTop + "px)";
 }
 function edLayers() {
@@ -2236,6 +2298,7 @@ const ta = $("codeEditor");
 const code = ta.value;
 const lang = detectLang(code);
 $("langBadge").textContent = LANG_INFO[lang];
+$("refreshPreview").textContent = lang === "py" ? "▶ Run" : "↻ Refresh";
 $("edHl").innerHTML = highlight(code, lang) + "\n";
 $("edMark").innerHTML = findQ ? markHtml(code, findQ, findCur) + "\n" : "";
 const n = code.split("\n").length;
@@ -2361,6 +2424,7 @@ smart: "Smart Intent Search",
 ai: "AI Assistant",
 publish: "Publish Website",
 plans: "Plans & Pricing",
+reviews: "Reviews & Feedback",
 settings: "Settings",
 }[page] || page;
 document.getElementById("sidebar").classList.remove("open");
@@ -2371,6 +2435,7 @@ history.pushState({ page }, "", "#" + page);
 window.scrollTo(0, 0);
 if (page === "settings") renderAccount();
 if (page === "ai") renderAI();
+if (page === "reviews") renderReviews();
 if (page === "history") renderHistory();
 if (page === "editor") setEditorFromState();
 if (page === "publish") updateUI();
@@ -2510,7 +2575,15 @@ setEditorFromState();
 go("editor");
 toast("New update session started. Your previous versions are safe.");
 };
-document.getElementById("refreshPreview").onclick = updatePreview;
+function runOrPreview() {
+const code = $("codeEditor").value;
+if (detectLang(code) === "py" && window.InfinityTerminal) {
+window.InfinityTerminal.run(code);
+return;
+}
+updatePreview();
+}
+document.getElementById("refreshPreview").onclick = runOrPreview;
 document.getElementById("openPreview").onclick = () => {
 const w = window.open();
 if (!w) {
@@ -2539,6 +2612,42 @@ a.download = name;
 a.click();
 setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 toast("File saved: " + name);
+}
+
+/* ---------- ZIP export (no library, stored/uncompressed) ---------- */
+const CRC_T = (() => { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = -1; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+function makeZip(files) {
+const enc = new TextEncoder(), parts = [], central = [], d = new Date();
+const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+let off = 0;
+files.forEach((f) => {
+const n = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+const h = new DataView(new ArrayBuffer(30));
+h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, time, true); h.setUint16(12, date, true);
+h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true); h.setUint16(26, n.length, true);
+parts.push(new Uint8Array(h.buffer), n, f.data);
+const c = new DataView(new ArrayBuffer(46));
+c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, time, true); c.setUint16(14, date, true);
+c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true); c.setUint16(28, n.length, true); c.setUint32(42, off, true);
+central.push(new Uint8Array(c.buffer), n);
+off += 30 + n.length + sz;
+});
+const cs = central.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: "application/zip" });
+}
+function exportZip(code, base) {
+const name = fileNameFor(code, base);
+const zipName = (String(base || "project").replace(/[^\w\-\u0900-\u097F ]+/g, "_").trim() || "project") + ".zip";
+const blob = makeZip([{ name, data: new TextEncoder().encode(code || "") }]);
+const a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = zipName;
+a.click();
+setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+toast("ZIP saved: " + zipName);
 }
 async function shareFile(code, base) {
 const name = fileNameFor(code, base);
@@ -2646,6 +2755,7 @@ const p = getProject();
 const cur = () => $("codeEditor").value;
 showMenu($("moreBtn"), [
 { l: "⬇ Export as file", f: () => exportFile(cur(), p.name) },
+{ l: "📦 Export Code (.zip)", f: () => exportZip(cur(), p.name) },
 { l: "↗ Share link", f: () => shareLink(cur(), p.name) },
 { l: "🔗 Copy share link", f: () => shareLink(cur(), p.name, true) },
 { l: "📎 Share as file", f: () => shareFile(cur(), p.name) },
@@ -2799,7 +2909,7 @@ document.querySelector(".top-actions").prepend(apkBtn);
 if (matchMedia("(display-mode: standalone)").matches) apkBtn.remove();
 /* ---------- Sign in with Google ---------- */
 const GOOGLE_CLIENT_ID = "988353492852-df7t5kfoi6nlai9odnu8k953epe8mgn3.apps.googleusercontent.com";
-const AI_URL = "https://infinity-ai.officialinfinityofinfinity.workers.dev";
+const AI_URL = "https://script.google.com/macros/s/AKfycbzCp88Zl8ZvehjtDmTTuaj2xJNLfiNs7obh_t4wAu7EqGtSO2T0eaxgrq-LeD5VOPK3/exec"; /* Google Apps Script backend (AI is free, no coin limit) */
 function readSession() {
 try {
 const x = JSON.parse(localStorage.getItem("infinity_session"));
@@ -3300,7 +3410,7 @@ const btn = document.getElementById("aiMic");
 const input = document.getElementById("aiInput");
 voiceFailed = false;
 rec = new SR();
-rec.lang = document.getElementById("aiLang").value;
+rec.lang = appVoiceLang();
 rec.interimResults = true;
 rec.continuous = false;
 rec.onresult = (e) => {
@@ -3456,6 +3566,7 @@ const btn = document.getElementById("publishBtn");
 const say = (t) => (log.textContent = t);
 if (dirty) return toast("Save your latest changes before publishing.");
 if (!ghToken()) return toast("Connect GitHub first.");
+if (!coinsGate()) return;
 const repo = slug(document.getElementById("ghRepo").value || p.name);
 btn.disabled = true;
 try {
@@ -3509,6 +3620,7 @@ branch,
 });
 if (!put.ok)
 throw new Error("Upload failed: " + ((put.json && put.json.message) || put.status));
+coinsSpend();
 say("Turning on the website…");
 await gh("/repos/" + owner + "/" + repo + "/pages", {
 method: "POST",
@@ -3619,6 +3731,338 @@ else initGoogle();
 if ("serviceWorker" in navigator) {
 navigator.serviceWorker.register("sw.js").catch(() => {});
 }
+</script>
+
+<script>
+/* ===== Part 6: Coins + Admin + Ads (Publish only) ===== */
+const ADMIN_EMAIL = "officialinfinityofinfinity@gmail.com", COIN_COST = 100, AD_REWARD = 25, AD_SECONDS = 15;
+function curEmail() { const x = readSession(); return x && x.email ? String(x.email).toLowerCase() : null; }
+function isAdmin() { return curEmail() === ADMIN_EMAIL; }
+function getCoins() {
+const e = curEmail(); if (!e || isAdmin()) return 0;
+try {
+if (localStorage.getItem("infinity_bonus_" + e) !== "1") { localStorage.setItem("infinity_bonus_" + e, "1"); localStorage.setItem("infinity_coins_" + e, "100"); toast("🎁 Welcome bonus: 100 Coins!"); }
+return Number(localStorage.getItem("infinity_coins_" + e) || 0);
+} catch (x) { return 0; }
+}
+function setCoins(n) { const e = curEmail(); if (!e || isAdmin()) return; try { localStorage.setItem("infinity_coins_" + e, String(Math.max(0, n))); } catch (x) {} refreshCoins(); }
+function refreshCoins() {
+const p = document.getElementById("coinPill"), b = document.getElementById("coinBal"); if (!p) return;
+if (!curEmail()) { p.style.display = "none"; return; }
+p.style.display = "";
+const adm = isAdmin(), t = adm ? "👑 ADMIN (∞)" : "🪙 " + getCoins();
+p.textContent = t; p.classList.toggle("admin", adm);
+if (b) b.textContent = adm ? "👑 ADMIN (∞)" : getCoins();
+const w = document.getElementById("watchAdBtn"); if (w) w.style.display = adm ? "none" : "";
+}
+setInterval(refreshCoins, 1500);
+function coinsGate() { if (isAdmin() || getCoins() >= COIN_COST) return true; openCoinModal(); return false; }
+function coinsSpend() { if (isAdmin()) return; setCoins(getCoins() - COIN_COST); toast("−" + COIN_COST + " Coins used for publishing."); }
+function openCoinModal() {
+if (isAdmin()) return toast("👑 Admin: unlimited, no coins or ads.");
+const c = getCoins();
+document.getElementById("coinMsg").textContent = "You have " + c + " Coins. Publishing or updating a website costs " + COIN_COST + " Coins." + (c < COIN_COST ? " Watch a full ad to earn +" + AD_REWARD + " Coins each time." : "");
+document.getElementById("coinModal").classList.add("show");
+}
+let adTimer = null, adLeft = 0, adDone = false;
+const AD_LINES = ["∞ INFINITY Code — build websites on your phone", "✧ Free AI assistant writes the code for you", "🐍 Run Python right inside the app", "↗ Publish your site online in one tap", "🌐 15+ languages, made for India & the world"];
+function openAd() {
+if (isAdmin()) return;
+adLeft = AD_SECONDS; adDone = false;
+const claim = document.getElementById("adClaim"); claim.disabled = true; claim.textContent = "Watch full ad…";
+document.getElementById("adModal").classList.add("show");
+clearInterval(adTimer);
+const tick = () => {
+if (document.hidden) return;
+adLeft--; const done = AD_SECONDS - adLeft;
+document.getElementById("adFill").style.width = (100 * done / AD_SECONDS) + "%";
+document.getElementById("adTxt").textContent = AD_LINES[Math.floor(done / 3) % AD_LINES.length];
+document.getElementById("adInfo").textContent = adLeft > 0 ? "Reward in " + adLeft + "s" : "Ad finished";
+if (adLeft <= 0) { clearInterval(adTimer); adDone = true; claim.disabled = false; claim.textContent = "Claim +" + AD_REWARD + " Coins"; }
+};
+document.getElementById("adTxt").textContent = AD_LINES[0]; document.getElementById("adFill").style.width = "0%";
+document.getElementById("adInfo").textContent = "Reward in " + adLeft + "s";
+adTimer = setInterval(tick, 1000);
+}
+function closeAd() { clearInterval(adTimer); document.getElementById("adModal").classList.remove("show"); }
+document.getElementById("adClaim").onclick = () => {
+if (!adDone) return; adDone = false; closeAd(); setCoins(getCoins() + AD_REWARD);
+toast("🎉 +" + AD_REWARD + " Coins added!");
+document.getElementById("coinModal").classList.contains("show") && openCoinModal();
+};
+document.getElementById("adSkip").onclick = () => { if (!adDone && adLeft > 0 && !confirm("Close now? You will not get the coins.")) return; closeAd(); };
+document.getElementById("coinWatch").onclick = openAd;
+document.getElementById("watchAdBtn").onclick = openAd;
+document.getElementById("coinPill").onclick = openCoinModal;
+document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => document.getElementById(b.dataset.close).classList.remove("show")));
+refreshCoins();
+
+/* ===== Part 7: Community + tutorials (EDIT YOUR REAL LINKS HERE) ===== */
+const SOCIAL = [
+["▶️", "YouTube — INFINITY Code Studio", "https://www.youtube.com/results?search_query=INFINITY+Code+Studio"],
+["📸", "Instagram", "https://www.instagram.com/"],
+["💻", "GitHub", "https://github.com/officialinfinityofinfinity-pixel"],
+["🌐", "Website", "https://officialinfinityofinfinity-pixel.github.io/"]
+];
+const TUTORIALS = {
+publish: "https://www.youtube.com/results?search_query=INFINITY+Code+Studio+publish",
+coins: "https://www.youtube.com/results?search_query=INFINITY+Code+Studio+coins",
+ai: "https://www.youtube.com/results?search_query=INFINITY+Code+Studio+ai",
+terminal: "https://www.youtube.com/results?search_query=INFINITY+Code+Studio+python"
+};
+document.getElementById("socialList").innerHTML = SOCIAL.map((x) => '<a class="social-link" target="_blank" rel="noopener" href="' + x[2] + '"><span style="font-size:22px">' + x[0] + "</span><b>" + x[1] + "</b></a>").join("");
+document.getElementById("communityBtn").onclick = () => document.getElementById("communityModal").classList.add("show");
+document.addEventListener("click", (e) => {
+const t = e.target.closest("[data-tut]"); if (t) window.open(TUTORIALS[t.dataset.tut], "_blank", "noopener");
+});
+
+/* ===== Part 8: Share App ===== */
+const SHARE_LINKS = [["🌐 Website Link", "https://openinapp.link/tmlg2"], ["🤖 Android APK Link", "https://openinapp.link/vx61z"]];
+const shareList = document.getElementById("shareList");
+SHARE_LINKS.forEach(([label, url]) => {
+const d = document.createElement("div"); d.className = "sharerow";
+d.innerHTML = "<b>" + label + "</b><code></code>";
+d.querySelector("code").textContent = url;
+const mk = (txt, fn) => { const b = document.createElement("button"); b.className = "btn small"; b.style.marginRight = "6px"; b.textContent = txt; b.onclick = fn; d.appendChild(b); };
+const msg = "Try INFINITY Code — build, preview & publish websites from your phone: " + url;
+mk("⧉ Copy", async () => { try { await navigator.clipboard.writeText(url); toast("Link copied."); } catch (x) { prompt("Copy this link:", url); } });
+mk("WhatsApp", () => window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener"));
+mk("Share…", async () => { if (navigator.share) { try { await navigator.share({ title: "INFINITY Code", text: "Try INFINITY Code", url }); } catch (x) {} } else window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener"); });
+shareList.appendChild(d);
+});
+document.getElementById("shareAppBtn").onclick = () => document.getElementById("shareModal").classList.add("show");
+
+/* ===== Part 9: Public Reviews (needs REVIEWS_URL for shared reviews) ===== */
+const REVIEWS_URL = ""; /* paste your reviews Apps Script Web App URL here (see reviews-backend.gs) */
+let rvStars = 5, rvData = [];
+function rvLocalLoad() { try { return JSON.parse(localStorage.getItem("infinity_reviews_local") || "[]"); } catch (e) { return []; } }
+function rvView(db, me) { return db.map((r) => ({ id: r.id, name: r.name, stars: r.stars, text: r.text, time: r.time, likes: (r.likes || []).length, liked: (r.likes || []).includes(me), replies: r.replies || [] })); }
+async function rvApi(action, extra) {
+const x = readSession() || {}, me = curEmail() || "", name = x.name || (me ? me.split("@")[0] : "User");
+const body = Object.assign({ action, email: me, name }, extra || {});
+if (REVIEWS_URL) {
+const res = await fetch(REVIEWS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(body) });
+const d = await res.json(); return d.reviews || [];
+}
+let db = rvLocalLoad();
+if (action === "post") db.unshift({ id: Date.now() + "" + Math.random().toString(16).slice(2), name, stars: body.stars, text: body.text, time: Date.now(), likes: [], replies: [] });
+const r = db.find((q) => q.id === body.id);
+if (action === "like" && r) { const i = r.likes.indexOf(me); i < 0 ? r.likes.push(me) : r.likes.splice(i, 1); }
+if (action === "reply" && r) r.replies.push({ name, text: body.text, time: Date.now() });
+try { localStorage.setItem("infinity_reviews_local", JSON.stringify(db)); } catch (e) {}
+return rvView(db, me);
+}
+async function renderReviews() {
+document.getElementById("rvMode").textContent = REVIEWS_URL ? "● Public" : "⚠ Local only (set REVIEWS_URL)";
+const st = document.getElementById("rvStars");
+st.innerHTML = [1, 2, 3, 4, 5].map((n) => '<button data-v="' + n + '" class="' + (n <= rvStars ? "on" : "") + '">★</button>').join("");
+try {
+if (REVIEWS_URL) { const res = await fetch(REVIEWS_URL + "?email=" + encodeURIComponent(curEmail() || "")); rvData = (await res.json()).reviews || []; }
+else rvData = rvView(rvLocalLoad(), curEmail() || "");
+} catch (e) { toast("Could not load reviews."); }
+drawReviews();
+}
+function drawReviews() {
+const list = document.getElementById("rvList");
+const avg = rvData.length ? (rvData.reduce((a, r) => a + r.stars, 0) / rvData.length).toFixed(1) : "–";
+document.getElementById("rvSummary").textContent = "★ " + avg + " · " + rvData.length + " reviews";
+list.innerHTML = rvData.length ? "" : '<div class="muted">No reviews yet. Be the first!</div>';
+rvData.forEach((r) => {
+const d = document.createElement("div"); d.className = "rv";
+d.innerHTML = '<div class="rvh"><b></b><span class="rvs">' + "★".repeat(r.stars) + "☆".repeat(5 - r.stars) + '</span><span class="muted">' + new Date(r.time).toLocaleDateString() + '</span></div><div class="rvt" style="margin:8px 0"></div><button class="btn small" data-act="like">' + (r.liked ? "👍" : "👍🏻") + " " + r.likes + '</button> <button class="btn small" data-act="reply">↩ Reply</button><div class="rvreps"></div>';
+d.querySelector("b").textContent = r.name; d.querySelector(".rvt").textContent = r.text; d.dataset.id = r.id;
+const reps = d.querySelector(".rvreps");
+r.replies.forEach((p) => { const q = document.createElement("div"); q.className = "rvrep"; const n = document.createElement("b"); n.textContent = p.name + ": "; const t = document.createElement("span"); t.textContent = p.text; q.append(n, t); reps.appendChild(q); });
+list.appendChild(d);
+});
+}
+document.getElementById("rvStars").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (!b) return; rvStars = Number(b.dataset.v); renderReviews(); });
+document.getElementById("rvPost").onclick = async () => {
+const t = document.getElementById("rvText").value.trim(); if (!t) return toast("Write your feedback first.");
+try { rvData = await rvApi("post", { stars: rvStars, text: t.slice(0, 1000) }); document.getElementById("rvText").value = ""; drawReviews(); toast("Thanks for your review!"); } catch (e) { toast("Could not post. Try again."); }
+};
+document.getElementById("rvList").addEventListener("click", async (e) => {
+const b = e.target.closest("[data-act]"); if (!b) return; const id = b.closest(".rv").dataset.id;
+try {
+if (b.dataset.act === "like") { rvData = await rvApi("like", { id }); drawReviews(); }
+else { const t = prompt("Your reply:"); if (t && t.trim()) { rvData = await rvApi("reply", { id, text: t.trim().slice(0, 500) }); drawReviews(); } }
+} catch (x) { toast("Action failed. Try again."); }
+});
+
+/* ===== Part 10: Auto-suggest + live error checker ===== */
+const AC = {
+py: "print input len range int str float list dict set tuple def class return if elif else for while import from as try except finally with lambda True False None pass break continue open sorted sum min max abs round enumerate zip map filter isinstance".split(" "),
+js: "console.log function const let var return if else for while switch case break document.getElementById document.querySelector addEventListener setTimeout setInterval fetch async await class new try catch throw JSON.stringify JSON.parse Math.random Math.floor Array.isArray".split(" "),
+css: "color background background-color margin padding border border-radius display flex grid align-items justify-content font-size font-family font-weight width height max-width position top left right bottom z-index overflow transition transform animation box-shadow text-align opacity cursor gap".split(" "),
+sql: "SELECT FROM WHERE INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE ORDER BY GROUP BY JOIN LIMIT".split(" "),
+};
+AC.ts = AC.js;
+const HTML_TAGS = "div span p a img ul ol li h1 h2 h3 h4 h5 h6 button input form label table tr td th thead tbody section header footer nav main article aside canvas video audio script style link meta title body head html textarea select option br hr iframe svg".split(" ");
+const VOID_TAGS = ["img", "input", "br", "hr", "meta", "link"];
+function acLang(code, pos) {
+const l = detectLang(code);
+if (l !== "html") return l;
+const b = code.slice(0, pos).toLowerCase();
+if (b.lastIndexOf("<style") > b.lastIndexOf("</style")) return "css";
+if (b.lastIndexOf("<script") > b.lastIndexOf("</script")) return "js";
+return "html";
+}
+function acHide() { document.getElementById("acBox").classList.remove("show"); }
+function acUpdate() {
+const ta = document.getElementById("codeEditor"), box = document.getElementById("acBox"), pos = ta.selectionStart;
+if (pos !== ta.selectionEnd) return acHide();
+const code = ta.value, lang = acLang(code, pos), before = code.slice(0, pos);
+let items = [], prefix = "";
+if (lang === "html") {
+const m = before.match(/<([a-zA-Z0-9]*)$/); if (!m || !m[1]) return acHide();
+prefix = m[0];
+items = HTML_TAGS.filter((t) => t.startsWith(m[1].toLowerCase()) && t !== m[1]).slice(0, 6).map((t) => VOID_TAGS.includes(t) ? [t, "<" + t + (t === "img" ? ' src="" alt=""' : t === "input" ? ' type="text"' : "") + ">", 0] : [t, "<" + t + "></" + t + ">", t.length + 3]);
+} else {
+const m = before.match(/[A-Za-z_][\w.\-]*$/); if (!m || m[0].length < 2) return acHide();
+prefix = m[0];
+items = (AC[lang] || []).filter((w) => w.toLowerCase().startsWith(m[0].toLowerCase()) && w !== m[0]).slice(0, 6).map((w) => {
+const call = (lang === "py" && ["print", "input", "len", "range", "int", "str", "float", "list", "dict", "set", "tuple", "open", "sorted", "sum", "min", "max", "abs", "round", "enumerate", "zip", "map", "filter", "isinstance"].includes(w)) || (lang !== "css" && lang !== "sql" && /\.(log|getElementById|querySelector|addEventListener|stringify|parse|random|floor|isArray)$|^(fetch|setTimeout|setInterval)$/.test(w));
+return call ? [w, w + "()", 1] : [w, w, 0];
+});
+}
+if (!items.length) return acHide();
+box.replaceChildren();
+items.forEach((it) => {
+const b = document.createElement("button"); b.textContent = it[0];
+b.addEventListener("pointerdown", (ev) => {
+ev.preventDefault();
+ta.focus(); ta.setSelectionRange(pos - prefix.length, pos); ta.setRangeText(it[1], pos - prefix.length, pos, "end");
+const np = ta.selectionStart - it[2]; ta.setSelectionRange(np, np);
+ta.dispatchEvent(new Event("input", { bubbles: true })); acHide();
+});
+box.appendChild(b);
+});
+box.classList.add("show");
+}
+const edTaX = document.getElementById("codeEditor");
+edTaX.addEventListener("input", acUpdate);
+edTaX.addEventListener("blur", () => setTimeout(acHide, 150));
+edTaX.addEventListener("keydown", (e) => { if (e.key === "Escape") acHide(); });
+
+const SQ3 = "'".repeat(3), DQ3 = '"'.repeat(3);
+function lintBrackets(code, lang, base) {
+const errs = [], st = [], pairs = { ")": "(", "]": "[", "}": "{" };
+const py = lang === "py", sql = lang === "sql", cs = !py && !sql && lang !== "json";
+let line = 1, i = 0;
+const n = code.length;
+while (i < n) {
+const c = code[i], d = code[i + 1];
+if (c === "\n") { line++; i++; continue; }
+if (py && c === "#") { while (i < n && code[i] !== "\n") i++; continue; }
+if (sql && c === "-" && d === "-") { while (i < n && code[i] !== "\n") i++; continue; }
+if (cs && c === "/" && d === "/") { while (i < n && code[i] !== "\n") i++; continue; }
+if (cs && c === "/" && d === "*") { i += 2; while (i < n && !(code[i] === "*" && code[i + 1] === "/")) { if (code[i] === "\n") line++; i++; } i += 2; continue; }
+if (py && (code.startsWith(DQ3, i) || code.startsWith(SQ3, i))) { const q = code.substr(i, 3); const sl = line; i += 3; while (i < n && !code.startsWith(q, i)) { if (code[i] === "\n") line++; i++; } if (i >= n) errs.push({ line: base + sl, msg: "Triple-quoted string is never closed." }); i += 3; continue; }
+if (c === '"' || c === "'" || (c === "`" && lang !== "py" && lang !== "sql")) {
+const sl = line; i++; let ok = false;
+while (i < n) {
+if (code[i] === "\\") { if (code[i + 1] === "\n") line++; i += 2; continue; }
+if (code[i] === c) { ok = true; i++; break; }
+if (code[i] === "\n") { if (c === "`") line++; else break; }
+i++;
+}
+if (!ok) errs.push({ line: base + sl, msg: "A " + (c === "`" ? "template" : "quote") + " (" + c + ") was opened but never closed." });
+continue;
+}
+if ("([{".includes(c)) st.push({ c, line });
+else if (")]}".includes(c)) {
+const t = st.pop();
+if (!t) errs.push({ line: base + line, msg: "Extra '" + c + "' with no opening bracket." });
+else if (t.c !== pairs[c]) errs.push({ line: base + line, msg: "'" + c + "' does not match '" + t.c + "' opened on line " + (base + t.line) + "." });
+}
+i++;
+}
+st.forEach((t) => errs.push({ line: base + t.line, msg: "'" + t.c + "' is opened here but never closed." }));
+return errs;
+}
+function lintHTML(code) {
+const errs = [], stack = [], opt = ["p", "li", "td", "th", "tr", "option", "tbody", "thead", "body", "html", "head", "dt", "dd"];
+const lineAt = (idx) => code.slice(0, idx).split("\n").length;
+const re = /<!--[\s\S]*?-->|<(script|style)\b[^>]*>([\s\S]*?)<\/\1\s*>|<(\/?)([a-zA-Z][\w-]*)([^>]*)>/g;
+let m;
+while ((m = re.exec(code))) {
+if (m[1]) {
+const bodyStart = m.index + m[0].indexOf(">") + 1, base = lineAt(bodyStart) - 1;
+if (m[1].toLowerCase() === "script" && !/type\s*=\s*["']?(?!text\/javascript|module)/i.test(m[0].slice(0, m[0].indexOf(">")))) lintBrackets(m[2], "js", base).forEach((x) => errs.push(x));
+if (m[1].toLowerCase() === "style") lintBrackets(m[2], "css", base).forEach((x) => errs.push(x));
+continue;
+}
+if (!m[4]) continue;
+const name = m[4].toLowerCase(), ln = lineAt(m.index), attrs = m[5] || "";
+if (!m[3] && (attrs.match(/"/g) || []).length % 2) errs.push({ line: ln, msg: "<" + name + "> has an attribute with a quote (\") that is not closed." });
+if (m[3]) {
+let k = stack.length - 1; while (k >= 0 && stack[k].name !== name) k--;
+if (k < 0) { errs.push({ line: ln, msg: "</" + name + "> has no matching opening tag." }); continue; }
+for (let j = stack.length - 1; j > k; j--) if (!opt.includes(stack[j].name)) errs.push({ line: stack[j].line, msg: "<" + stack[j].name + "> is not closed (needs </" + stack[j].name + ">)." });
+stack.length = k;
+} else if (!VOID_TAGS.includes(name) && !/\/\s*$/.test(attrs) && !["source", "track", "area", "base", "col", "embed", "param", "wbr"].includes(name)) stack.push({ name, line: ln });
+}
+stack.forEach((t) => { if (!opt.includes(t.name)) errs.push({ line: t.line, msg: "<" + t.name + "> is not closed (needs </" + t.name + ">)." }); });
+return errs;
+}
+function lintCode(code) {
+const lang = detectLang(code);
+if (!code.trim() || lang === "other" || lang === "c" || lang === "java" || lang === "php") return [];
+let errs = [];
+if (lang === "html") errs = lintHTML(code);
+else if (lang === "json") { try { JSON.parse(code); } catch (e) { const m1 = String(e.message).match(/line (\d+)/), m2 = String(e.message).match(/position (\d+)/); errs.push({ line: m1 ? +m1[1] : m2 ? code.slice(0, +m2[1]).split("\n").length : 1, msg: "JSON error: " + e.message }); } }
+else {
+errs = lintBrackets(code, lang, 0);
+if (lang === "py") code.split("\n").forEach((ln, i) => {
+const t = ln.replace(/#.*$/, "").trimEnd();
+if (/^\s*(def|class|if|elif|else|for|while|try|except|finally|with)\b/.test(t) && !/[:\\,(\[{]$/.test(t) && (t.match(/[(\[{]/g) || []).length === (t.match(/[)\]}]/g) || []).length && !/^\s*(if|elif|while|for|with|def|class|except)\b.*:\s*\S/.test(t)) errs.push({ line: i + 1, msg: "This line needs a ':' at the end." });
+});
+}
+return errs.sort((a, b) => a.line - b.line).slice(0, 8);
+}
+let lastLintCode = null;
+function runLint() {
+const ta = document.getElementById("codeEditor"), code = ta.value, errs = lintCode(code), box = document.getElementById("lintBox");
+const bad = new Set(errs.map((e) => e.line));
+document.getElementById("edErr").innerHTML = bad.size ? code.split("\n").map((ln, i) => (bad.has(i + 1) ? '<span class="eline">' + escapeHTML(ln || " ") + "</span>" : escapeHTML(ln))).join("\n") + "\n" : "";
+box.replaceChildren();
+if (!errs.length) { box.innerHTML = '<span class="ok">✓ No problems found</span>'; return; }
+errs.forEach((e) => { const b = document.createElement("button"); b.innerHTML = "<b>Line " + e.line + ":</b> "; b.append(document.createTextNode(e.msg)); b.onclick = () => gotoLine(e.line); box.appendChild(b); });
+}
+setInterval(() => { const c = document.getElementById("codeEditor").value; if (c !== lastLintCode) { lastLintCode = c; runLint(); } }, 700);
+</script>
+
+<script>
+/* App Language (Settings) */
+const APP_LANGS = [
+["hi","हिन्दी","India","🇮🇳","hi-IN"],["en","English","USA","🇺🇸","en-US"],["zh","中文","China","🇨🇳","zh-CN"],["ko","한국어","South Korea","🇰🇷","ko-KR"],
+["ja","日本語","Japan","🇯🇵","ja-JP"],["th","ไทย","Thailand","🇹🇭","th-TH"],["fr","Français","France","🇫🇷","fr-FR"],["de","Deutsch","Germany","🇩🇪","de-DE"],
+["es","Español","Spain","🇪🇸","es-ES"],["ru","Русский","Russia","🇷🇺","ru-RU"],["ar","العربية","Saudi Arabia","🇸🇦","ar-SA"],["it","Italiano","Italy","🇮🇹","it-IT"],
+["ur","اردو","Pakistan","🇵🇰","ur-PK"],["tr","Türkçe","Turkey","🇹🇷","tr-TR"],["id","Bahasa Indonesia","Indonesia","🇮🇩","id-ID"],["vi","Tiếng Việt","Vietnam","🇻🇳","vi-VN"],
+["nl","Nederlands","Netherlands","🇳🇱","nl-NL"],["bn","বাংলা","Bangladesh","🇧🇩","bn-BD"],["pt","Português","Portugal","🇵🇹","pt-PT"],["gu","ગુજરાતી","Gujarat, India","🇮🇳","gu-IN"],
+["kn","ಕನ್ನಡ","Karnataka, India","🇮🇳","kn-IN"],["ta","தமிழ்","Tamil Nadu, India","🇮🇳","ta-IN"],["te","తెలుగు","Telangana, India","🇮🇳","te-IN"],["mr","मराठी","Maharashtra, India","🇮🇳","mr-IN"],
+["pa","ਪੰਜਾਬੀ","Punjab, India","🇮🇳","pa-IN"],["ml","മലയാളം","Kerala, India","🇮🇳","ml-IN"],["pl","Polski","Poland","🇵🇱","pl-PL"],["uk","Українська","Ukraine","🇺🇦","uk-UA"],
+["fa","فارسی","Iran","🇮🇷","fa-IR"],["he","עברית","Israel","🇮🇱","he-IL"],["ms","Bahasa Melayu","Malaysia","🇲🇾","ms-MY"],["sw","Kiswahili","Kenya","🇰🇪","sw-KE"]
+];
+function getAppLang() { try { return localStorage.getItem("infinity_app_lang") || "en"; } catch (e) { return "en"; } }
+function appVoiceLang() { const l = APP_LANGS.find((x) => x[0] === getAppLang()); return l ? l[4] : "en-US"; }
+function applyAppLang() {
+const code = getAppLang();
+document.documentElement.lang = code;
+document.documentElement.dir = ["ar", "ur", "fa", "he"].includes(code) ? "rtl" : "ltr";
+const box = document.getElementById("langList");
+if (!box) return;
+box.replaceChildren();
+APP_LANGS.forEach((l) => {
+const b = document.createElement("button");
+b.className = "btn small" + (l[0] === code ? " primary" : "");
+b.style.cssText = "text-align:left;display:flex;gap:8px;align-items:center;justify-content:flex-start";
+b.innerHTML = '<span style="font-size:20px">' + l[3] + '</span><span><b>' + l[1] + '</b><br><small style="opacity:.7">' + l[2] + "</small></span>";
+b.onclick = () => { try { localStorage.setItem("infinity_app_lang", l[0]); } catch (e) {} applyAppLang(); toast("Language: " + l[1]); };
+box.appendChild(b);
+});
+}
+applyAppLang();
 </script>
 
 <script>
@@ -3795,8 +4239,9 @@ _it_buf.getvalue()
     const name=prompt('New folder name');if(!name)return;
     try{const runtime=await loadRuntime();runtime.globals.set('_it_new_name',name);await runtime.runPythonAsync(`\n_p=os.path.normpath(os.path.join(${JSON.stringify(projectDir)},_it_new_name))\nif not _p.startswith(${JSON.stringify(projectDir)}+os.sep): raise ValueError('Invalid folder path')\nos.makedirs(_p,exist_ok=False)\n`);await persistFiles();await refreshFiles();}catch(e){alert(e.message||e);}
   });
+  window.InfinityTerminal={run:async(code)=>{tab('python');$('itPythonCode').value=code;root.scrollIntoView({behavior:'smooth',block:'start'});await runPython(code,$('itPythonOutput'));}};
 })();
 </script>
 
 </body>
-</html>
+</html

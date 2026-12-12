@@ -2769,6 +2769,7 @@ const cur = () => $("codeEditor").value;
 showMenu($("moreBtn"), [
 { l: "⬇ Export as file", f: () => exportFile(cur(), p.name) },
 { l: "📦 Export Code (.zip)", f: () => exportZip(cur(), p.name) },
+{ l: "📥 Import Code (.zip)", f: () => window.importZipPick() },
 { l: "↗ Share link", f: () => shareLink(cur(), p.name) },
 { l: "🔗 Copy share link", f: () => shareLink(cur(), p.name, true) },
 { l: "📎 Share as file", f: () => shareFile(cur(), p.name) },
@@ -4226,9 +4227,40 @@ applyAppLang(false);
     try{
       const runtime=await loadRuntime();
       runtime.globals.set('_infinity_user_code',code);
-      const result=await runtime.runPythonAsync(`\nimport io, contextlib, traceback\n_infinity_buffer=io.StringIO()\ntry:\n    with contextlib.redirect_stdout(_infinity_buffer), contextlib.redirect_stderr(_infinity_buffer):\n        exec(compile(_infinity_user_code,'<infinity-terminal>','exec'),globals())\nexcept Exception:\n    _infinity_buffer.write(traceback.format_exc())\n_infinity_buffer.getvalue()\n`);
+      await runtime.loadPackagesFromImports(code);
+      const raw=await runtime.runPythonAsync(`
+import io, contextlib, traceback, os, sys, json, base64, builtins
+os.environ.setdefault('MPLBACKEND','AGG')
+from js import prompt as _jsprompt
+builtins.input=lambda p='': (_jsprompt(str(p)) or '')
+_infinity_buffer=io.StringIO(); _imgs=[]
+try:
+    with contextlib.redirect_stdout(_infinity_buffer), contextlib.redirect_stderr(_infinity_buffer):
+        exec(compile(_infinity_user_code,'<infinity-terminal>','exec'),globals())
+except Exception:
+    _infinity_buffer.write(traceback.format_exc())
+try:
+    if 'matplotlib.pyplot' in sys.modules:
+        import matplotlib.pyplot as _plt, matplotlib.animation as _an
+        _skip=set()
+        for _v in list(globals().values()):
+            if isinstance(_v,_an.Animation):
+                try:
+                    _b='/tmp/_a.gif'; _v.save(_b,writer=_an.PillowWriter(fps=10))
+                    _imgs.append(['image/gif',base64.b64encode(open(_b,'rb').read()).decode()]); _skip.add(id(_v._fig))
+                except Exception as _e: _infinity_buffer.write('Animation error: '+str(_e)+'\\n')
+        for _n in _plt.get_fignums():
+            _f=_plt.figure(_n)
+            if id(_f) in _skip: continue
+            _io=io.BytesIO(); _f.savefig(_io,format='png',bbox_inches='tight'); _imgs.append(['image/png',base64.b64encode(_io.getvalue()).decode()])
+        _plt.close('all')
+except Exception as _e: _infinity_buffer.write(str(_e))
+json.dumps({'out':_infinity_buffer.getvalue(),'imgs':_imgs})
+`);
       runtime.globals.delete('_infinity_user_code');
-      write(target,result || '✓ Program finished with no output.',result.includes('Traceback')?'error':'success');
+      const res=JSON.parse(raw),result=res.out;
+      if(result||!res.imgs.length)write(target,result || '✓ Program finished with no output.',result.includes('Traceback')?'error':'success');
+      res.imgs.forEach(([m,d])=>{const im=document.createElement('img');im.src='data:'+m+';base64,'+d;im.style.cssText='max-width:100%;background:#fff;border-radius:8px;margin:8px 0;display:block';target.appendChild(im)});
       await persistFiles();
     }catch(e){write(target,e.stack||e,'error');}
   }
@@ -4341,5 +4373,91 @@ _it_buf.getvalue()
 })();
 </script>
 
+<script>
+/* ===== INFINITY UP2: Templates, ZIP import, Symbol bar, Showcase ===== */
+(function(){
+const $=id=>document.getElementById(id), TPL_COST=10;
+const T=(t,b,s,j)=>`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t}</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif}${s}</style></head><body>${b}${j?'<script>'+j+'<\/script>':''}</body></html>`;
+const TEMPLATES=[
+{n:"Modern Portfolio",i:"🧑‍💻",c:T("Portfolio",`<header><h1>Hi, I'm Your Name</h1><p>Web Developer & Designer</p><a href="#w">View Work</a></header><section id="w"><h2>My Work</h2><div class="g"><div>Project One</div><div>Project Two</div><div>Project Three</div></div></section><footer>📧 you@email.com</footer>`,`body{background:#0b1020;color:#eaf0ff;text-align:center}header{padding:90px 20px;background:linear-gradient(135deg,#5b3df5,#18b7ff)}header a{display:inline-block;margin-top:14px;padding:10px 22px;background:#fff;color:#222;border-radius:30px;text-decoration:none}section{padding:40px 16px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.g div{padding:40px 10px;background:#18203a;border-radius:14px}footer{padding:24px;color:#8b9ab3}`)},
+{n:"Scientific Calculator",i:"🧮",c:T("Calculator",`<div class="c"><input id="d" readonly><div id="k"></div></div>`,`body{display:grid;place-items:center;min-height:100vh;background:#111}.c{width:300px;background:#222;padding:14px;border-radius:16px}input{width:100%;font-size:26px;text-align:right;padding:12px;margin-bottom:10px;border:0;border-radius:10px}#k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}button{padding:14px 0;font-size:16px;border:0;border-radius:10px;background:#3a3f55;color:#fff}`,`const d=document.getElementById('d');'sin( cos( tan( √( 7 8 9 / 4 5 6 * 1 2 3 - 0 . ^ + ( ) π log( C ='.split(' ').forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(t=='C')d.value='';else if(t=='='){try{d.value=eval(d.value.replace(/sin\\(/g,'Math.sin(').replace(/cos\\(/g,'Math.cos(').replace(/tan\\(/g,'Math.tan(').replace(/√\\(/g,'Math.sqrt(').replace(/log\\(/g,'Math.log10(').replace(/π/g,'Math.PI').replace(/\\^/g,'**'))}catch(e){d.value='Error'}}else d.value+=t};document.getElementById('k').appendChild(b)})`)},
+{n:"Landing Page",i:"🚀",c:T("Landing",`<nav><b>Brand</b><a href="#f">Features</a></nav><main><h1>Build faster. Launch sooner.</h1><p>One clean page to present your product.</p><button>Get Started</button></main><section id="f"><div>⚡ Fast</div><div>🔒 Secure</div><div>🎨 Beautiful</div></section>`,`nav{display:flex;justify-content:space-between;padding:16px 22px;background:#fff}nav a{color:#555;text-decoration:none}main{text-align:center;padding:80px 20px;background:linear-gradient(160deg,#ffe29f,#ff719a)}h1{font-size:34px;margin:0 0 10px}button{padding:12px 26px;border:0;border-radius:30px;background:#222;color:#fff;font-size:16px}section{display:flex;flex-wrap:wrap;gap:14px;padding:30px;justify-content:center}section div{flex:1 1 160px;padding:30px;background:#f3f4f8;border-radius:14px;text-align:center}`)},
+{n:"Mini Game",i:"🎮",c:T("Catch Game",`<p>Score: <b id="s">0</b></p><canvas id="c" width="300" height="400"></canvas>`,`body{background:#0d1117;color:#fff;text-align:center}canvas{background:#161b22;border-radius:12px;touch-action:none}`,`const c=document.getElementById('c'),x=c.getContext('2d');let px=130,sc=0,o={x:50,y:0};function mv(e){const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;px=Math.max(0,Math.min(240,t.clientX-r.left-30))}c.onmousemove=mv;c.ontouchmove=mv;setInterval(()=>{x.clearRect(0,0,300,400);o.y+=4;if(o.y>380){o={x:Math.random()*280,y:0};sc=Math.max(0,sc-1)}if(o.y>360&&o.x>px-10&&o.x<px+70){sc++;o={x:Math.random()*280,y:0}}document.getElementById('s').textContent=sc;x.fillStyle='#58a6ff';x.fillRect(px,380,60,12);x.fillStyle='#f7b731';x.beginPath();x.arc(o.x,o.y,10,0,7);x.fill()},30)`)},
+{n:"Todo App",i:"✅",c:T("Todo",`<div class="w"><h2>My Todos</h2><div><input id="i" placeholder="New task"><button onclick="a()">Add</button></div><ul id="l"></ul></div>`,`body{background:#eef1f8;display:flex;justify-content:center;padding:30px}.w{width:min(380px,100%);background:#fff;padding:20px;border-radius:16px}input{padding:10px;width:70%}button{padding:10px 14px}li{padding:10px 0;border-bottom:1px solid #eee;cursor:pointer}li.d{text-decoration:line-through;color:#999}`,`function a(){const i=document.getElementById('i');if(!i.value.trim())return;const li=document.createElement('li');li.textContent=i.value;li.onclick=()=>li.classList.toggle('d');li.ondblclick=()=>li.remove();document.getElementById('l').appendChild(li);i.value=''}`)}];
+/* ---- 1. Templates ---- */
+document.body.insertAdjacentHTML('beforeend',`<div class="modal-backdrop" id="tplModal"><div class="modal"><h2>📁 New Project</h2><p>Write your own code in the empty editor, or start from a ready-made template.</p><button class="btn primary" id="tplBlank" style="width:100%;margin-bottom:10px">✏️ Blank Editor (write your own code)</button><h3 style="margin:8px 0">Starter Templates</h3><div id="tplGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:45vh;overflow:auto"></div><div class="modal-actions"><button class="btn" data-close="tplModal">Close</button></div></div></div>`);
+TEMPLATES.forEach(t=>{const b=document.createElement('button');b.className='btn';b.style.cssText='padding:12px 6px;text-align:center';b.innerHTML=`<div style="font-size:26px">${t.i}</div><b>${t.n}</b><div class="muted">🪙 ${TPL_COST} Coins</div>`;b.onclick=()=>useTpl(t);$('tplGrid').appendChild(b)});
+function useTpl(t){
+ if(!curEmail())return toast("Please log in to use templates.");
+ if(!isAdmin()&&getCoins()<TPL_COST){toast("Not enough coins! A template needs "+TPL_COST+" Coins. Watch an ad to earn +"+AD_REWARD+".");$('tplModal').classList.remove('show');return openCoinModal()}
+ if(!isAdmin())setCoins(getCoins()-TPL_COST);
+ createProject(t.n);const p=getProject();p.code=t.c;if(p.versions&&p.versions[0])p.versions[0].code=t.c;saveState(false);setEditorFromState();
+ $('tplModal').classList.remove('show');toast("Template loaded"+(isAdmin()?"":" · −"+TPL_COST+" Coins"));
+}
+$('tplBlank').onclick=()=>{$('tplModal').classList.remove('show');openModal("Create a new project","Give your website project a name.","e.g. My Portfolio",n=>{if(n.trim())createProject(n.trim())})};
+$('newProjectBtn').onclick=$('newProjectBtn2').onclick=()=>$('tplModal').classList.add('show');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));
+/* ---- 2. ZIP import ---- */
+async function unzip(buf){
+ const v=new DataView(buf),u=new Uint8Array(buf),out=[];let e=u.length-22;
+ while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("Not a valid ZIP");
+ let n=v.getUint16(e+10,true),p=v.getUint32(e+16,true);
+ for(let i=0;i<n;i++){
+  const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
+  const name=new TextDecoder().decode(u.slice(p+46,p+46+nl));p+=46+nl+xl+cl;
+  if(name.endsWith('/')||name.startsWith('__MACOSX'))continue;
+  const ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true);let d=u.slice(ds,ds+cs);
+  if(m===8){d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+  else if(m!==0)continue;
+  out.push({name,data:d});
+ }return out;
+}
+window.importZipPick=()=>{const f=document.createElement('input');f.type='file';f.accept='.zip,application/zip';f.onchange=async()=>{
+ const file=f.files[0];if(!file)return;
+ try{
+  const files=await unzip(await file.arrayBuffer()),txt={},dec=new TextDecoder('utf-8');
+  const isT=/\.(html?|css|js|json|txt|md|py|svg|xml|csv)$/i;
+  files.forEach(x=>{if(isT.test(x.name))txt[x.name]=dec.decode(x.data)});
+  const hn=Object.keys(txt).find(k=>/(^|\/)index\.html?$/i.test(k))||Object.keys(txt).find(k=>/\.html?$/i.test(k));
+  if(!hn)return toast("No HTML file found inside this ZIP.");
+  const dir=hn.includes('/')?hn.slice(0,hn.lastIndexOf('/')+1):'',get=r=>txt[dir+r.replace(/^\.?\//,'')];
+  let h=txt[hn];
+  h=h.replace(/<link[^>]*href=["']([^"']+\.css)["'][^>]*>/gi,(a,r)=>get(r)!=null?'<style>\n'+get(r)+'\n</style>':a)
+     .replace(/<script([^>]*)src=["']([^"']+\.js)["']([^>]*)><\/script>/gi,(a,x,r,y)=>get(r)!=null?'<script'+x+y+'>\n'+get(r).replace(/<\/script/gi,'<\\/script')+'\n<\/script>':a);
+  const p=getProject();p.code=h;p.updated=now();
+  try{const K='infinity_code_python_terminal_files_v1',o=JSON.parse(localStorage.getItem(K)||'{}');Object.assign(o,txt);localStorage.setItem(K,JSON.stringify(o))}catch(_){}
+  dirty=true;saveState(false);setEditorFromState();go("editor");toast("📥 Imported "+files.length+" file(s) from "+file.name);
+ }catch(err){toast("ZIP import failed: "+err.message)}
+};f.click()};
+/* ---- 3. Symbol bar ---- */
+const ta=$('codeEditor');
+if(ta){
+ const css=document.createElement('style');css.textContent='#symBar{display:none;gap:6px;overflow-x:auto;padding:6px 4px;white-space:nowrap;-webkit-overflow-scrolling:touch}#symBar button{flex:0 0 auto;min-width:38px;padding:7px 10px;font:600 15px monospace;background:#1a2338;color:#edf3ff;border:1px solid #2b3a5a;border-radius:8px}@media(max-width:900px),(pointer:coarse){#symBar{display:flex}}';document.head.appendChild(css);
+ const bar=document.createElement('div');bar.id='symBar';
+ ['Tab','<','>','/','{','}','(',')','[',']',';','=','"',"'",':','$','!'].forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;
+  b.onmousedown=e=>e.preventDefault();
+  b.onclick=()=>{ta.focus();ta.setRangeText(s==='Tab'?'  ':s,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input',{bubbles:true}))};bar.appendChild(b)});
+ $('edBox').parentNode.insertBefore(bar,$('edBox'));
+}
+/* ---- 4. Showcase ---- */
+const SK='infinity_showcase_v1',ld=()=>{try{return JSON.parse(localStorage.getItem(SK)||'[]')}catch(_){return[]}},sv=a=>{try{localStorage.setItem(SK,JSON.stringify(a))}catch(_){}};
+const cm=$('communityModal'),box=cm.querySelector('.modal'),soc=$('socialList');
+box.insertAdjacentHTML('afterbegin','<div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn small primary" id="cmT1">Follow</button><button class="btn small" id="cmT2">🌟 Showcase</button></div>');
+const sc=document.createElement('div');sc.id='showcasePane';sc.style.display='none';
+sc.innerHTML='<div style="display:grid;gap:6px;margin-bottom:10px"><input class="field" id="scName" placeholder="Project name"><textarea class="field" id="scDesc" rows="2" placeholder="Description"></textarea><input class="field" id="scUrl" placeholder="Live GitHub Pages link (https://user.github.io/app)"><button class="btn primary" id="scSubmit">Submit Project</button></div><div id="scList" style="max-height:38vh;overflow:auto;display:grid;gap:8px"></div>';
+soc.parentNode.insertBefore(sc,soc);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawSc(){const a=ld();$('scList').innerHTML=a.length?'':'<div class="muted">No projects yet. Be the first to submit!</div>';
+ a.forEach((p,i)=>{const d=document.createElement('div');d.style.cssText='border:1px solid var(--line);border-radius:12px;padding:10px';
+  d.innerHTML=`<b>${esc(p.name)}</b><div class="muted" style="margin:4px 0">${esc(p.desc)}</div><button class="btn small">🔗 Live Preview</button> <button class="btn small">❤️ ${p.likes||0}</button>`;
+  const [pv,lk]=d.querySelectorAll('button');pv.onclick=()=>window.open(p.url,'_blank','noopener');
+  lk.onclick=()=>{const x=ld();x[i].likes=(x[i].likes||0)+1;sv(x);drawSc()};$('scList').appendChild(d)})}
+$('scSubmit').onclick=()=>{const n=$('scName').value.trim(),d=$('scDesc').value.trim(),u=$('scUrl').value.trim();
+ if(!n||!/^https:\/\/.+\..+/.test(u))return toast("Enter a project name and a valid https:// live link.");
+ const a=ld();a.unshift({name:n,desc:d,url:u,likes:0});sv(a);['scName','scDesc','scUrl'].forEach(k=>$(k).value='');drawSc();toast("Project submitted!")};
+const tab=w=>{soc.style.display=w?'none':'';sc.style.display=w?'':'none';$('cmT1').classList.toggle('primary',!w);$('cmT2').classList.toggle('primary',!!w);if(w)drawSc()};
+$('cmT1').onclick=()=>tab(0);$('cmT2').onclick=()=>tab(1);
+})();
+</script>
 </body>
 </html>

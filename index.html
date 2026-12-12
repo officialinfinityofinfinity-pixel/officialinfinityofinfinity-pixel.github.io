@@ -1737,7 +1737,7 @@ Clear Local Workspace
 <div class="modal-backdrop" id="dlgBackdrop">
 <div class="modal">
 <div class="dlg-ic" id="dlgIcon">?</div>
-<h2 id="dlgTitle"></h2>
+<div class="dlg-brand">∞ INFINITY CODE STUDIO</div><h2 id="dlgTitle"></h2>
 <p id="dlgText" style="white-space: pre-line"></p>
 <div class="modal-actions">
 <button class="btn" id="dlgCancel">Cancel</button
@@ -3336,6 +3336,10 @@ if (!navigator.onLine) {
 toast("Internet is needed for the AI Assistant.");
 return;
 }
+if (!isAdmin()) {
+if (getCoins() < 2) { toast("Not enough coins. Each AI message costs 2 Coins."); openCoinModal(); return; }
+setCoins(getCoins() - 2); toast("−2 Coins for this AI message.");
+}
 input.value = "";
 aiChat.push({ role: "user", content: text });
 aiBusy = true;
@@ -4498,14 +4502,14 @@ document.addEventListener('click',e=>{if(!e.target.closest('#themeMenu'))menu.cl
 mq.addEventListener&&mq.addEventListener('change',()=>{if(localStorage.getItem(K)==='auto')apply('auto')});
 let saved='dark';try{saved=localStorage.getItem(K)||'dark'}catch(_){}apply(NAMES[saved]?saved:'dark');
 /* project rename / delete */
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
  const r=e.target.closest('[data-rename]'),d=e.target.closest('[data-delproj]');
  if(r){const p=state.projects.find(x=>x.id===r.dataset.rename);if(!p)return;
   openModal('Rename project','Enter a new name for this project.','Project name',n=>{n=n.trim();if(!n)return;p.name=n;p.updated=now();saveState(false);updateUI();setEditorFromState();toast('Project renamed.')});
   $('modalInput').value=p.name;$('modalConfirm').textContent='Save';$('modalInput').select()}
  if(d){const p=state.projects.find(x=>x.id===d.dataset.delproj);if(!p)return;
   if(state.projects.length<2)return toast('Keep at least one project.');
-  if(!confirm('Delete "'+p.name+'" and all its versions? This cannot be undone.'))return;
+  if(!(await askConfirm('Delete this project?','🗑 "'+p.name+'" will be deleted permanently. All the code you wrote and every saved version inside it will be erased forever and cannot be restored.','Delete forever',true)))return;
   state.projects=state.projects.filter(x=>x.id!==p.id);if(state.activeId===p.id)state.activeId=state.projects[0].id;
   saveState(false);updateUI();setEditorFromState();toast('Project deleted.')}
 });
@@ -4526,12 +4530,46 @@ card.appendChild($('themeBtn'));
 const firstCard=st.querySelector('.card');st.insertBefore(card,firstCard);
 /* More menu */
 const more=document.createElement('button');more.className='btn small';more.id='moreBtn2';more.title='More';more.setAttribute('aria-label','More');more.textContent='☰';
-$('netPill').parentNode.insertBefore(more,$('netPill'));
+$('netPill').parentNode.insertBefore(more,$('netPill').nextSibling);
 const menu=document.createElement('div');menu.id='moreMenu';document.body.appendChild(menu);
 ['coinPill','communityBtn','shareAppBtn'].forEach(id=>{const e=$(id);if(e)menu.appendChild(e)});
 more.onclick=e=>{e.stopPropagation();const r=more.getBoundingClientRect();menu.style.top=r.bottom+6+'px';menu.style.right=Math.max(8,innerWidth-r.right)+'px';menu.classList.toggle('show')};
 document.addEventListener('click',e=>{if(e.target.closest('#moreMenu button')||!e.target.closest('#moreMenu'))menu.classList.remove('show')});
 })();
 </script>
+<style id="lightFix">
+html[data-theme=light] .sidebar{background:#eef2fbd9}
+html[data-theme=light] .plan{background:#eef2fb}
+html[data-theme=light] .topbar{background:#eef2fba8}
+html[data-theme=light] .btn{background:#eef2fb}
+html[data-theme=light] .btn.success{background:#eef2fb}
+html[data-theme=light] .card{background:#eef2fb}
+html[data-theme=light] .stat-icon{background:#eef2fb}
+html[data-theme=light] .project{background:#eef2fb}
+html[data-theme=light] .project-icon{background:#eef2fb}
+html[data-theme=light] .pill{background:#eef2fb}
+html[data-theme=light] .quick{background:#eef2fb}
+html[data-theme=light] .panel-head{background:#eef2fb}
+html[data-theme=light] .tab.active{background:#eef2fb}
+html[data-theme=light] .field{background:#eef2fb}
+html[data-theme=light] .result{background:#eef2fb}
+html[data-theme=light] .version{background:#eef2fb}
+html[data-theme=light] .modal-backdrop{background:#eef2fb}
+html[data-theme=light] .modal{background:#eef2fb}
+html[data-theme=light] #loginScreen{background:#eef2fb}
+html[data-theme=light] .bub.ai{background:#eef2fb}
+html[data-theme=light] /* ===== Parts 6-10 ===== */
+.coin-pill{background:#eef2fb}
+html[data-theme=light] .coin-pill.admin{background:#eef2fb}
+html[data-theme=light] .adbar{background:#eef2fb}
+html[data-theme=light] .lint-box{background:#eef2fb}
+html[data-theme=light] .symbar{background:#eef2fb}
+html[data-theme=light] .btn:not(.primary):not(.danger){color:var(--text)}
+html[data-theme=light] .field,html[data-theme=light] input:not([type=checkbox]),html[data-theme=light] select{color:var(--text)}
+html[data-theme=light] .modal,html[data-theme=light] .card{background:#fff}
+html[data-theme=light] .sidebar{background:#fffffff2}html[data-theme=light] .topbar{background:#ffffffe6}
+html[data-theme=light] .modal-backdrop{background:#1b2a5a66}
+.dlg-brand{font-size:10px;letter-spacing:.18em;color:var(--cyan);margin-bottom:8px;font-weight:700}#dlgText{font-size:13px;color:var(--muted)}
+</style>
 </body>
 </html>

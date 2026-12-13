@@ -875,6 +875,18 @@ align-self: flex-start;
 background: #0c1422;
 border: 1px solid var(--line);
 }
+
+/* ===== v2 features: Python toggle, Auto Type, chat actions ===== */
+.py-wrap{display:inline-flex;align-items:center;gap:6px}
+.py-led{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;transition:background .2s,box-shadow .2s}
+.py-led.off{background:#ef4444;box-shadow:0 0 6px #ef4444aa}
+.py-led.on{background:#22c55e;box-shadow:0 0 9px #22c55e}
+#autoSpeed{font:inherit;font-size:12px;padding:7px 8px;background:#0c1422;color:inherit;cursor:pointer}
+.bub-actions{align-self:flex-end;display:flex;gap:6px;margin-top:-6px}
+.bub-act{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:3px 9px;font-size:11px;cursor:pointer;font-family:inherit}
+.bub-act:hover{color:#fff;border-color:#4a6fb5}
+html[data-theme=light] .bub-act:hover{color:#111}
+html[data-theme=light] #autoSpeed{background:#eef2fb}
 .bub.err {
 border-color: #7a3340;
 color: #ffb4bf;
@@ -1324,7 +1336,11 @@ flex-wrap: wrap;
 <div class="editor-toolbar">
 <button class="btn small" id="formatBtn">Format</button
 ><button class="btn small" id="clearBtn">Clear</button
+><span class="py-wrap"><button class="btn small" id="pyToggle" type="button" aria-pressed="false" title="Python mode ON / OFF">🐍 Python</button><span class="py-led off" id="pyLed" title="Python engine: OFF"></span></span
 ><button class="btn small" id="lineToggle">Line numbers</button
+><button class="btn small" id="autoTypeBtn" type="button" title="Replay your code as live typing">▶ Auto Type</button
+><button class="btn small" id="autoStopBtn" type="button" style="display:none" title="Stop and show full code">⏹ Stop</button
+><select id="autoSpeed" class="btn small" title="Typing speed" aria-label="Typing speed"><option value="1">Normal (1.0x)</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="1.75">1.75x</option><option value="2">2.0x</option></select
 ><span class="muted" style="font-size: 11px; margin-left: auto"
 >Live editing enabled</span
 ><button class="btn small" id="moreBtn" aria-label="More options" title="More options" style="font-size:18px;line-height:1;padding:4px 11px;font-weight:800">⋮</button>
@@ -1986,7 +2002,31 @@ java: "Java / Kotlin",
 php: "PHP",
 other: "Text",
 };
+/* ---- Python mode state (toggle + auto-detect) ---- */
+let pyMode = false, pyLastCode = null;
+const autoTyping = { active: false, paused: false, full: "", pos: 0, timer: 0 };
+const __taValDesc = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+function edRawValue(ta) { return __taValDesc.get.call(ta); }
 function detectLang(code) {
+if (pyMode) return "py";
+const r = detectLangRaw(code);
+return r === "py" ? "html" : r;
+}
+function syncPyMode(code) {
+const t = (code || "").trim();
+if (!t) return;
+const raw = detectLangRaw(code);
+if (raw === "py") { pyMode = true; return; }
+const htmlTag = /<!doctype|<\/?[a-z][\w-]*[\s>\/]/i.test(t);
+const jsStrong = /\b(const|let|var|function)\s+[\w$]|=>|console\.|document\.|window\./.test(t);
+if (htmlTag || jsStrong || raw === "ts" || raw === "php") pyMode = false;
+}
+function updatePyUI() {
+const led = document.getElementById("pyLed"), btn = document.getElementById("pyToggle");
+if (led) { led.className = "py-led " + (pyMode ? "on" : "off"); led.title = "Python engine: " + (pyMode ? "ON" : "OFF"); }
+if (btn) { btn.classList.toggle("primary", pyMode); btn.setAttribute("aria-pressed", pyMode ? "true" : "false"); }
+}
+function detectLangRaw(code) {
 const t = (code || "").trim();
 if (!t) return "html";
 if (/^[\[{]/.test(t)) {
@@ -2316,8 +2356,10 @@ $("edNums").style.transform = "translateY(" + -ta.scrollTop + "px)";
 }
 function edLayers() {
 const ta = $("codeEditor");
-const code = ta.value;
+const code = edRawValue(ta);
+if (!autoTyping.active && code !== pyLastCode) { pyLastCode = code; syncPyMode(code); }
 const lang = detectLang(code);
+updatePyUI();
 $("langBadge").textContent = LANG_INFO[lang];
 $("refreshPreview").textContent = lang === "py" ? "▶ Run" : "↻ Refresh";
 $("edHl").innerHTML = highlight(code, lang) + "\n";
@@ -2378,6 +2420,8 @@ if (!p) return;
 $("activeProjectName").textContent = p.name;
 $("publishProject").textContent = p.name;
 $("codeEditor").value = p.code || "";
+pyLastCode = p.code || "";
+pyMode = !!pyLastCode.trim() && detectLangRaw(pyLastCode) === "py";
 $("saveState").textContent = dirty ? "● Unsaved changes" : "✓ Last saved version";
 edLayers();
 if (findQ) doFind(0);
@@ -2584,6 +2628,85 @@ localStorage.setItem("infinity_linenums", localStorage.getItem("infinity_linenum
 applyLineNums();
 };
 applyLineNums();
+
+/* ---------- Feature 1: Python toggle ---------- */
+$("pyToggle").onclick = () => {
+if (autoTyping.active) autoTypeEnd(true);
+pyMode = !pyMode;
+pyLastCode = $("codeEditor").value;
+edLayers();
+updatePreview();
+toast(pyMode ? "🟢 Python mode ON" : "🔴 Python mode OFF");
+};
+updatePyUI();
+
+/* ---------- Feature 2: Auto Type replay + speed ---------- */
+function autoTypeUI() {
+const b = $("autoTypeBtn"), s = $("autoStopBtn");
+if (!autoTyping.active) { b.textContent = "▶ Auto Type"; s.style.display = "none"; }
+else { b.textContent = autoTyping.paused ? "▶ Resume" : "⏸ Pause"; s.style.display = ""; }
+}
+function autoTypeEnd(restore) {
+clearTimeout(autoTyping.timer);
+const ta = $("codeEditor");
+const full = autoTyping.full;
+autoTyping.active = false;
+autoTyping.paused = false;
+delete ta.value;
+ta.readOnly = false;
+if (restore) __taValDesc.set.call(ta, full);
+autoTypeUI();
+edLayers();
+if (restore && $("liveToggle").checked) schedulePreview();
+}
+function autoTypeTick() {
+if (!autoTyping.active || autoTyping.paused) return;
+const ta = $("codeEditor"), full = autoTyping.full;
+const speed = parseFloat($("autoSpeed").value) || 1;
+const step = Math.max(1, Math.ceil(full.length / 2500));
+autoTyping.pos = Math.min(full.length, autoTyping.pos + step);
+const pos = autoTyping.pos;
+__taValDesc.set.call(ta, full.slice(0, pos));
+try { ta.setSelectionRange(pos, pos); } catch (e) {}
+edLayers();
+ta.scrollTop = ta.scrollHeight;
+syncScroll();
+if (pos >= full.length) { autoTypeEnd(true); toast("✓ Auto typing finished"); return; }
+const ch = full[pos - 1];
+const base = ch === "\n" ? 110 : ch === " " ? 28 : ch === "." || ch === "," ? 60 : 38;
+const d = base * (0.6 + Math.random() * 0.8);
+autoTyping.timer = setTimeout(autoTypeTick, Math.max(4, d / speed));
+}
+function autoTypeStart() {
+const ta = $("codeEditor");
+const full = ta.value;
+if (!full.trim()) { toast("Editor is empty. Write or paste some code first."); return; }
+autoTyping.full = full;
+autoTyping.pos = 0;
+autoTyping.paused = false;
+autoTyping.active = true;
+Object.defineProperty(ta, "value", {
+configurable: true,
+get() { return autoTyping.full; },
+set(v) { autoTypeEnd(false); __taValDesc.set.call(ta, v); },
+});
+ta.readOnly = true;
+__taValDesc.set.call(ta, "");
+autoTypeUI();
+edLayers();
+autoTypeTick();
+}
+$("autoTypeBtn").onclick = () => {
+if (!autoTyping.active) return autoTypeStart();
+if (autoTyping.paused) { autoTyping.paused = false; autoTypeUI(); autoTypeTick(); }
+else { autoTyping.paused = true; clearTimeout(autoTyping.timer); autoTypeUI(); }
+};
+$("autoStopBtn").onclick = () => autoTypeEnd(true);
+(function () {
+const sp = $("autoSpeed");
+try { const v = localStorage.getItem("infinity_autotype_speed"); if (v && [...sp.options].some((o) => o.value === v)) sp.value = v; } catch (e) {}
+sp.onchange = () => { try { localStorage.setItem("infinity_autotype_speed", sp.value); } catch (e) {} };
+})();
 
 document.getElementById("saveBtn").onclick = () => {
 const p = getProject();
@@ -3220,14 +3343,46 @@ el.innerHTML =
 return;
 }
 el.innerHTML = aiChat
-.map((m) =>
+.map((m, i) =>
 m.role === "user"
-? '<div class="bub user">' + escapeHTML(m.content) + "</div>"
+? '<div class="bub user">' + escapeHTML(m.content) + "</div>" +
+'<div class="bub-actions"><button type="button" class="bub-act" data-act="copy" data-i="' + i + '">📋 Copy</button><button type="button" class="bub-act" data-act="edit" data-i="' + i + '">✏️ Edit</button></div>'
+
 : '<div class="bub ai' + (m.error ? " err" : "") + '">' + fmtAI(m.content) + "</div>",
 )
 .join("");
 el.scrollTop = el.scrollHeight;
 }
+
+async function aiCopyText(t) {
+try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+try {
+const x = document.createElement("textarea");
+x.value = t; x.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+document.body.appendChild(x); x.select();
+const ok = document.execCommand("copy");
+x.remove();
+return ok;
+} catch (e) { return false; }
+}
+document.addEventListener("click", async (e) => {
+const b = e.target.closest && e.target.closest(".bub-act");
+if (!b) return;
+const m = aiChat[+b.dataset.i];
+if (!m) return;
+if (b.dataset.act === "copy") {
+const ok = await aiCopyText(m.content);
+const old = "📋 Copy";
+b.textContent = ok ? "✓ Copied!" : "Copy failed";
+setTimeout(() => { b.textContent = old; }, 1500);
+} else if (b.dataset.act === "edit") {
+const inp = document.getElementById("aiInput");
+inp.value = m.content;
+inp.focus();
+inp.setSelectionRange(inp.value.length, inp.value.length);
+toast("Edit your message, then press Send.");
+}
+});
 function pickAnswer(raw) {
 let d;
 try {
@@ -4194,6 +4349,12 @@ markNoTr();
 let t = null;
 new MutationObserver(function () { clearTimeout(t); t = setTimeout(markNoTr, 300); }).observe(document.body, { childList: true, subtree: true });
 })();
+/* Privacy / Terms open in the app language */
+document.addEventListener("click", function (e) {
+const a = e.target.closest && e.target.closest('a[href^="privacy.html"],a[href^="terms.html"]');
+if (!a) return;
+a.href = a.getAttribute("href").split("?")[0] + "?lang=" + encodeURIComponent(getAppLang());
+}, true);
 applyAppLang(false);
 </script>
 

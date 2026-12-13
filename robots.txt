@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://officialinfinityofinfinity-pixel.github.io/sitemap.xml

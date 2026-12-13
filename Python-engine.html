@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>INFINITY CODE STUDIO — Python Engine (Feature #5)</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#0f1220;color:#e8ebff;font:14px system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;gap:6px;align-items:center;padding:8px;background:#181c30;flex-wrap:wrap}
+button,select{background:#2a3358;color:inherit;border:0;border-radius:8px;padding:8px 12px;font:inherit}
+button.p{background:#3b82f6}button.d{background:#dc2626}
+#status{margin-left:auto;color:#8b93bd;font-size:12px}
+main{flex:1;display:grid;grid-template-rows:30% 1fr 22%;min-height:0;gap:4px}
+@media(min-width:800px){main{grid-template-columns:1fr 1fr;grid-template-rows:1fr 170px}#ed{grid-row:1/3}}
+#ed{width:100%;height:100%;resize:none;background:#0b0e1a;color:#d6e0ff;border:0;padding:10px;font:13px/1.45 ui-monospace,monospace;tab-size:4}
+#stage{position:relative;background:#000;touch-action:none;outline:0;overflow:hidden;min-height:0}
+.L{position:absolute;inset:0;width:100%;height:100%;border:0}
+[hidden]{display:none!important}
+#im{object-fit:contain;background:#fff}#fr{background:#fff}
+#ui{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:8px;background:#000a}
+#ui:empty{display:none}
+#pad{position:absolute;left:8px;bottom:8px;display:grid;grid-template:repeat(2,46px)/repeat(3,46px);gap:4px;opacity:.65}
+#pa{position:absolute;right:12px;bottom:12px;width:64px;height:64px;border-radius:50%;opacity:.65}
+#low{overflow:auto;background:#0b0e1a;font:12px ui-monospace,monospace;padding:6px}
+#out .e{color:#ff9a9a}#err{background:#3a1620;border-left:4px solid #ff6b6b;padding:8px;margin-bottom:6px;border-radius:6px}
+#errh{font-weight:600;margin-bottom:4px}#errr{color:#ffb4b4;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header>
+  <button class="p" id="run">▶ Run</button>
+  <button class="d" id="stop">■ Stop</button>
+  <select id="pk" title="Packages"><option value="lazy">Packages: On-demand (fast)</option><option value="all">Packages: Preload ALL (heavy)</option></select>
+  <label><input type="checkbox" id="tp"> Touch pad</label>
+  <span id="status">Python शुरू नहीं हुआ</span>
+</header>
+<main>
+  <textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off">import infinity as inf, random
+
+# 25 bouncing balls - touch/mouse से खींचें (60fps, Web Worker में चल रहा है)
+balls = [[random.uniform(40, inf.W-40), random.uniform(40, inf.H-40),
+          random.uniform(-200, 200), random.uniform(-200, 200),
+          random.randint(10, 24), 'hsl(%d,90%%,60%%)' % random.randint(0, 360)]
+         for _ in range(25)]
+
+async def main():
+    while True:
+        dt = await inf.frame(60)
+        inf.clear('#0b1020')
+        mx, my, down = inf.mouse()
+        for b in balls:
+            if down:
+                b[2] += (mx - b[0]) * dt * 4
+                b[3] += (my - b[1]) * dt * 4
+            b[0] += b[2] * dt
+            b[1] += b[3] * dt
+            b[3] += 300 * dt
+            if b[0] < b[4] or b[0] > inf.W - b[4]:
+                b[2] *= -0.98
+                b[0] = min(max(b[0], b[4]), inf.W - b[4])
+            if b[1] > inf.H - b[4]:
+                b[3] *= -0.9
+                b[1] = inf.H - b[4]
+            inf.circle(b[0], b[1], b[4], b[5])
+        inf.text('Touch = attract', 10, 24)
+
+await main()
+</textarea>
+  <div id="stage" tabindex="0">
+    <canvas id="cv" class="L"></canvas>
+    <img id="im" class="L" hidden alt="">
+    <iframe id="fr" class="L" hidden sandbox="allow-scripts"></iframe>
+    <div id="ui"></div>
+    <div id="pad" hidden>
+      <span></span><button data-k="ArrowUp">▲</button><span></span>
+      <button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button>
+    </div>
+    <button id="pa" data-k=" " hidden>●</button>
+  </div>
+  <div id="low">
+    <div id="err" hidden><div id="errh"></div><div id="errr"></div><button class="p" id="fix">🤖 Fix Python Error with AI</button></div>
+    <div id="out"></div>
+  </div>
+</main>
+
+<!-- ============ PYTHON BRIDGE (runs inside the worker) ============ -->
+<script type="text/x-python" id="pyboot">
+import sys, types, math, time, asyncio, io, base64, json, os
+import js
+from js import G
+from pyodide.ffi import to_js
+os.environ['MPLBACKEND'] = 'Agg'
+NS = types.SimpleNamespace
+
+class _S: pass
+S = _S(); S.keys = set(); S.q = []; S.mx = S.my = 0; S.down = False
+S.last = time.time(); S.dt = 0.016; S.ui = {}; S.ctl = []; S.tbg = False
+S.W = int(G.W); S.H = int(G.H)
+
+def _call(k, *a): G.cmd(k, to_js(list(a)))
+def _col(c):
+    if isinstance(c, (tuple, list)):
+        return 'rgba(%d,%d,%d,%s)' % (c[0], c[1], c[2], (c[3] / 255 if len(c) > 3 else 1))
+    return str(c)
+class _Ctx:
+    def __getattr__(s, k):
+        if k[:1] == '_': raise AttributeError(k)
+        return lambda *a: _call(k, *a)
+    def __setattr__(s, k, v): G.prop(k, v)
+
+I = types.ModuleType('infinity'); sys.modules['infinity'] = I
+I.ctx = _Ctx(); I.W = S.W; I.H = S.H
+
+def _clear(color='black'):
+    c = I.ctx; c.fillStyle = _col(color); c.fillRect(0, 0, S.W, S.H)
+def _circle(x, y, r, color='white', fill=True, width=2):
+    c = I.ctx; c.beginPath(); c.arc(x, y, r, 0, 6.2832)
+    if fill: c.fillStyle = _col(color); c.fill()
+    else: c.strokeStyle = _col(color); c.lineWidth = width; c.stroke()
+def _rect(x, y, w, h, color='white'):
+    c = I.ctx; c.fillStyle = _col(color); c.fillRect(x, y, w, h)
+def _line(x1, y1, x2, y2, color='white', width=2):
+    c = I.ctx; c.strokeStyle = _col(color); c.lineWidth = width; c.lineCap = 'round'
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke()
+def _poly(pts, color='white', fill=True, width=2):
+    c = I.ctx; c.beginPath(); c.moveTo(*pts[0])
+    for p in pts[1:]: c.lineTo(*p)
+    c.closePath()
+    if fill: c.fillStyle = _col(color); c.fill()
+    else: c.strokeStyle = _col(color); c.lineWidth = width; c.stroke()
+def _text(s, x, y, color='white', size=20):
+    c = I.ctx; c.fillStyle = _col(color); c.font = '%dpx sans-serif' % size; c.fillText(str(s), x, y)
+
+async def _frame(fps=60):
+    G.flush()
+    d = S.last + 1.0 / fps - time.time()
+    await asyncio.sleep(d if d > 0 else 0)
+    n = time.time(); S.dt = min(n - S.last, 0.1); S.last = n
+    return S.dt
+
+def _png(fig):
+    b = io.BytesIO(); fig.savefig(b, format='png', dpi=100)
+    G.post('img', base64.b64encode(b.getvalue()).decode())
+async def _show_fig(fig=None):
+    import matplotlib.pyplot as plt
+    _png(fig or plt.gcf()); await _frame(30)
+def _show_html(h): G.post('html', h)
+
+def _ui_push(): G.post('ui', json.dumps(S.ctl))
+def _button(label, fn):
+    i = 'c%d' % len(S.ctl); S.ctl.append(dict(id=i, k='b', l=label)); S.ui[i] = fn; _ui_push()
+def _slider(label, lo, hi, val, fn, step=1):
+    i = 'c%d' % len(S.ctl); S.ctl.append(dict(id=i, k='s', l=label, lo=lo, hi=hi, v=val, st=step)); S.ui[i] = fn; _ui_push()
+def _ui_clear(): S.ctl = []; S.ui.clear(); _ui_push()
+
+for _n, _f in dict(clear=_clear, circle=_circle, rect=_rect, line=_line, polygon=_poly, text=_text,
+                   frame=_frame, show_fig=_show_fig, show_html=_show_html,
+                   key=lambda k: k in S.keys, mouse=lambda: (S.mx, S.my, S.down)).items():
+    setattr(I, _n, _f)
+I.ui = NS(button=_button, slider=_slider, clear=_ui_clear)
+
+def _ev(t, x=0, y=0, k=''):
+    if t == 'kd': S.keys.add(k); S.q.append(('kd', k, 0, 0))
+    elif t == 'ku': S.keys.discard(k); S.q.append(('ku', k, 0, 0))
+    elif t in ('pd', 'pm', 'pu'):
+        S.mx, S.my = x, y
+        if t == 'pd': S.down = True
+        if t == 'pu': S.down = False
+        S.q.append((t, k, x, y))
+    elif t == 'ui':
+        f = S.ui.get(k)
+        if f:
+            r = f(x)
+            if asyncio.iscoroutine(r): asyncio.ensure_future(r)
+    elif t == 'rs':
+        S.W, S.H = int(x), int(y); I.W, I.H = S.W, S.H
+
+# ---------- Turtle (full visual canvas renderer) ----------
+def _mk_turtle():
+    m = types.ModuleType('turtle'); sys.modules['turtle'] = m
+    def ensure():
+        if not S.tbg: _clear('white'); S.tbg = True
+    class Turtle:
+        def __init__(s):
+            s.x = s.y = 0.0; s.h = 0.0; s.pen = True; s.pc = 'black'; s.fc = 'black'; s.w = 2; s.fill = None
+        def _p(s): return S.W / 2 + s.x, S.H / 2 - s.y
+        def goto(s, x, y=None):
+            if y is None: x, y = x
+            ensure(); a = s._p(); s.x, s.y = x, y; b = s._p()
+            if s.pen: _line(a[0], a[1], b[0], b[1], s.pc, s.w)
+            if s.fill is not None: s.fill.append(b)
+        def forward(s, d): s.goto(s.x + d * math.cos(math.radians(s.h)), s.y + d * math.sin(math.radians(s.h)))
+        def backward(s, d): s.forward(-d)
+        def left(s, a): s.h = (s.h + a) % 360
+        def right(s, a): s.left(-a)
+        def setheading(s, a): s.h = a % 360
+        def setx(s, x): s.goto(x, s.y)
+        def sety(s, y): s.goto(s.x, y)
+        def home(s): s.goto(0, 0); s.h = 0
+        def penup(s): s.pen = False
+        def pendown(s): s.pen = True
+        def pensize(s, w=None): s.w = w or s.w
+        def pencolor(s, *c): s.pc = _col(c if len(c) > 1 else c[0])
+        def fillcolor(s, *c): s.fc = _col(c if len(c) > 1 else c[0])
+        def color(s, a, b=None): s.pencolor(a); s.fillcolor(b if b is not None else a)
+        def begin_fill(s): s.fill = [s._p()]
+        def end_fill(s):
+            if s.fill and len(s.fill) > 2: _poly(s.fill, s.fc)
+            s.fill = None
+        def dot(s, size=6, c=None): ensure(); x, y = s._p(); _circle(x, y, size / 2, c or s.pc)
+        def write(s, t, *a, **k): ensure(); x, y = s._p(); _text(t, x, y, s.pc, 18)
+        def circle(s, r, extent=360, steps=None):
+            n = steps or max(12, int(abs(extent) / 5)); a = extent / n; g = 1 if r >= 0 else -1
+            l = 2 * abs(r) * math.sin(math.radians(abs(a)) / 2)
+            s.left(g * a / 2)
+            for _ in range(n): s.forward(l); s.left(g * a)
+            s.right(g * a / 2)
+        def clear(s): _clear('white')
+        def hideturtle(s): pass
+        def showturtle(s): pass
+        def speed(s, *a): pass
+    for al, o in [('fd','forward'),('bk','backward'),('back','backward'),('lt','left'),('rt','right'),('pu','penup'),('up','penup'),
+                  ('pd','pendown'),('down','pendown'),('width','pensize'),('seth','setheading'),('setpos','goto'),('setposition','goto'),
+                  ('ht','hideturtle'),('st','showturtle')]:
+        setattr(Turtle, al, getattr(Turtle, o))
+    class Screen:
+        def bgcolor(s, *c): _clear(_col(c if len(c) > 1 else c[0])); S.tbg = True
+        def update(s): G.flush()
+        mainloop = exitonclick = update
+        def tracer(s, *a): pass
+        setup = title = colormode = tracer
+    t = Turtle(); sc = Screen()
+    for n in dir(Turtle):
+        if n[0] != '_': setattr(m, n, getattr(t, n))
+    m.Turtle = Turtle; m.Screen = lambda: sc; m.bgcolor = sc.bgcolor; m.done = m.mainloop = m.exitonclick = sc.update
+    m.tracer = m.update = sc.update; m.setup = m.title = m.colormode = sc.tracer
+
+# ---------- pygame-style shim (draws on the live canvas) ----------
+def _mk_pygame():
+    p = types.ModuleType('pygame'); sys.modules['pygame'] = p
+    p.QUIT = 256; p.KEYDOWN = 768; p.KEYUP = 769; p.MOUSEMOTION = 1024; p.MOUSEBUTTONDOWN = 1025; p.MOUSEBUTTONUP = 1026
+    for n, k in dict(K_LEFT='ArrowLeft', K_RIGHT='ArrowRight', K_UP='ArrowUp', K_DOWN='ArrowDown', K_SPACE=' ', K_ESCAPE='Escape', K_RETURN='Enter').items():
+        setattr(p, n, k)
+    for ch in 'abcdefghijklmnopqrstuvwxyz': setattr(p, 'K_' + ch, ch)
+    class Ev:
+        def __init__(s, type, **k): s.type = type; s.__dict__.update(k)
+    class Rect:
+        def __init__(s, x, y, w, h): s.x, s.y, s.w, s.h = x, y, w, h
+        width = property(lambda s: s.w); height = property(lambda s: s.h)
+        left = property(lambda s: s.x); top = property(lambda s: s.y)
+        right = property(lambda s: s.x + s.w); bottom = property(lambda s: s.y + s.h)
+        center = property(lambda s: (s.x + s.w / 2, s.y + s.h / 2))
+        def colliderect(s, o): return s.x < o.right and o.x < s.right and s.y < o.bottom and o.y < s.bottom
+    def _r(r): return (r.x, r.y, r.w, r.h) if isinstance(r, Rect) else tuple(r)
+    class _Txt:
+        def __init__(s, t, c, z): s.t, s.c, s.z = t, c, z
+    class Font:
+        def __init__(s, name=None, size=24): s.size = size
+        def render(s, t, aa, c, bg=None): return _Txt(t, c, s.size)
+    class Screen:
+        def fill(s, c): _clear(c)
+        def blit(s, o, pos):
+            if isinstance(o, _Txt): _text(o.t, pos[0], pos[1] + o.z, o.c, o.z)
+        get_width = lambda s: S.W
+        get_height = lambda s: S.H
+        get_size = lambda s: (S.W, S.H)
+    scr = Screen()
+    class _Keys:
+        def __getitem__(s, k): return k in S.keys
+    class _Tick(float):
+        def __await__(s): return _frame(s.fps).__await__()
+    class Clock:
+        def tick(s, fps=60):
+            t = _Tick(S.dt * 1000); t.fps = fps or 60; return t
+        def get_fps(s): return 1 / S.dt if S.dt else 0
+    def events():
+        out = []; q = S.q[:]; S.q.clear()
+        for t, k, x, y in q:
+            if t == 'kd': out.append(Ev(p.KEYDOWN, key=k))
+            elif t == 'ku': out.append(Ev(p.KEYUP, key=k))
+            elif t == 'pd': out.append(Ev(p.MOUSEBUTTONDOWN, pos=(x, y), button=1))
+            elif t == 'pu': out.append(Ev(p.MOUSEBUTTONUP, pos=(x, y), button=1))
+            else: out.append(Ev(p.MOUSEMOTION, pos=(x, y)))
+        return out
+    def d_circle(s, c, ctr, r, width=0): _circle(ctr[0], ctr[1], r, c, width == 0, width)
+    def d_rect(s, c, r, width=0):
+        x, y, w, h = _r(r)
+        if width == 0: _rect(x, y, w, h, c)
+        else:
+            cx = I.ctx; cx.strokeStyle = _col(c); cx.lineWidth = width; cx.strokeRect(x, y, w, h)
+    p.Rect = Rect; p.init = lambda: (6, 0); p.quit = lambda: None
+    p.display = NS(set_mode=lambda *a, **k: scr, flip=lambda: None, update=lambda *a: None, set_caption=lambda *a: None)
+    p.draw = NS(circle=d_circle, rect=d_rect, line=lambda s, c, a, b, w=1: _line(a[0], a[1], b[0], b[1], c, w),
+                polygon=lambda s, c, pts, w=0: _poly(pts, c, w == 0, w))
+    p.event = NS(get=events); p.key = NS(get_pressed=lambda: _Keys())
+    p.mouse = NS(get_pos=lambda: (S.mx, S.my), get_pressed=lambda: (S.down, False, False))
+    p.time = NS(Clock=Clock, wait=lambda ms: None)
+    p.font = NS(Font=Font, SysFont=lambda n, z, *a: Font(n, z), init=lambda: None)
+
+def _reset():
+    S.keys.clear(); S.q.clear(); S.down = False; S.tbg = False; S.last = time.time()
+    _ui_clear(); _mk_turtle(); _mk_pygame()
+    for n in ('matplotlib.pyplot',):
+        if n in sys.modules: sys.modules[n].close('all')
+
+def _patch_mpl():
+    import matplotlib; matplotlib.use('agg')
+    import matplotlib.pyplot as plt
+    plt.rcParams['figure.figsize'] = (max(3, S.W / 100), max(3, S.H / 100))
+    def show(*a, **k):
+        for n in plt.get_fignums(): _png(plt.figure(n))
+        plt.close('all')
+    plt.show = show
+def _patch_plotly():
+    import plotly.basedatatypes as b
+    b.BaseFigure.show = lambda s, *a, **k: _show_html(s.to_html(include_plotlyjs='cdn', full_html=True))
+
+I._ev = _ev; I._reset = _reset; I._patch_mpl = _patch_mpl; I._patch_plotly = _patch_plotly
+</script>
+
+<!-- ============ WEB WORKER (Pyodide host) ============ -->
+<script type="text/plain" id="wsrc">
+let py, mod, ctx, cv, rec = null, ib = null, wheels = {}, loaded = new Set();
+const post = (t, d) => postMessage({ t, ...d });
+const EXTRA = ['plotly', 'bokeh'];
+self.G = {
+  W: 300, H: 150,
+  cmd(k, a) { if (rec) rec.push([k, a]); else ctx[k](...a); },
+  prop(k, v) { if (rec) rec.push(['=', [k, v]]); else ctx[k] = v; },
+  flush() { if (rec && rec.length) post('draw', { q: rec.splice(0) }); },
+  post(t, s) { post(t, { s }); }
+};
+function size(m) {
+  G.W = m.w; G.H = m.h;
+  if (cv) { cv.width = m.w * m.dpr; cv.height = m.h * m.dpr; ctx.setTransform(m.dpr, 0, 0, m.dpr, 0, 0); }
+}
+onmessage = async ({ data: m }) => {
+  try {
+    if (m.t === 'init') {
+      cv = m.canvas; if (cv) ctx = cv.getContext('2d'); else rec = [];
+      size(m);
+      importScripts(m.base + 'pyodide.js');
+      py = await loadPyodide({ indexURL: m.base });
+      py.setStdout({ batched: s => post('out', { s }) });
+      py.setStderr({ batched: s => post('out', { s, e: 1 }) });
+      if (m.sab) { ib = new Uint8Array(m.sab); py.setInterruptBuffer(ib); }
+      if (m.preload.length) { post('log', { s: 'Libraries लोड हो रही हैं…' }); await py.loadPackage(m.preload); }
+      py.runPython(m.boot); mod = py.pyimport('infinity'); wheels = m.wheels;
+      post('ready');
+    } else if (m.t === 'run') {
+      if (ib) ib[0] = 0;
+      mod._reset(); if (rec) rec.length = 0;
+      const code = m.code, lg = { messageCallback: s => post('log', { s }), errorCallback: s => post('log', { s }) };
+      await py.loadPackagesFromImports(code, lg);
+      const need = [...new Set([...code.matchAll(/^\s*(?:import|from)\s+([A-Za-z_]\w*)/gm)].map(x => x[1]))]
+        .filter(n => (EXTRA.includes(n) || wheels[n]) && !loaded.has(n));
+      if (need.length) {
+        await py.loadPackage('micropip'); const mp = py.pyimport('micropip');
+        for (const n of need) { post('log', { s: n + ' install हो रहा है…' }); await mp.install(wheels[n] || n); loaded.add(n); }
+      }
+      if (/matplotlib/.test(code)) mod._patch_mpl();
+      if (/plotly/.test(code)) mod._patch_plotly();
+      const ns = py.runPython("{'__name__':'__main__'}");
+      await py.runPythonAsync(code, { globals: ns });
+      G.flush(); post('done');
+    } else if (m.t === 'rs') { size(m); if (mod) mod._ev('rs', m.w, m.h); }
+    else if (m.t === 'ev' && mod) mod._ev(m.e, m.x || 0, m.y || 0, m.k || '');
+  } catch (err) {
+    const s = String(err && err.message || err);
+    if (/KeyboardInterrupt|SystemExit/.test(s)) { G.flush(); post('done'); } else post('err', { s });
+  }
+};
+</script>
+
+<!-- ============ MAIN THREAD: preview bridge, UI, errors, AI hooks ============ -->
+<script>
+const InfinityPython = (() => {
+  const $ = s => document.querySelector(s);
+  const cfg = {
+    cdn: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/',   // online fallback
+    local: './pyodide/',                                      // offline bundle folder (APK assets)
+    wheels: {},                                               // e.g. {plotly:'./wheels/plotly-5.24.1-py3-none-any.whl'}
+    heavy: ['numpy','scipy','pandas','matplotlib','sympy','networkx','scikit-learn','pillow']
+  };
+  const AI_PROMPT = `You are the Python assistant of INFINITY CODE STUDIO. Python runs in the browser (Pyodide) inside a Web Worker and renders into a live preview canvas.
+RULE: for ANY animation, game, simulation, chart or visual request (small or large) ALWAYS output complete, runnable VISUAL Python using this bridge - never console-only text scripts.
+API (import infinity as inf): inf.W / inf.H = canvas size (responsive, never hardcode); dt = await inf.frame(60); inf.clear(color); inf.circle(x,y,r,color); inf.rect(x,y,w,h,color); inf.line(x1,y1,x2,y2,color,width); inf.polygon(points,color); inf.text(s,x,y,color,size); inf.ctx = full HTML5 Canvas 2D context (inf.ctx.fillStyle='red'; inf.ctx.fillRect(...)); inf.key('ArrowLeft' | ' ' | 'a'); inf.mouse() -> (x,y,down) (touch counts as mouse); inf.ui.button(label, fn) and inf.ui.slider(label, lo, hi, value, fn); inf.show_html(html) for plotly / three.js / web pages; await inf.show_fig(fig) for animated matplotlib.
+Animations and games: write "async def main(): while True: dt = await inf.frame(60) ..." and finish with a top-level "await main()". Pygame-style code works with "await clock.tick(60)" and pygame.event.get(). turtle works (draws instantly). matplotlib/plotly: plt.show() / fig.show() render in the preview. Libraries: numpy scipy pandas sympy networkx scikit-learn pillow matplotlib plotly.
+Design for mobile: use inf.W/inf.H, big touch targets, no input(), no time.sleep (use await asyncio.sleep). Reply with one python code block and a one-line Hindi/English explanation.`;
+  const HINTS = [
+    [/NameError: name '(.+?)'/, m => `'${m[1]}' नाम पहले define नहीं हुआ। Spelling जाँचें या उसे ऊपर बनाएँ।`],
+    [/IndentationError/, () => 'Indentation (शुरुआती space) गड़बड़ है। हर block में बराबर space रखें।'],
+    [/SyntaxError/, () => 'Syntax गलत है। ब्रैकेट ( ), कोलन : और quotes " " जाँचें।'],
+    [/ModuleNotFoundError: No module named '(.+?)'/, m => `Library '${m[1]}' नहीं मिली। नाम जाँचें या cfg.wheels में जोड़ें।`],
+    [/ZeroDivisionError/, () => 'किसी संख्या को 0 से भाग दिया गया है।'],
+    [/TypeError/, () => 'गलत प्रकार का मान इस्तेमाल हुआ (जैसे text + number)।'],
+    [/IndexError/, () => 'List में ऐसा index माँगा गया जो मौजूद नहीं है।'],
+    [/KeyError/, () => 'Dictionary में ऐसी key नहीं है।'],
+    [/AttributeError/, () => 'इस object में ऐसा function/attribute नहीं है। नाम जाँचें।'],
+    [/ValueError/, () => 'फ़ंक्शन को सही प्रकार का मगर गलत मान मिला।']
+  ];
+  let w, cv, mctx, off, ready, readyRes, sv, running = false, lastErr = null, stopTimer;
+  const st = $('#stage'), im = $('#im'), fr = $('#fr');
+  const status = s => $('#status').textContent = s;
+  const out = (s, e) => { const d = document.createElement('div'); d.textContent = s; if (e) d.className = 'e'; $('#out').append(d); $('#low').scrollTop = 1e9; };
+  const layer = n => { cv.hidden = n !== 'cv'; im.hidden = n !== 'im'; fr.hidden = n !== 'fr'; };
+  const dims = () => ({ w: Math.max(100, st.clientWidth | 0), h: Math.max(100, st.clientHeight | 0), dpr: Math.min(devicePixelRatio || 1, 2) });
+  const send = (m, t) => w && w.postMessage(m, t || []);
+  const setRun = r => { running = r; $('#run').disabled = r; };
+  const abs = p => new URL(p, location.href).href;
+  async function pickBase() {
+    const l = abs(cfg.local);
+    try { const r = await fetch(l + 'pyodide.js', { method: 'HEAD' }); if (r.ok) return l; } catch (e) {}
+    return cfg.cdn;
+  }
+  function kill() { if (w) { w.terminate(); w = null; } clearTimeout(stopTimer); }
+  function spawn() {
+    kill();
+    const c = document.createElement('canvas'); c.id = 'cv'; c.className = 'L'; $('#cv').replaceWith(c); cv = c;
+    off = !!c.transferControlToOffscreen;                 // OffscreenCanvas path; else draw-command batching
+    mctx = off ? null : c.getContext('2d');
+    sv = null; let sab = null;
+    if (self.crossOriginIsolated && self.SharedArrayBuffer) { sab = new SharedArrayBuffer(1); sv = new Uint8Array(sab); }
+    w = new Worker(URL.createObjectURL(new Blob([$('#wsrc').textContent], { type: 'text/javascript' })));
+    w.onmessage = e => H[e.data.t] && H[e.data.t](e.data);
+    w.onerror = e => showErr('WorkerError: ' + e.message);
+    ready = new Promise(r => readyRes = r);
+    status('Python लोड हो रहा है… (पहली बार धीमा)');
+    const d = dims(); const o = off ? c.transferControlToOffscreen() : null;
+    pickBase().then(base => send({
+      t: 'init', base, boot: $('#pyboot').textContent, sab, canvas: o, ...d,
+      preload: $('#pk').value === 'all' ? cfg.heavy : [],
+      wheels: Object.fromEntries(Object.entries(cfg.wheels).map(([k, v]) => [k, abs(v)]))
+    }, o ? [o] : []));
+    if (mctx) mctx.setTransform(d.dpr, 0, 0, d.dpr, 0, 0), c.width = d.w * d.dpr, c.height = d.h * d.dpr, mctx.setTransform(d.dpr, 0, 0, d.dpr, 0, 0);
+  }
+  const H = {
+    ready() { status('✅ Python तैयार'); readyRes(); },
+    out(m) { out(m.s, m.e); },
+    log(m) { status(m.s); },
+    draw(m) { layer('cv'); for (const [k, a] of m.q) k === '=' ? (mctx[a[0]] = a[1]) : mctx[k](...a); },
+    img(m) { im.src = 'data:image/png;base64,' + m.s; layer('im'); },
+    html(m) { fr.srcdoc = m.s; layer('fr'); },
+    ui(m) { renderUI(JSON.parse(m.s)); },
+    done() { clearTimeout(stopTimer); setRun(false); status('✔ पूरा हुआ'); },
+    err(m) { setRun(false); showErr(m.s); }
+  };
+  function renderUI(L) {
+    const u = $('#ui'); u.replaceChildren();
+    for (const c of L) {
+      const l = document.createElement('label');
+      if (c.k === 'b') { const b = document.createElement('button'); b.textContent = c.l; b.onclick = () => send({ t: 'ev', e: 'ui', k: c.id, x: 0 }); l.append(b); }
+      else {
+        const i = document.createElement('input'), v = document.createElement('b');
+        Object.assign(i, { type: 'range', min: c.lo, max: c.hi, value: c.v, step: c.st }); v.textContent = ' ' + c.v;
+        i.oninput = () => { v.textContent = ' ' + i.value; send({ t: 'ev', e: 'ui', k: c.id, x: +i.value }); };
+        l.append(c.l + ' ', i, v);
+      }
+      u.append(l);
+    }
+  }
+  function showErr(raw) {
+    const lines = raw.trim().split('\n'), last = lines[lines.length - 1];
+    const ln = [...raw.matchAll(/File "<exec>", line (\d+)/g)].pop()?.[1];
+    let hint = 'कोड में कोई गड़बड़ है। नीचे का संदेश पढ़ें।';
+    for (const [r, f] of HINTS) { const m = last.match(r) || raw.match(r); if (m) { hint = f(m); break; } }
+    $('#err').hidden = false; $('#errh').textContent = (ln ? `लाइन ${ln}: ` : '') + hint; $('#errr').textContent = last;
+    lastErr = { code: $('#ed').value, error: raw, line: ln, hint };
+    status('❌ Error');
+  }
+  const fixPrompt = d => `My Python code fails in INFINITY CODE STUDIO.\nError (line ${d.line || '?'}):\n${d.error}\n\nCode:\n${d.code}\n\nFix it and return the complete corrected code using the infinity canvas bridge.`;
+  $('#fix').onclick = () => {
+    if (!lastErr) return; const prompt = fixPrompt(lastErr);
+    if (window.InfinityAI && InfinityAI.ask) InfinityAI.ask(prompt, { system: AI_PROMPT, apply: code => { $('#ed').value = code; run(); } });
+    else { document.dispatchEvent(new CustomEvent('infinity:fix-python-error', { detail: { ...lastErr, prompt, system: AI_PROMPT } })); navigator.clipboard?.writeText(prompt); out('AI prompt copy हो गया — अपने AI Assistant में paste करें (या window.InfinityAI.ask जोड़ें)।'); }
+  };
+  async function run(code) {
+    if (running) return;
+    if (typeof code === 'string') $('#ed').value = code;
+    $('#out').replaceChildren(); $('#err').hidden = true; $('#ui').replaceChildren();
+    if (!w) spawn(); layer('cv'); setRun(true); await ready; status('▶ चल रहा है…');
+    send({ t: 'run', code: $('#ed').value });
+  }
+  function stop() {
+    if (!w || !running) return;
+    if (sv) Atomics.store(sv, 0, 2);                      // SIGINT via SharedArrayBuffer
+    stopTimer = setTimeout(() => { if (running) { kill(); setRun(false); status('रोका गया'); } }, 1200);   // fallback: terminate worker
+    if (!sv) { kill(); setRun(false); status('रोका गया'); }
+  }
+  // responsive resize (mobile rotation, keyboard, split view)
+  let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => {
+    if (!w) return; const d = dims();
+    if (!off) { cv.width = d.w * d.dpr; cv.height = d.h * d.dpr; mctx.setTransform(d.dpr, 0, 0, d.dpr, 0, 0); }
+    send({ t: 'rs', ...d });
+  }, 120); }).observe(st);
+  // touch / mouse / keyboard -> Python
+  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  st.addEventListener('pointerdown', e => { if (e.target !== cv) return; st.focus(); st.setPointerCapture(e.pointerId); const [x, y] = pt(e); send({ t: 'ev', e: 'pd', x, y }); });
+  st.addEventListener('pointermove', e => { if (e.target !== cv && !st.hasPointerCapture(e.pointerId)) return; const [x, y] = pt(e); send({ t: 'ev', e: 'pm', x, y }); });
+  const up = e => { const [x, y] = pt(e); send({ t: 'ev', e: 'pu', x, y }); };
+  st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  const KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '];
+  st.addEventListener('keydown', e => { if (KEYS.includes(e.key)) e.preventDefault(); if (!e.repeat) send({ t: 'ev', e: 'kd', k: e.key.length > 1 ? e.key : e.key.toLowerCase() }); });
+  st.addEventListener('keyup', e => send({ t: 'ev', e: 'ku', k: e.key.length > 1 ? e.key : e.key.toLowerCase() }));
+  document.querySelectorAll('[data-k]').forEach(b => {
+    b.addEventListener('pointerdown', e => { e.stopPropagation(); send({ t: 'ev', e: 'kd', k: b.dataset.k }); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => b.addEventListener(n, () => send({ t: 'ev', e: 'ku', k: b.dataset.k })));
+  });
+  $('#tp').onchange = e => { $('#pad').hidden = $('#pa').hidden = !e.target.checked; };
+  $('#run').onclick = () => run(); $('#stop').onclick = stop;
+  $('#pk').onchange = () => { kill(); setRun(false); spawn(); };
+  $('#ed').addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '    '); } });
+  return { run, stop, cfg, AI_PROMPT, setCode: c => $('#ed').value = c };
+})();
+window.InfinityPython = InfinityPython;
+</script>
+</body>
+</html>

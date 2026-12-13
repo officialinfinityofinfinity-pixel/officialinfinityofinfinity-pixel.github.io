@@ -2925,7 +2925,7 @@ const apkBtn = document.createElement("a");
 apkBtn.className = "btn small primary";
 apkBtn.textContent = "⬇ Download APK";
 apkBtn.href =
-"https://github.com/officialinfinityofinfinity-pixel/officialinfinityofinfinity-pixel.github.io/commits/v1.0.1";
+"https://github.com/officialinfinityofinfinity-pixel/officialinfinityofinfinity-pixel.github.io/releases/download/v1.0.0/INFINITY.CODE.STUDIO.apk";
 apkBtn.style.cssText = "text-decoration: none; color: #fff";
 document.querySelector(".top-actions").prepend(apkBtn);
 if (matchMedia("(display-mode: standalone)").matches) apkBtn.remove();
@@ -3698,7 +3698,7 @@ const GS = [
 { l: "Find in code", k: "find search code text replace", t: "Action", f: () => { go("editor"); setTimeout(() => $("codeFind").focus(), 50); } },
 { l: "Toggle line numbers", k: "line numbers gutter count", t: "Action", f: () => { go("editor"); $("lineToggle").click(); } },
 { l: "Connect GitHub", k: "github token connect publish", t: "Action", f: () => go("publish") },
-{ l: "Download APK", k: "apk android app download install", t: "Action", f: () => window.open("https://github.com/officialinfinityofinfinity-pixel/officialinfinityofinfinity-pixel.github.io/releases/download/v1.0.0/INFINITY.Code.apk") },
+{ l: "Download APK", k: "apk android app download install", t: "Action", f: () => window.open("https://github.com/officialinfinityofinfinity-pixel/officialinfinityofinfinity-pixel.github.io/releases/download/v1.0.0/INFINITY.CODE.STUDIO.apk") },
 ];
 let gsSel = 0,
 gsList = [];
@@ -3842,7 +3842,7 @@ const t = e.target.closest("[data-tut]"); if (t) window.open(TUTORIALS[t.dataset
 });
 
 /* ===== Part 8: Share App ===== */
-const SHARE_LINKS = [["🌐 Website Link", "https://officialinfinityofinfinity-pixel.github.io/"], ["🤖 Android APK Link", "https://github.com/officialinfinityofinfinity-pixel/officialinfinityofinfinity-pixel.github.io/commits/v1.0.1"]];
+const SHARE_LINKS = [["🌐 Website Link", "https://officialinfinityofinfinity-pixel.github.io/"], ["🤖 Android APK Link", "https://github.com/officialinfinityofinfinity-pixel/officialinfinityofinfinity-pixel.github.io/releases/download/v1.0.0/INFINITY.CODE.STUDIO.apk"]];
 const shareList = document.getElementById("shareList");
 SHARE_LINKS.forEach(([label, url]) => {
 const d = document.createElement("div"); d.className = "sharerow";

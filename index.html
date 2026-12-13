@@ -4138,6 +4138,17 @@ if (sql && c === "-" && d === "-") { while (i < n && code[i] !== "\n") i++; cont
 if (cs && c === "/" && d === "/") { while (i < n && code[i] !== "\n") i++; continue; }
 if (cs && c === "/" && d === "*") { i += 2; while (i < n && !(code[i] === "*" && code[i + 1] === "/")) { if (code[i] === "\n") line++; i++; } i += 2; continue; }
 if (py && (code.startsWith(DQ3, i) || code.startsWith(SQ3, i))) { const q = code.substr(i, 3); const sl = line; i += 3; while (i < n && !code.startsWith(q, i)) { if (code[i] === "\n") line++; i++; } if (i >= n) errs.push({ line: base + sl, msg: "Triple-quoted string is never closed." }); i += 3; continue; }
+if (cs && lang !== "css" && c === "/" && d !== "/" && d !== "*") {
+let j = i - 1; while (j >= 0 && " \t\r\n".includes(code[j])) j--;
+const pc = j >= 0 ? code[j] : "";
+let isRe = j < 0 || "(,=:[!&|?{};+-*%<>~^".includes(pc);
+if (!isRe && /[A-Za-z]/.test(pc)) { const w = code.slice(0, j + 1).match(/[A-Za-z_$][\w$]*$/); isRe = !!w && /^(return|typeof|case|in|of|delete|void|throw|new|else|do|instanceof)$/.test(w[0]); }
+if (isRe) {
+let k = i + 1, cls = false;
+while (k < n && code[k] !== "\n") { const ch = code[k]; if (ch === "\\") { k += 2; continue; } if (ch === "[") cls = true; else if (ch === "]") cls = false; else if (ch === "/" && !cls) break; k++; }
+if (k < n && code[k] === "/") { i = k + 1; while (i < n && /[a-z]/i.test(code[i])) i++; continue; }
+}
+}
 if (c === '"' || c === "'" || (c === "`" && lang !== "py" && lang !== "sql")) {
 const sl = line; i++; let ok = false;
 while (i < n) {

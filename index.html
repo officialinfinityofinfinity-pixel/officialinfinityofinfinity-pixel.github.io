@@ -3835,7 +3835,7 @@ const t = e.target.closest("[data-tut]"); if (t) window.open(TUTORIALS[t.dataset
 });
 
 /* ===== Part 8: Share App ===== */
-const SHARE_LINKS = [["🌐 Website Link", "https://officialinfinityofinfinity-pixel.github.io/"], ["🤖 Android APK Link", "https://github.com/officialinfinityofinfinity-pixel/officialinfinityofinfinity-pixel.github.io/releases/download/v1.0.0/INFINITY.Code.apk"]];
+const SHARE_LINKS = [["🌐 Website Link", "https://officialinfinityofinfinity-pixel.github.io/"], ["🤖 Android APK Link", "https://github.com/officialinfinityofinfinity-pixel/officialinfinityofinfinity-pixel.github.io/commits/v1.0.1"]];
 const shareList = document.getElementById("shareList");
 SHARE_LINKS.forEach(([label, url]) => {
 const d = document.createElement("div"); d.className = "sharerow";
@@ -4052,15 +4052,36 @@ setInterval(() => { const c = document.getElementById("codeEditor").value; if (c
 
 <script>
 const APP_LANGS = [
-["hi","हिन्दी","India","🇮🇳","hi-IN"],["en","English","USA","🇺🇸","en-US"],["zh","中文","China","🇨🇳","zh-CN"],["ko","한국어","South Korea","🇰🇷","ko-KR"],
+["en","English","USA","🇺🇸","en-US"],["zh","中文","China","🇨🇳","zh-CN"],["hi","हिन्दी","India","🇮🇳","hi-IN"],["ko","한국어","South Korea","🇰🇷","ko-KR"],
 ["ja","日本語","Japan","🇯🇵","ja-JP"],["th","ไทย","Thailand","🇹🇭","th-TH"],["fr","Français","France","🇫🇷","fr-FR"],["de","Deutsch","Germany","🇩🇪","de-DE"],
 ["es","Español","Spain","🇪🇸","es-ES"],["ru","Русский","Russia","🇷🇺","ru-RU"],["ar","العربية","Saudi Arabia","🇸🇦","ar-SA"],["it","Italiano","Italy","🇮🇹","it-IT"],
 ["ur","اردو","Pakistan","🇵🇰","ur-PK"],["tr","Türkçe","Turkey","🇹🇷","tr-TR"],["id","Bahasa Indonesia","Indonesia","🇮🇩","id-ID"],["vi","Tiếng Việt","Vietnam","🇻🇳","vi-VN"],
 ["nl","Nederlands","Netherlands","🇳🇱","nl-NL"],["bn","বাংলা","Bangladesh","🇧🇩","bn-BD"],["pt","Português","Portugal","🇵🇹","pt-PT"],["gu","ગુજરાતી","Gujarat, India","🇮🇳","gu-IN"],
 ["kn","ಕನ್ನಡ","Karnataka, India","🇮🇳","kn-IN"],["ta","தமிழ்","Tamil Nadu, India","🇮🇳","ta-IN"],["te","తెలుగు","Telangana, India","🇮🇳","te-IN"],["mr","मराठी","Maharashtra, India","🇮🇳","mr-IN"],
 ["pa","ਪੰਜਾਬੀ","Punjab, India","🇮🇳","pa-IN"],["ml","മലയാളം","Kerala, India","🇮🇳","ml-IN"],["pl","Polski","Poland","🇵🇱","pl-PL"],["uk","Українська","Ukraine","🇺🇦","uk-UA"],
-["fa","فارسی","Iran","🇮🇷","fa-IR"],["he","עברית","Israel","🇮🇱","he-IL"],["ms","Bahasa Melayu","Malaysia","🇲🇾","ms-MY"],["sw","Kiswahili","Kenya","🇰🇪","sw-KE"]
-];
+["fa","فارسی","Iran","🇮🇷","fa-IR"],["he","עברית","Israel","🇮🇱","he-IL"],["ms","Bahasa Melayu","Malaysia","🇲🇾","ms-MY"],["sw","Kiswahili","Kenya","🇰🇪","sw-KE"],
+["or","ଓଡ଼ିଆ","Odisha, India","🇮🇳","or-IN"],["as","অসমীয়া","Assam, India","🇮🇳","as-IN"],["ne","नेपाली","Nepal","🇳🇵","ne-NP"],["si","සිංහල","Sri Lanka","🇱🇰","si-LK"],
+["fil","Filipino","Philippines","🇵🇭","fil-PH"],["sv","Svenska","Sweden","🇸🇪","sv-SE"],["no","Norsk","Norway","🇳🇴","nb-NO"],["da","Dansk","Denmark","🇩🇰","da-DK"],
+["fi","Suomi","Finland","🇫🇮","fi-FI"],["el","Ελληνικά","Greece","🇬🇷","el-GR"],["cs","Čeština","Czech Republic","🇨🇿","cs-CZ"],["hu","Magyar","Hungary","🇭🇺","hu-HU"],
+["ro","Română","Romania","🇷🇴","ro-RO"],["bg","Български","Bulgaria","🇧🇬","bg-BG"],["hr","Hrvatski","Croatia","🇭🇷","hr-HR"],["sr","Српски","Serbia","🇷🇸","sr-RS"],
+["sk","Slovenčina","Slovakia","🇸🇰","sk-SK"],["ca","Català","Catalonia, Spain","🇪🇸","ca-ES"],["af","Afrikaans","South Africa","🇿🇦","af-ZA"],["zu","isiZulu","South Africa","🇿🇦","zu-ZA"],
+["am","አማርኛ","Ethiopia","🇪🇹","am-ET"],["my","မြန်မာဘာသာ","Myanmar","🇲🇲","my-MM"],["km","ភាសាខ្មែរ","Cambodia","🇰🇭","km-KH"],["lo","ລາວ","Laos","🇱🇦","lo-LA"],
+["uz","Oʻzbekcha","Uzbekistan","🇺🇿","uz-UZ"],["kk","Қазақша","Kazakhstan","🇰🇿","kk-KZ"],["az","Azərbaycan","Azerbaijan","🇦🇿","az-AZ"],["ka","ქართული","Georgia","🇬🇪","ka-GE"],
+["hy","Հայերեն","Armenia","🇦🇲","hy-AM"],["mn","Монгол","Mongolia","🇲🇳","mn-MN"],["pt-BR","Português (Brasil)","Brazil","🇧🇷","pt-BR"],["es-MX","Español (México)","Mexico","🇲🇽","es-MX"],
+["en-GB","English (UK)","United Kingdom","🇬🇧","en-GB"],["en-IN","English (India)","India","🇮🇳","en-IN"],["zh-TW","繁體中文","Taiwan","🇹🇼","zh-TW"]
+],["bho","भोजपुरी","Bihar, India","🇮🇳","bho-IN"],["mai","मैथिली","Bihar, India","🇮🇳","mai-IN"],["kok","कोंकणी","Goa, India","🇮🇳","kok-IN"],["doi","डोगरी","Jammu & Kashmir, India","🇮🇳","doi-IN"],
+["sd","سنڌي","Sindh","🇵🇰","sd-PK"],["ks","کٲشُر","Kashmir, India","🇮🇳","ks-IN"],["mni","মৈতৈলোন্","Manipur, India","🇮🇳","mni-IN"],["sat","ᱥᱟᱱᱛᱟᱲᱤ","Jharkhand, India","🇮🇳","sat-IN"],
+["sa","संस्कृतम्","India","🇮🇳","sa-IN"],["ps","پښتو","Afghanistan","🇦🇫","ps-AF"],["ku","Kurdî","Kurdistan","🇮🇶","ku-IQ"],["tg","Тоҷикӣ","Tajikistan","🇹🇯","tg-TJ"],
+["ky","Кыргызча","Kyrgyzstan","🇰🇬","ky-KG"],["tk","Türkmençe","Turkmenistan","🇹🇲","tk-TM"],["ug","ئۇيغۇرچە","Xinjiang","🇨🇳","ug-CN"],["bo","བོད་སྐད","Tibet","🇨🇳","bo-CN"],
+["yue","廣東話 (Cantonese)","Hong Kong","🇭🇰","yue-Hant-HK"],["jv","Basa Jawa","Java, Indonesia","🇮🇩","jv-ID"],["su","Basa Sunda","Sunda, Indonesia","🇮🇩","su-ID"],["ceb","Cebuano","Philippines","🇵🇭","ceb-PH"],
+["ha","Hausa","Nigeria","🇳🇬","ha-NG"],["yo","Yorùbá","Nigeria","🇳🇬","yo-NG"],["ig","Igbo","Nigeria","🇳🇬","ig-NG"],["so","Soomaali","Somalia","🇸🇴","so-SO"],
+["rw","Kinyarwanda","Rwanda","🇷🇼","rw-RW"],["sn","chiShona","Zimbabwe","🇿🇼","sn-ZW"],["xh","isiXhosa","South Africa","🇿🇦","xh-ZA"],["ny","Chichewa","Malawi","🇲🇼","ny-MW"],
+["sq","Shqip","Albania","🇦🇱","sq-AL"],["mk","Македонски","North Macedonia","🇲🇰","mk-MK"],["sl","Slovenščina","Slovenia","🇸🇮","sl-SI"],["bs","Bosanski","Bosnia","🇧🇦","bs-BA"],
+["lt","Lietuvių","Lithuania","🇱🇹","lt-LT"],["lv","Latviešu","Latvia","🇱🇻","lv-LV"],["et","Eesti","Estonia","🇪🇪","et-EE"],["is","Íslenska","Iceland","🇮🇸","is-IS"],
+["ga","Gaeilge","Ireland","🇮🇪","ga-IE"],["cy","Cymraeg","Wales, UK","🏴󠁧󠁢󠁷󠁬󠁳󠁿","cy-GB"],["mt","Malti","Malta","🇲🇹","mt-MT"],["eu","Euskara","Basque Country","🇪🇸","eu-ES"],
+["gl","Galego","Galicia, Spain","🇪🇸","gl-ES"],["es-AR","Español (Argentina)","Argentina","🇦🇷","es-AR"],["es-CO","Español (Colombia)","Colombia","🇨🇴","es-CO"],["fr-CA","Français (Canada)","Canada","🇨🇦","fr-CA"],
+["ar-EG","العربية (مصر)","Egypt","🇪🇬","ar-EG"],["ar-AE","العربية (الإمارات)","UAE","🇦🇪","ar-AE"];
+  
 const GT_MAP = { zh: "zh-CN", he: "iw" };
 function gtCode(c) { return GT_MAP[c] || c; }
 function getAppLang() { try { return localStorage.getItem("infinity_app_lang") || "en"; } catch (e) { return "en"; } }

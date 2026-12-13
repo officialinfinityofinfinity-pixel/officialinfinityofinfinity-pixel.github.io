@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#080b14" />
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="icon.png" />
-<title>INFINITY Code — Your Code. Your Vision.</title>
+<title>INFINITY CODE STUDIO — Your Code. Your Vision.</title>
 <style>
 :root {
 --bg: #080b14;
@@ -1111,12 +1111,13 @@ font{background:none!important;box-shadow:none!important}
 <div class="lg-logo">
 <img src="icon.png" alt="" onerror="this.replaceWith(document.createTextNode('∞'))" />
 </div>
-<h1>INFINITY <span>CODE</span></h1>
+<h1>INFINITY <span>CODE STUDIO</span></h1>
 <p class="lg-tag">Your Code. Your Vision.</p>
 <div class="lg-line"></div>
 <p class="lg-sub">Sign in with your Google account to open your workspace.</p>
 <div id="gBtn"></div>
 <div id="loginMsg" class="lg-msg"></div>
+<button type="button" class="lg-privacy" id="lgPrivacy">🔒 Privacy Policy</button>
 <div class="lg-feats">
 <span>⌘ Code editor</span><span>✧ AI assistant</span><span>↗ Publish</span>
 </div>
@@ -1663,7 +1664,7 @@ style="border-color: #6555ad; background: linear-gradient(145deg, #191b38, #1117
 </div>
 </section>
 <section class="page" id="reviews">
-<div class="heading"><div><div class="eyebrow">COMMUNITY</div><h1>Reviews &amp; Feedback</h1><p>Rate INFINITY Code and read what other users say.</p></div><span class="pill" id="rvMode">…</span></div>
+<div class="heading"><div><div class="eyebrow">COMMUNITY</div><h1>Reviews &amp; Feedback</h1><p>Rate INFINITY CODE STUDIO and read what other users say.</p></div><span class="pill" id="rvMode">…</span></div>
 <div class="card" style="margin-bottom:16px">
 <div class="stars" id="rvStars"></div>
 <textarea id="rvText" class="field" rows="3" placeholder="Write your feedback…" style="margin:8px 0"></textarea>
@@ -1765,7 +1766,7 @@ Clear Local Workspace
 <div class="ctx" id="ctxMenu"></div>
 <div class="sharev" id="shareView">
 <div class="bar">
-<b>∞ INFINITY Code</b><span class="muted">Shared code</span>
+<b>∞ INFINITY CODE STUDIO</b><span class="muted">Shared code</span>
 <span style="margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap">
 <button class="btn small" id="svToggle">View code</button>
 <button class="btn small" id="svCopy">Copy code</button>
@@ -1798,11 +1799,11 @@ footer { padding: 25px; text-align: center; color: #64748b; }
 <header><strong>MY FIRST WEBSITE</strong></header>  
 <main class="hero">  
 <h1>Your Vision Starts Here.</h1>  
-<p>Build something amazing with INFINITY Code.</p>  
+<p>Build something amazing with INFINITY CODE STUDIO.</p>  
 <button class="cta" onclick="document.getElementById('message').textContent='Your journey starts now!'">Get Started</button>  
 <p id="message"></p>  
 </main>  
-<footer>Created with INFINITY Code ♾️</footer>  
+<footer>Created with INFINITY CODE STUDIO ♾️</footer>  
 </body>  
 </html>`;
 const LEGACY_STORE = "infinity_code_workspace_v1";
@@ -2709,7 +2710,7 @@ const url = location.origin + location.pathname + "#s=" + data;
 if (url.length > 60000) return toast("This code is too large for a link. Use Export file or Share file instead.");
 if (!copyOnly && navigator.share) {
 try {
-await navigator.share({ title: title || "INFINITY Code", url });
+await navigator.share({ title: title || "INFINITY CODE STUDIO", url });
 return;
 } catch (e) {
 if (e && e.name === "AbortError") return;
@@ -3162,7 +3163,7 @@ typescript: "ts",
 json: "json",
 };
 const AI_SYSTEM =
-"You are INFINITY Code AI, a coding assistant inside a code editor. Always reply in English, even if the user writes in another language, and write all text inside websites in English unless the user asks for another language. When you write code, always put it in fenced code blocks that name the language (html, css, js, python, sql, ts or json). For web pages give ONE complete HTML file with the CSS inside a style tag and the JavaScript inside a script tag, so everything stays in one place. Keep explanations short.";
+"You are INFINITY CODE STUDIO AI, a coding assistant inside a code editor. Always reply in English, even if the user writes in another language, and write all text inside websites in English unless the user asks for another language. When you write code, always put it in fenced code blocks that name the language (html, css, js, python, sql, ts or json). For web pages give ONE complete HTML file with the CSS inside a style tag and the JavaScript inside a script tag, so everything stays in one place. Keep explanations short.";
 function renderAI() {
 renderChat();
 document.getElementById("aiUndoBtn").style.display = aiUndo ? "" : "none";
@@ -3602,7 +3603,7 @@ rp = await gh("/user/repos", {
 method: "POST",
 body: JSON.stringify({
 name: repo,
-description: "Published with INFINITY Code",
+description: "Published with INFINITY CODE STUDIO",
 auto_init: true,
 private: false,
 }),
@@ -3631,7 +3632,7 @@ const ex = await gh(
 const put = await gh("/repos/" + owner + "/" + repo + "/contents/index.html", {
 method: "PUT",
 body: JSON.stringify({
-message: "Publish from INFINITY Code",
+message: "Publish from INFINITY CODE STUDIO",
 content: b64(renderDoc(p)),
 branch,
 ...(ex.ok && ex.json && ex.json.sha ? { sha: ex.json.sha } : {}),
@@ -3784,7 +3785,7 @@ document.getElementById("coinMsg").textContent = "You have " + c + " Coins. Publ
 document.getElementById("coinModal").classList.add("show");
 }
 let adTimer = null, adLeft = 0, adDone = false;
-const AD_LINES = ["∞ INFINITY Code — build websites on your phone", "✧ Free AI assistant writes the code for you", "🐍 Run Python right inside the app", "↗ Publish your site online in one tap", "🌐 15+ languages, made for India & the world"];
+const AD_LINES = ["∞ INFINITY CODE STUDIO — build websites on your phone", "✧ Free AI assistant writes the code for you", "🐍 Run Python right inside the app", "↗ Publish your site online in one tap", "🌐 15+ languages, made for India & the world"];
 function openAd() {
 if (isAdmin()) return;
 adLeft = AD_SECONDS; adDone = false;
@@ -3842,10 +3843,10 @@ const d = document.createElement("div"); d.className = "sharerow";
 d.innerHTML = "<b>" + label + "</b><code></code>";
 d.querySelector("code").textContent = url;
 const mk = (txt, fn) => { const b = document.createElement("button"); b.className = "btn small"; b.style.marginRight = "6px"; b.textContent = txt; b.onclick = fn; d.appendChild(b); };
-const msg = "Try INFINITY Code — build, preview & publish websites from your phone: " + url;
+const msg = "Try INFINITY CODE STUDIO — build, preview & publish websites from your phone: " + url;
 mk("⧉ Copy", async () => { try { await navigator.clipboard.writeText(url); toast("Link copied."); } catch (x) { prompt("Copy this link:", url); } });
 mk("WhatsApp", () => window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener"));
-mk("Share…", async () => { if (navigator.share) { try { await navigator.share({ title: "INFINITY Code", text: "Try INFINITY Code", url }); } catch (x) {} } else window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener"); });
+mk("Share…", async () => { if (navigator.share) { try { await navigator.share({ title: "INFINITY CODE STUDIO", text: "Try INFINITY CODE STUDIO", url }); } catch (x) {} } else window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener"); });
 shareList.appendChild(d);
 });
 document.getElementById("shareAppBtn").onclick = () => document.getElementById("shareModal").classList.add("show");
@@ -4069,7 +4070,7 @@ const APP_LANGS = [
 ["uz","Oʻzbekcha","Uzbekistan","🇺🇿","uz-UZ"],["kk","Қазақша","Kazakhstan","🇰🇿","kk-KZ"],["az","Azərbaycan","Azerbaijan","🇦🇿","az-AZ"],["ka","ქართული","Georgia","🇬🇪","ka-GE"],
 ["hy","Հայերեն","Armenia","🇦🇲","hy-AM"],["mn","Монгол","Mongolia","🇲🇳","mn-MN"],["pt-BR","Português (Brasil)","Brazil","🇧🇷","pt-BR"],["es-MX","Español (México)","Mexico","🇲🇽","es-MX"],
 ["en-GB","English (UK)","United Kingdom","🇬🇧","en-GB"],["en-IN","English (India)","India","🇮🇳","en-IN"],["zh-TW","繁體中文","Taiwan","🇹🇼","zh-TW"]
-],["bho","भोजपुरी","Bihar, India","🇮🇳","bho-IN"],["mai","मैथिली","Bihar, India","🇮🇳","mai-IN"],["kok","कोंकणी","Goa, India","🇮🇳","kok-IN"],["doi","डोगरी","Jammu & Kashmir, India","🇮🇳","doi-IN"],
+,["bho","भोजपुरी","Bihar, India","🇮🇳","bho-IN"],["mai","मैथिली","Bihar, India","🇮🇳","mai-IN"],["kok","कोंकणी","Goa, India","🇮🇳","kok-IN"],["doi","डोगरी","Jammu & Kashmir, India","🇮🇳","doi-IN"],
 ["sd","سنڌي","Sindh","🇵🇰","sd-PK"],["ks","کٲشُر","Kashmir, India","🇮🇳","ks-IN"],["mni","মৈতৈলোন্","Manipur, India","🇮🇳","mni-IN"],["sat","ᱥᱟᱱᱛᱟᱲᱤ","Jharkhand, India","🇮🇳","sat-IN"],
 ["sa","संस्कृतम्","India","🇮🇳","sa-IN"],["ps","پښتو","Afghanistan","🇦🇫","ps-AF"],["ku","Kurdî","Kurdistan","🇮🇶","ku-IQ"],["tg","Тоҷикӣ","Tajikistan","🇹🇯","tg-TJ"],
 ["ky","Кыргызча","Kyrgyzstan","🇰🇬","ky-KG"],["tk","Türkmençe","Turkmenistan","🇹🇲","tk-TM"],["ug","ئۇيغۇرچە","Xinjiang","🇨🇳","ug-CN"],["bo","བོད་སྐད","Tibet","🇨🇳","bo-CN"],
@@ -4080,7 +4081,8 @@ const APP_LANGS = [
 ["lt","Lietuvių","Lithuania","🇱🇹","lt-LT"],["lv","Latviešu","Latvia","🇱🇻","lv-LV"],["et","Eesti","Estonia","🇪🇪","et-EE"],["is","Íslenska","Iceland","🇮🇸","is-IS"],
 ["ga","Gaeilge","Ireland","🇮🇪","ga-IE"],["cy","Cymraeg","Wales, UK","🏴󠁧󠁢󠁷󠁬󠁳󠁿","cy-GB"],["mt","Malti","Malta","🇲🇹","mt-MT"],["eu","Euskara","Basque Country","🇪🇸","eu-ES"],
 ["gl","Galego","Galicia, Spain","🇪🇸","gl-ES"],["es-AR","Español (Argentina)","Argentina","🇦🇷","es-AR"],["es-CO","Español (Colombia)","Colombia","🇨🇴","es-CO"],["fr-CA","Français (Canada)","Canada","🇨🇦","fr-CA"],
-["ar-EG","العربية (مصر)","Egypt","🇪🇬","ar-EG"],["ar-AE","العربية (الإمارات)","UAE","🇦🇪","ar-AE"];
+["ar-EG","العربية (مصر)","Egypt","🇪🇬","ar-EG"],["ar-AE","العربية (الإمارات)","UAE","🇦🇪","ar-AE"]
+];
   
 const GT_MAP = { zh: "zh-CN", he: "iw" };
 function gtCode(c) { return GT_MAP[c] || c; }
@@ -4540,7 +4542,7 @@ document.addEventListener('click',async e=>{
 /* ===== Top bar cleanup: Theme -> Settings, "More" menu for Admin/Community/Share ===== */
 (function(){
 const $=id=>document.getElementById(id);
-const css=document.createElement('style');css.textContent=`#moreBtn2{font-size:18px;font-weight:800;line-height:1;padding:8px 12px}
+const css=document.createElement('style');css.textContent=`#coinPill{padding:6px 10px;white-space:nowrap}#moreBtn2{font-size:18px;font-weight:800;line-height:1;padding:8px 12px}
 #moreMenu{position:fixed;z-index:9998;display:none;flex-direction:column;gap:6px;min-width:200px;background:var(--panel2,#0c1220);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:var(--shadow)}
 #moreMenu.show{display:flex}#moreMenu>*{width:100%;justify-content:flex-start;text-align:left;display:flex!important;align-items:center;gap:6px}#moreMenu .hide-mobile{display:inline!important}
 #themeCard #themeBtn{width:100%;max-width:260px;padding:8px 12px}`;document.head.appendChild(css);
@@ -4548,12 +4550,13 @@ const css=document.createElement('style');css.textContent=`#moreBtn2{font-size:1
 const st=$('settings'),card=document.createElement('div');card.className='card';card.id='themeCard';card.style.marginBottom='16px';
 card.innerHTML='<h3 style="margin-top:0">Appearance</h3><div class="muted" style="margin-bottom:10px">Tap Theme to choose Dark, Light, Auto or Infinity Neo. The mode in use is shown below the name.</div>';
 card.appendChild($('themeBtn'));
-const firstCard=st.querySelector('.card');st.insertBefore(card,firstCard);
+const firstCard=st.querySelector('.card');firstCard.after(card);
 /* More menu */
 const more=document.createElement('button');more.className='btn small';more.id='moreBtn2';more.title='More';more.setAttribute('aria-label','More');more.textContent='☰';
 $('netPill').parentNode.insertBefore(more,$('netPill').nextSibling);
+$('netPill').parentNode.insertBefore($('coinPill'),$('netPill'));
 const menu=document.createElement('div');menu.id='moreMenu';document.body.appendChild(menu);
-['coinPill','communityBtn','shareAppBtn'].forEach(id=>{const e=$(id);if(e)menu.appendChild(e)});
+['communityBtn','shareAppBtn'].forEach(id=>{const e=$(id);if(e)menu.appendChild(e)});
 more.onclick=e=>{e.stopPropagation();const r=more.getBoundingClientRect();menu.style.top=r.bottom+6+'px';menu.style.right=Math.max(8,innerWidth-r.right)+'px';menu.classList.toggle('show')};
 document.addEventListener('click',e=>{if(e.target.closest('#moreMenu button')||!e.target.closest('#moreMenu'))menu.classList.remove('show')});
 })();
@@ -4563,15 +4566,11 @@ html[data-theme=light] .sidebar{background:#eef2fbd9}
 html[data-theme=light] .plan{background:#eef2fb}
 html[data-theme=light] .topbar{background:#eef2fba8}
 html[data-theme=light] .btn{background:#eef2fb}
-html[data-theme=light] .btn.success{background:#eef2fb}
 html[data-theme=light] .card{background:#eef2fb}
-html[data-theme=light] .stat-icon{background:#eef2fb}
 html[data-theme=light] .project{background:#eef2fb}
-html[data-theme=light] .project-icon{background:#eef2fb}
 html[data-theme=light] .pill{background:#eef2fb}
 html[data-theme=light] .quick{background:#eef2fb}
 html[data-theme=light] .panel-head{background:#eef2fb}
-html[data-theme=light] .tab.active{background:#eef2fb}
 html[data-theme=light] .field{background:#eef2fb}
 html[data-theme=light] .result{background:#eef2fb}
 html[data-theme=light] .version{background:#eef2fb}
@@ -4579,8 +4578,7 @@ html[data-theme=light] .modal-backdrop{background:#eef2fb}
 html[data-theme=light] .modal{background:#eef2fb}
 html[data-theme=light] #loginScreen{background:#eef2fb}
 html[data-theme=light] .bub.ai{background:#eef2fb}
-html[data-theme=light] /* ===== Parts 6-10 ===== */
-.coin-pill{background:#eef2fb}
+html[data-theme=light] .coin-pill{background:#eef2fb}
 html[data-theme=light] .coin-pill.admin{background:#eef2fb}
 html[data-theme=light] .adbar{background:#eef2fb}
 html[data-theme=light] .lint-box{background:#eef2fb}
@@ -4592,5 +4590,43 @@ html[data-theme=light] .sidebar{background:#fffffff2}html[data-theme=light] .top
 html[data-theme=light] .modal-backdrop{background:#1b2a5a66}
 .dlg-brand{font-size:10px;letter-spacing:.18em;color:var(--cyan);margin-bottom:8px;font-weight:700}#dlgText{font-size:13px;color:var(--muted)}
 </style>
+<script>
+/* ===== Privacy Policy (login screen + Settings) ===== */
+(function(){
+const $=id=>document.getElementById(id);
+const css=document.createElement('style');css.textContent=`
+#loginScreen .lg-card h1{font-size:22px;line-height:1.25}
+.lg-privacy{display:block;margin:12px auto 0;padding:9px 18px;border-radius:999px;border:1px solid #3d5ea8;background:#16264a;color:#cfe0ff;font:600 13px system-ui;cursor:pointer}
+#privacyModal{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:14px;background:#02061099}
+#privacyModal.show{display:flex}
+#privacyModal .pbox{width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;background:var(--panel2,#0e1626);color:var(--text,#eaf0ff);border:1px solid var(--line,#2a3a5e);border-radius:18px;box-shadow:0 20px 70px #0009;overflow:hidden}
+#privacyModal .ph{padding:16px 18px;border-bottom:1px solid var(--line,#2a3a5e)}
+#privacyModal .ph b{font-size:17px}#privacyModal .ph small{display:block;color:var(--muted,#93a4c8);margin-top:3px;font-size:11px;letter-spacing:.08em}
+#privacyModal .pb{padding:6px 18px 14px;overflow:auto;font-size:13.5px;line-height:1.6}
+#privacyModal h4{margin:16px 0 4px;color:var(--cyan,#3df5ff);font-size:13px;letter-spacing:.04em}
+#privacyModal ul{margin:4px 0 0;padding-left:18px}
+#privacyModal .pf{padding:12px 18px;border-top:1px solid var(--line,#2a3a5e);text-align:right}`;document.head.appendChild(css);
+const m=document.createElement('div');m.id='privacyModal';
+m.innerHTML=`<div class="pbox" role="dialog" aria-modal="true"><div class="ph"><b>🔒 Privacy Policy</b><small>INFINITY CODE STUDIO · Last updated: December 13, 2026</small></div><div class="pb">
+<p>INFINITY CODE STUDIO ("we", "the app") is a browser-based coding workspace. This policy explains what information is used when you use it.</p>
+<h4>1. Information we use</h4><ul><li><b>Google Sign-In:</b> your name, email address and profile photo, used to sign you in and show your account.</li><li><b>Your projects:</b> code, saved versions, settings and Coins are stored in your own browser on your own device (local storage).</li><li><b>AI Assistant:</b> the messages you send (and your code, only if you choose "Include my code") are sent to the AI service to produce a reply.</li><li><b>Publishing:</b> if you publish, your site files are sent to GitHub using the access you provide.</li></ul>
+<h4>2. How we use it</h4><p>To sign you in, run the editor and preview, generate AI replies, publish your sites, and keep your Coin balance. We do not sell your personal information.</p>
+<h4>3. Third-party services</h4><p>The app relies on Google (sign-in), GitHub (publishing), an AI service provider, a rewarded-ad provider for earning Coins, and public CDNs for libraries such as Python (Pyodide). These services have their own privacy policies.</p>
+<h4>4. Storage and security</h4><p>Your projects stay on your device. Clearing browser data or using "Clear Local Workspace" in Settings permanently deletes them. Please do not put passwords or secret keys in your code.</p>
+<h4>5. Coins</h4><p>Coins are virtual in-app credits with no cash value. They are used for templates and AI messages.</p>
+<h4>6. Your choices</h4><ul><li>Sign out anytime from Settings.</li><li>Delete any project, or clear the whole local workspace.</li><li>Contact us to ask about your information.</li></ul>
+<h4>7. Children</h4><p>The app is not intended for children under 13.</p>
+<h4>8. Changes</h4><p>We may update this policy; the date above will change when we do.</p>
+<h4>9. Contact</h4><p>infinitycodestudio.official@gmail.com</p></div>
+<div class="pf"><button class="btn primary" id="privClose">I Understand</button></div></div>`;
+document.body.appendChild(m);
+const open=()=>m.classList.add('show'),close=()=>m.classList.remove('show');
+$('privClose').onclick=close;m.onclick=e=>{if(e.target===m)close()};
+const lb=$('lgPrivacy');if(lb)lb.onclick=open;
+const st=$('settings');if(st){const c=document.createElement('div');c.className='card';c.style.marginBottom='16px';
+ c.innerHTML='<h3 style="margin-top:0">Privacy</h3><div class="muted" style="margin-bottom:10px">See how INFINITY CODE STUDIO handles your information.</div><button class="btn small" id="setPrivacy">🔒 Privacy Policy</button>';
+ st.appendChild(c);$('setPrivacy').onclick=open}
+})();
+</script>
 </body>
 </html>

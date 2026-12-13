@@ -1117,7 +1117,7 @@ font{background:none!important;box-shadow:none!important}
 <p class="lg-sub">Sign in with your Google account to open your workspace.</p>
 <div id="gBtn"></div>
 <div id="loginMsg" class="lg-msg"></div>
-<button type="button" class="lg-privacy" id="lgPrivacy">🔒 Privacy Policy</button>
+<div class="lg-prow"><a class="lg-privacy" id="lgPrivacy" href="privacy.html" target="_blank" rel="noopener">🔒 Privacy Policy</a><a class="lg-privacy" href="terms.html" target="_blank" rel="noopener">📄 Terms of Service</a></div>
 <div class="lg-feats">
 <span>⌘ Code editor</span><span>✧ AI assistant</span><span>↗ Publish</span>
 </div>
@@ -4596,7 +4596,7 @@ html[data-theme=light] .modal-backdrop{background:#1b2a5a66}
 const $=id=>document.getElementById(id);
 const css=document.createElement('style');css.textContent=`
 #loginScreen .lg-card h1{font-size:22px;line-height:1.25}
-.lg-privacy{display:block;margin:12px auto 0;padding:9px 18px;border-radius:999px;border:1px solid #3d5ea8;background:#16264a;color:#cfe0ff;font:600 13px system-ui;cursor:pointer}
+.lg-prow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}.lg-privacy{text-decoration:none;text-align:center;display:inline-block;margin:0;padding:9px 18px;border-radius:999px;border:1px solid #3d5ea8;background:#16264a;color:#cfe0ff;font:600 13px system-ui;cursor:pointer}
 #privacyModal{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:14px;background:#02061099}
 #privacyModal.show{display:flex}
 #privacyModal .pbox{width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;background:var(--panel2,#0e1626);color:var(--text,#eaf0ff);border:1px solid var(--line,#2a3a5e);border-radius:18px;box-shadow:0 20px 70px #0009;overflow:hidden}
@@ -4622,10 +4622,10 @@ m.innerHTML=`<div class="pbox" role="dialog" aria-modal="true"><div class="ph"><
 document.body.appendChild(m);
 const open=()=>m.classList.add('show'),close=()=>m.classList.remove('show');
 $('privClose').onclick=close;m.onclick=e=>{if(e.target===m)close()};
-const lb=$('lgPrivacy');if(lb)lb.onclick=open;
+const off=e=>{if(!navigator.onLine){e.preventDefault();open()}};const lb=$('lgPrivacy');if(lb)lb.addEventListener('click',off);
 const st=$('settings');if(st){const c=document.createElement('div');c.className='card';c.style.marginBottom='16px';
- c.innerHTML='<h3 style="margin-top:0">Privacy</h3><div class="muted" style="margin-bottom:10px">See how INFINITY CODE STUDIO handles your information.</div><button class="btn small" id="setPrivacy">🔒 Privacy Policy</button>';
- st.appendChild(c);$('setPrivacy').onclick=open}
+ c.innerHTML='<h3 style="margin-top:0">Privacy</h3><div class="muted" style="margin-bottom:10px">See how INFINITY CODE STUDIO handles your information and the rules for using it.</div><a class="btn small" id="setPrivacy" href="privacy.html" target="_blank" rel="noopener" style="text-decoration:none">🔒 Privacy Policy</a> <a class="btn small" href="terms.html" target="_blank" rel="noopener" style="text-decoration:none">📄 Terms of Service</a>';
+ st.appendChild(c);$('setPrivacy').addEventListener('click',off)}
 })();
 </script>
 </body>

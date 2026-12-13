@@ -2918,7 +2918,7 @@ const apkBtn = document.createElement("a");
 apkBtn.className = "btn small primary";
 apkBtn.textContent = "⬇ Download APK";
 apkBtn.href =
-"https://github.com/officialinfinityofinfinity-pixel/officialinfinityofinfinity-pixel.github.io/releases/download/v1.0.0/INFINITY.Code.apk";
+"https://github.com/officialinfinityofinfinity-pixel/officialinfinityofinfinity-pixel.github.io/commits/v1.0.1";
 apkBtn.style.cssText = "text-decoration: none; color: #fff";
 document.querySelector(".top-actions").prepend(apkBtn);
 if (matchMedia("(display-mode: standalone)").matches) apkBtn.remove();
@@ -3754,7 +3754,7 @@ navigator.serviceWorker.register("sw.js").catch(() => {});
 
 <script>
 /* ===== Part 6: Coins + Admin + Ads (Publish only) ===== */
-const ADMIN_EMAIL = "officialinfinityofinfinity@gmail.com", COIN_COST = 100, AD_REWARD = 25, AD_SECONDS = 15;
+const ADMIN_EMAIL = ["officialinfinityofinfinity@gmail.com", "infinitycodestudio.official@gmail.com"], COIN_COST = 100, AD_REWARD = 25, AD_SECONDS = 15;
 function curEmail() { const x = readSession(); return x && x.email ? String(x.email).toLowerCase() : null; }
 function isAdmin() { return curEmail() === ADMIN_EMAIL; }
 function getCoins() {
@@ -3820,7 +3820,7 @@ refreshCoins();
 const SOCIAL = [
 ["▶️", "YouTube — INFINITY CODE STUDIO", "https://www.youtube.com/@INFINITYCODESTUDIO.Official"],
 ["📸", "Instagram", "https://www.instagram.com/officialinfinity.seattle?avpt=OHZlNGVrZHA0Nnk3"],
-["🌐", "Website", "https://www.officialinfinityofinfinity-pixel.github.io/"]
+["🌐", "Website", "https://officialinfinityofinfinity-pixel.github.io/"]
 ];
 const TUTORIALS = {
 publish: "https://www.youtube.com/results?search_query=INFINITY+Code+Studio+publish",

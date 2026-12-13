@@ -2900,7 +2900,7 @@ const cur = () => $("codeEditor").value;
 showMenu($("moreBtn"), [
 { l: "⬇ Export as file", f: () => exportFile(cur(), p.name) },
 { l: "📦 Export Code (.zip)", f: () => exportZip(cur(), p.name) },
-{ l: "📥 Import Code (.zip)", f: () => window.importZipPick() },
+{ l: "📥 Import (any file / .zip)", f: () => window.importZipPick() },
 { l: "↗ Share link", f: () => shareLink(cur(), p.name) },
 { l: "🔗 Copy share link", f: () => shareLink(cur(), p.name, true) },
 { l: "📎 Share as file", f: () => shareFile(cur(), p.name) },
@@ -4606,9 +4606,17 @@ async function unzip(buf){
   out.push({name,data:d});
  }return out;
 }
-window.importZipPick=()=>{const f=document.createElement('input');f.type='file';f.accept='.zip,application/zip';f.onchange=async()=>{
+window.importZipPick=()=>{const f=document.createElement('input');f.type='file';f.onchange=async()=>{
  const file=f.files[0];if(!file)return;
  try{
+  const head=new Uint8Array(await file.slice(0,4).arrayBuffer());
+  const isZip=/\.zip$/i.test(file.name)||(head[0]===0x50&&head[1]===0x4b);
+  if(!isZip){
+   const txt=await file.text();
+   if(txt.indexOf('\u0000')>-1)return toast("This is not a text/code file.");
+   const p=getProject();p.code=txt;p.updated=now();
+   dirty=true;saveState(false);setEditorFromState();go("editor");toast("📥 Imported "+file.name);return;
+  }
   const files=await unzip(await file.arrayBuffer()),txt={},dec=new TextDecoder('utf-8');
   const isT=/\.(html?|css|js|json|txt|md|py|svg|xml|csv)$/i;
   files.forEach(x=>{if(isT.test(x.name))txt[x.name]=dec.decode(x.data)});
@@ -4621,7 +4629,7 @@ window.importZipPick=()=>{const f=document.createElement('input');f.type='file';
   const p=getProject();p.code=h;p.updated=now();
   try{const K='infinity_code_python_terminal_files_v1',o=JSON.parse(localStorage.getItem(K)||'{}');Object.assign(o,txt);localStorage.setItem(K,JSON.stringify(o))}catch(_){}
   dirty=true;saveState(false);setEditorFromState();go("editor");toast("📥 Imported "+files.length+" file(s) from "+file.name);
- }catch(err){toast("ZIP import failed: "+err.message)}
+ }catch(err){toast("Import failed: "+err.message)}
 };f.click()};
 /* ---- 3. Symbol bar ---- */
 const ta=$('codeEditor');

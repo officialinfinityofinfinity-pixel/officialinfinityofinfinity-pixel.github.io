@@ -8,5 +8,15 @@
         "13:1E:6D:FD:98:51:4D:BA:AD:51:4C:A4:93:09:AD:1B:DC:D0:B1:5D:E6:27:18:8D:BB:8D:A3:21:55:D4:DC:FE"
       ]
     }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.infinity.chat",
+      "sha256_cert_fingerprints": [
+        "F4:E4:32:71:C1:0E:DF:E3:AA:B0:57:C7:D8:46:C9:C1:69:E8:58:61:E2:3F:67:BD:10:49:2B:29:74:E3:EF:90"
+      ]
+    }
   }
 ]

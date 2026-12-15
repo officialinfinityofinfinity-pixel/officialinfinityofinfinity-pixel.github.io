@@ -1,4 +1,4 @@
-name: Build INFINITY Translate TWA APK
+name: Build INFINITY CODE STUDIO TWA APK
 
 on:
   workflow_dispatch:
@@ -60,12 +60,12 @@ jobs:
           node -e '
             const fs = require("fs");
             const host = "officialinfinityofinfinity-pixel.github.io";
-            const base = "https://" + host + "/Infinity-translate/";
+            const base = "https://" + host + "/Infinity-code-studio/";
             const manifest = {
-              packageId: "com.infinity.translate",
+              packageId: "com.infinity.code.studio",
               host: host,
-              name: "INFINITY Translate",
-              launcherName: "INFINITY Translate",
+              name: "INFINITY CODE STUDIO",
+              launcherName: "INFINITY CODE STUDIO",
               display: "standalone",
               themeColor: "#07070F",
               themeColorDark: "#07070F",
@@ -75,7 +75,7 @@ jobs:
               navigationDividerColorDark: "#07070F",
               backgroundColor: "#07070F",
               enableNotifications: false,
-              startUrl: "/Infinity-translate/",
+              startUrl: "/Infinity-code-studio/",
               iconUrl: base + "Icon.png",
               maskableIconUrl: base + "Icon.png",
               splashScreenFadeOutDuration: 300,
@@ -110,7 +110,7 @@ jobs:
       - name: Upload APK + assetlinks.json
         uses: actions/upload-artifact@v4
         with:
-          name: INFINITY-Translate-TWA-APK
+          name: INFINITY-CODE-STUDIO-TWA-APK
           path: |
             app-release-signed.apk
             linkfiles/assetlinks.json

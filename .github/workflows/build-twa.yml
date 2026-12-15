@@ -1,0 +1,117 @@
+name: Build INFINITY Translate TWA APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Prepare SDK for Bubblewrap
+        run: |
+          mkdir -p "$ANDROID_HOME/tools"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Install Bubblewrap CLI
+        run: npm install -g @bubblewrap/cli
+
+      - name: Bubblewrap config
+        run: |
+          mkdir -p ~/.bubblewrap
+          cat > ~/.bubblewrap/config.json <<EOF
+          {
+            "jdkPath": "$JAVA_HOME",
+            "androidSdkPath": "$ANDROID_HOME"
+          }
+          EOF
+
+      - name: Restore Keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android.keystore
+
+      - name: Create assetlinks.json from your keystore
+        run: |
+          FP=$(keytool -list -v -keystore android.keystore -alias infinity -storepass infinity123 | grep -m1 'SHA256:' | sed 's/.*SHA256: *//')
+          echo "SHA-256 fingerprint: $FP"
+          mkdir -p linkfiles
+          printf '[{\n  "relation": ["delegate_permission/common.handle_all_urls"],\n  "target": {\n    "namespace": "android_app",\n    "package_name": "com.infinity.translate",\n    "sha256_cert_fingerprints": ["%s"]\n  }\n}]\n' "$FP" > linkfiles/assetlinks.json
+          echo "----- assetlinks.json -----"
+          cat linkfiles/assetlinks.json
+
+      - name: Create twa-manifest.json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const host = "officialinfinityofinfinity-pixel.github.io";
+            const base = "https://" + host + "/Infinity-translate/";
+            const manifest = {
+              packageId: "com.infinity.translate",
+              host: host,
+              name: "INFINITY Translate",
+              launcherName: "INFINITY Translate",
+              display: "standalone",
+              themeColor: "#07070F",
+              themeColorDark: "#07070F",
+              navigationColor: "#07070F",
+              navigationColorDark: "#07070F",
+              navigationDividerColor: "#07070F",
+              navigationDividerColorDark: "#07070F",
+              backgroundColor: "#07070F",
+              enableNotifications: false,
+              startUrl: "/Infinity-translate/",
+              iconUrl: base + "Icon.png",
+              maskableIconUrl: base + "Icon.png",
+              splashScreenFadeOutDuration: 300,
+              signingKey: { path: "./android.keystore", alias: "infinity" },
+              appVersionName: "1.0.0",
+              appVersionCode: 1,
+              shortcuts: [],
+              generatorApp: "bubblewrap-cli",
+              webManifestUrl: base + "manifest.json",
+              fallbackType: "customtabs",
+              features: {},
+              alphaDependencies: { enabled: false },
+              enableSiteSettingsShortcut: true,
+              isChromeOSOnly: false,
+              isMetaQuest: false,
+              fullScopeUrl: base,
+              minSdkVersion: 21,
+              orientation: "portrait"
+            };
+            fs.writeFileSync("twa-manifest.json", JSON.stringify(manifest, null, 2));
+          '
+
+      - name: Generate Android project
+        run: yes | bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
+
+      - name: Build TWA APK
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: infinity123
+          BUBBLEWRAP_KEY_PASSWORD: infinity123
+        run: yes | bubblewrap build --skipPwaValidation --manifest=./twa-manifest.json
+
+      - name: Upload APK + assetlinks.json
+        uses: actions/upload-artifact@v4
+        with:
+          name: INFINITY-Translate-TWA-APK
+          path: |
+            app-release-signed.apk
+            linkfiles/assetlinks.json
+          if-no-files-found: error

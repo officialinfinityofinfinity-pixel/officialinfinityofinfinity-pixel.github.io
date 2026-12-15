@@ -19,12 +19,3 @@
       ]
     }
   }
-]
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.infinity.translate",
-    "sha256_cert_fingerprints": ["F4:E4:32:71:C1:0E:DF:E3:AA:B0:57:C7:D8:46:C9:C1:69:E8:58:61:E2:3F:67:BD:10:49:2B:29:74:E3:EF:90"]
-  }
-}]

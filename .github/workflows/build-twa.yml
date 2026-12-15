@@ -51,7 +51,7 @@ jobs:
           FP=$(keytool -list -v -keystore android.keystore -alias infinity -storepass infinity123 | grep -m1 'SHA256:' | sed 's/.*SHA256: *//')
           echo "SHA-256 fingerprint: $FP"
           mkdir -p linkfiles
-          printf '[{\n  "relation": ["delegate_permission/common.handle_all_urls"],\n  "target": {\n    "namespace": "android_app",\n    "package_name": "com.infinity.translate",\n    "sha256_cert_fingerprints": ["%s"]\n  }\n}]\n' "$FP" > linkfiles/assetlinks.json
+          printf '[{\n  "relation": ["delegate_permission/common.handle_all_urls"],\n  "target": {\n    "namespace": "android_app",\n    "package_name": "com.infinity.code.studio",\n    "sha256_cert_fingerprints": ["%s"]\n  }\n}]\n' "$FP" > linkfiles/assetlinks.json
           echo "----- assetlinks.json -----"
           cat linkfiles/assetlinks.json
 
@@ -60,7 +60,7 @@ jobs:
           node -e '
             const fs = require("fs");
             const host = "officialinfinityofinfinity-pixel.github.io";
-            const base = "https://" + host + "/Infinity-code-studio/";
+            const base = "https://" + host + "/";
             const manifest = {
               packageId: "com.infinity.code.studio",
               host: host,
@@ -75,7 +75,7 @@ jobs:
               navigationDividerColorDark: "#07070F",
               backgroundColor: "#07070F",
               enableNotifications: false,
-              startUrl: "/Infinity-code-studio/"
+              startUrl: "/",
               iconUrl: base + "Icon.png",
               maskableIconUrl: base + "Icon.png",
               splashScreenFadeOutDuration: 300,

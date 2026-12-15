@@ -75,9 +75,9 @@ jobs:
               navigationDividerColorDark: "#07070F",
               backgroundColor: "#07070F",
               enableNotifications: false,
-              startUrl: "/Infinity-code-studio/",
-              iconUrl: "https://officialinfinityofinfinity-pixel.github.io/Icon.png",
-maskableIconUrl: "https://officialinfinityofinfinity-pixel.github.io/Icon.png",
+              startUrl: "/Infinity-code-studio/"
+              iconUrl: base + "Icon.png",
+              maskableIconUrl: base + "Icon.png",
               splashScreenFadeOutDuration: 300,
               signingKey: { path: "./android.keystore", alias: "infinity" },
               appVersionName: "1.0.0",

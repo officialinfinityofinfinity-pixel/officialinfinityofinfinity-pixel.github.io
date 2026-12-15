@@ -3,17 +3,17 @@
   "short_name": "INFINITY CODE STUDIO",
   "description": "Your Code. Your Vision. One Platform.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#080b14",
   "theme_color": "#080b14",
   "orientation": "any",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "Icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-      "scope": "/",
     }
   ]
-}
+} 

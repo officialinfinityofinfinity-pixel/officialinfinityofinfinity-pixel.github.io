@@ -4797,17 +4797,19 @@ const css=document.createElement('style');css.textContent=`
 #privacyModal ul{margin:4px 0 0;padding-left:18px}
 #privacyModal .pf{padding:12px 18px;border-top:1px solid var(--line,#2a3a5e);text-align:right}`;document.head.appendChild(css);
 const m=document.createElement('div');m.id='privacyModal';
-m.innerHTML=`<div class="pbox" role="dialog" aria-modal="true"><div class="ph"><b>🔒 Privacy Policy</b><small>INFINITY CODE STUDIO · Last updated: December 13, 2026</small></div><div class="pb">
-<p>INFINITY CODE STUDIO ("we", "the app") is a browser-based coding workspace. This policy explains what information is used when you use it.</p>
-<h4>1. Information we use</h4><ul><li><b>Google Sign-In:</b> your name, email address and profile photo, used to sign you in and show your account.</li><li><b>Your projects:</b> code, saved versions, settings and Coins are stored in your own browser on your own device (local storage).</li><li><b>AI Assistant:</b> the messages you send (and your code, only if you choose "Include my code") are sent to the AI service to produce a reply.</li><li><b>Publishing:</b> if you publish, your site files are sent to GitHub using the access you provide.</li></ul>
-<h4>2. How we use it</h4><p>To sign you in, run the editor and preview, generate AI replies, publish your sites, and keep your Coin balance. We do not sell your personal information.</p>
-<h4>3. Third-party services</h4><p>The app relies on Google (sign-in), GitHub (publishing), an AI service provider, a rewarded-ad provider for earning Coins, and public CDNs for libraries such as Python (Pyodide). These services have their own privacy policies.</p>
-<h4>4. Storage and security</h4><p>Your projects stay on your device. Clearing browser data or using "Clear Local Workspace" in Settings permanently deletes them. Please do not put passwords or secret keys in your code.</p>
-<h4>5. Coins</h4><p>Coins are virtual in-app credits with no cash value. They are used for templates and AI messages.</p>
-<h4>6. Your choices</h4><ul><li>Sign out anytime from Settings.</li><li>Delete any project, or clear the whole local workspace.</li><li>Contact us to ask about your information.</li></ul>
-<h4>7. Children</h4><p>The app is not intended for children under 13.</p>
-<h4>8. Changes</h4><p>We may update this policy; the date above will change when we do.</p>
-<h4>9. Contact</h4><p>infinitycodestudio.official@gmail.com</p></div>
+m.innerHTML=`<div class="pbox" role="dialog" aria-modal="true"><div class="ph"><b>🔒 Privacy Policy</b><small>INFINITY CODE STUDIO · Last updated: December 15, 2026</small></div><div class="pb">
+<p>INFINITY CODE STUDIO ("we", "the app") is a coding workspace to write, preview and publish websites and run small programs. This is a short offline summary; the full policy is at the Privacy Policy link on the login screen and in Settings.</p>
+<h4>1. Information the app uses</h4><ul><li><b>Google Sign-In:</b> your name, email address and profile photo, to sign you in and show your account.</li><li><b>Your projects:</b> code, saved versions, settings, language and Coins are stored only on your device (local storage). We do not receive a copy.</li><li><b>AI Assistant:</b> the messages you send (and your code, only if you choose \"Include my code\") are sent to our backend and an AI service provider to produce a reply.</li><li><b>Reviews:</b> your name, email, rating and review text are stored on our backend. Name, stars and text are public; your email is not shown.</li><li><b>Publishing:</b> your site files go straight from your device to GitHub using your own token, which stays on your device.</li><li><b>Ads:</b> the app includes Google AdSense code; Google may use cookies or device identifiers for ads.</li></ul>
+<h4>2. How we use it</h4><p>To sign you in, run the editor and preview, generate AI replies, publish your sites, show reviews and ads, and keep your Coin balance. We do not sell your personal information.</p>
+<h4>3. Third-party services</h4><p>Google (sign-in, Apps Script backend, Translate, AdSense), GitHub (publishing), an AI service provider, and public CDNs for libraries such as Python (Pyodide). Each has its own privacy policy.</p>
+<h4>4. Permissions</h4><p>The app needs internet access. It does not use your location, contacts, SMS, call logs, camera or microphone.</p>
+<h4>5. Storage and security</h4><p>Your projects stay on your device until you delete them. Clearing browser data or using \"Clear Local Workspace\" in Settings permanently deletes them. Please do not put passwords or secret keys in your code, reviews or published sites.</p>
+<h4>6. Delete your data</h4><ul><li>Settings &rarr; Sign out, and Settings &rarr; Clear Local Workspace.</li><li>To delete data on our backend (reviews, name, email, AI messages), email infinitycodestudio.official@gmail.com with the subject \"Delete my data\" from your sign-in email. We delete it within 30 days.</li></ul>
+<h4>7. Coins</h4><p>Coins are virtual in-app credits with no cash value.</p>
+<h4>8. Your rights</h4><p>You can ask to access, correct or delete your information or withdraw consent, including under India's Digital Personal Data Protection Act, 2023. We reply within 30 days.</p>
+<h4>9. Children</h4><p>The app is not intended for children under 13. If you are under 18, use it with a parent or guardian's permission.</p>
+<h4>10. Changes</h4><p>We may update this policy; the date above will change when we do.</p>
+<h4>11. Contact</h4><p>infinitycodestudio.official@gmail.com</p></div>
 <div class="pf"><button class="btn primary" id="privClose">I Understand</button></div></div>`;
 document.body.appendChild(m);
 const open=()=>m.classList.add('show'),close=()=>m.classList.remove('show');

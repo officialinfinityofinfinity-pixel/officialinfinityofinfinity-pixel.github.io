@@ -1,5 +1,5 @@
 const CACHE_NAME = 'infinity-code-studio-v4';
-const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.png'];
+const ASSETS = ['/', '/index.html', '/manifest.json', '/Icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(

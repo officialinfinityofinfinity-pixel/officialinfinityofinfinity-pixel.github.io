@@ -5070,7 +5070,7 @@ frame.parentNode.insertBefore(stage,frame);stage.appendChild(frame);
 const bar=document.createElement('div');bar.id='vfBar';
 bar.innerHTML='<select id="vfSize" class="btn small" aria-label="Video size"><option value="">📱 Normal preview</option><option value="shorts">Shorts 1080×1920 (9:16)</option><option value="long">Long 1920×1080 (16:9)</option></select>'+
 '<input id="vfSec" class="field" type="text" inputmode="text" placeholder="Auto / 5:00" aria-label="Video length: seconds, m:ss or h:mm:ss. Empty means automatic">'+
-'<button type="button" class="btn small primary" id="vfDown">⬇ Download Video (v3)</button>';
+'<button type="button" class="btn small primary" id="vfDown">⬇ Download Video (v4)</button>';
 stage.parentNode.insertBefore(bar,stage);
 const sel=bar.querySelector('#vfSize');
 
@@ -5246,7 +5246,9 @@ function recorder(SCALE,MAXA){
       advance(e.data.vf);mediaTick();parent.postMessage({vfr:{svg:snapshot(),busy:!!busyNow(),spoke}},'*');
     }catch(err){parent.postMessage({vfe:String(err)},'*')}
   });
-  addEventListener('load',()=>{anims();document.querySelectorAll('audio[autoplay]').forEach(a=>a.play());try{pressStart()}catch(x){console.error(x)}realST(()=>parent.postMessage({vfr:'ready'},'*'),50)});
+  addEventListener('load',async()=>{
+    for(let i=0;i<100&&!(innerWidth&&innerHeight);i++)await new Promise(r=>realST(r,30));
+    dispatchEvent(new Event('resize'));anims();document.querySelectorAll('audio[autoplay]').forEach(a=>a.play());try{pressStart()}catch(x){console.error(x)}realST(()=>parent.postMessage({vfr:'ready'},'*'),50)});
 }
 
 /* Small MP4 writer (no external library). Video data stays in Blobs so long videos do not fill RAM. */
@@ -5349,7 +5351,9 @@ async function download(){
     const ask=(v,extra,limit=60000)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('The animation did not respond')),limit);
       waiting={ok:r=>{clearTimeout(t);ok(r)},no:x=>{clearTimeout(t);no(x)}};
       if(v!==null)rec.contentWindow.postMessage({vf:v,...extra},'*')});
-    const ready=ask(null);rec.srcdoc=doc;document.body.appendChild(rec);await ready;
+    document.body.appendChild(rec);
+    await new Promise(r=>setTimeout(r,300)); /* let the frame get its size before the code runs */
+    const ready=ask(null);rec.srcdoc=doc;await ready;
 
     try{lock=await navigator.wakeLock.request('screen')}catch(e){}
     const AUTO_MAX=3*3600*FPS;

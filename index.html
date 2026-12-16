@@ -1985,7 +1985,7 @@ const p = getProject();
 if (!p) return;
 const frame = document.getElementById("preview");
 if (detectLang($("codeEditor").value) === "py") {
-frame.srcdoc = '<body style="margin:0;padding:18px;font:13px/1.6 system-ui;background:#0b1220;color:#8b9ab3">🐍 Python code detected.<br>Press <b style="color:#55e2e8">▶ Run</b> to run it in the INFINITY Terminal below.</body>';
+frame.srcdoc = '<body style="margin:0;padding:18px;font:13px/1.6 system-ui;background:#0b1220;color:#8b9ab3">🐍 Python code detected.<br>Press <b style="color:#55e2e8">▶ Run</b> to start. Your animation will play in this box.</body>';
 previewSeen = true;
 return;
 }
@@ -4390,10 +4390,27 @@ applyAppLang(false);
   function write(target,msg,kind){
     const line=document.createElement('div');
     line.textContent=String(msg);
-    if(kind==='error') line.style.color='#ff8585';
+    if(kind==='error'){ line.style.color='#ff8585'; line.textContent=explain(String(line.textContent))+line.textContent; line.style.whiteSpace='pre-wrap'; }
     else if(kind==='success') line.style.color='#65e6a4';
     else if(kind==='info') line.style.color='#73baff';
     target.appendChild(line);target.scrollTop=target.scrollHeight;
+  }
+  function explain(t){
+    let m;
+    if((m=t.match(/No file '([^']+)'|No such file or directory: '([^']+)'/))){const f=m[1]||m[2];
+      return /\.(png|jpe?g|gif|bmp|webp)$/i.test(f)?'📷 Photo needed: tap "Add image" and choose a photo for "'+f+'", then Run again.\n\n':'📄 Missing file: "'+f+'". Add it in the Files tab.\n\n';}
+    if((m=t.match(/ModuleNotFoundError: No module named '([^']+)'/)))return '📦 Library "'+m[1]+'" is not available. Try installing it in the Libraries tab; some libraries cannot run in a browser.\n\n';
+    if(/SyntaxError|IndentationError/.test(t))return '✏️ Code writing mistake. Check the line number below.\n\n';
+    if(/Could not download|Failed to fetch|NetworkError/i.test(t))return '🌐 Internet problem: check your connection and Run again.\n\n';
+    if(/could not be read/i.test(t))return '📷 The phone blocked that file. Download it to the phone, then add it again.\n\n';
+    return '⚠️ Python stopped because of this error:\n\n';
+  }
+  function needsPhoto(code,runtime,target){
+    if(!/image\.load|Image\.open|imread/.test(code)||/\.save\(|savefig|imwrite/.test(code))return false;
+    const names=code.replace(/#.*$/gm,'').match(/['"][^'"\n]+\.(png|jpe?g|gif|bmp|webp)['"]/gi)||[];
+    const miss=names.map(n=>n.slice(1,-1)).find(n=>!runtime.FS.analyzePath(n.startsWith('/')?n:projectDir+'/'+n).exists);
+    if(miss)write(target,'📷 Photo needed: tap "Add image" and choose a photo for "'+miss+'", then Run again.','info');
+    return !!miss;
   }
   function setText(id,msg){$(id).textContent=String(msg);}
   function tab(name){
@@ -4437,14 +4454,15 @@ applyAppLang(false);
   // ---- pygame (graphics) support ----
   let gameRunning=false;
   async function runGame(code,target){
-    if(gameRunning){window.__itStop=true;write(target,'पिछला animation रोका जा रहा है, Run दोबारा दबाएँ।','info');return;}
+    if(gameRunning){window.__itStop=true;write(target,'Stopping the previous animation. Tap Run again.','info');return;}
     gameRunning=true;window.__itStop=false;
     try{
       const runtime=await loadRuntime();
+      if(needsPhoto(code,runtime,target))return;
       const cv=document.createElement('canvas');cv.id='canvas';cv.tabIndex=0;
       cv.style.cssText='display:block;width:100%;max-width:480px;margin:0 auto 8px;background:#000;border-radius:8px;touch-action:none';
       cv.oncontextmenu=e=>e.preventDefault();
-      // animation को Live Preview box के ऊपर दिखाना
+      // show the animation inside the Python panel
       document.getElementById('itStage')?.remove();
       const stage=document.createElement('div');stage.id='itStage';
       stage.style.cssText='position:relative;background:#000;border-radius:8px;margin-bottom:10px;display:flex;justify-content:center';
@@ -4452,9 +4470,9 @@ applyAppLang(false);
       close.style.cssText='position:absolute;top:8px;right:8px;padding:6px 12px;border:0;border-radius:8px;background:#ffffff30;color:#fff';
       close.onclick=()=>{window.__itStop=true;stage.remove();};
             cv.style.margin='0';cv.style.maxHeight='100%';cv.style.objectFit='contain';
-      stage.append(cv,close);target.before(stage);
+      stage.append(cv,close);$('itMain').replaceChildren(stage);
       stage.scrollIntoView({behavior:'smooth',block:'center'});
-      write(target,'▶ Animation चल रहा है।','info');
+      write(target,'▶ Animation is running.','info');
       await runtime.loadPackagesFromImports(code);
       runtime.canvas.setCanvas2D(cv);
       runtime._api._skip_unwind_fatal_error=true;
@@ -4473,16 +4491,35 @@ async def _it_tick():
     if getattr(js.window,'__itStop',False): raise SystemExit
 
 class _ItLoops(ast.NodeTransformer):
-    # बाहर वाले while loop में browser को साँस लेने का समय देना
+    # give the browser time to draw inside while loops
     def visit_FunctionDef(self,n): return n
     visit_AsyncFunctionDef=visit_ClassDef=visit_FunctionDef
     def visit_While(self,n):
         n.body.insert(0,ast.parse('await _it_tick()').body[0]); return n
 
+def _it_async(tree):
+    funcs={n.name:n for n in tree.body if isinstance(n,ast.FunctionDef)}
+    names=set()
+    for _ in funcs:
+        for k,f in funcs.items():
+            if any(isinstance(x,ast.While) or (isinstance(x,ast.Call) and getattr(x.func,'id',None) in names) for x in ast.walk(f)): names.add(k)
+    class Aw(ast.NodeTransformer):
+        def visit_Call(self,n):
+            self.generic_visit(n)
+            return ast.Await(n) if getattr(n.func,'id',None) in names else n
+        def visit_FunctionDef(self,n):
+            if n.name not in names: return n
+            n.body=[self.visit(x) for x in n.body]
+            loop=_ItLoops(); n.body=[loop.visit(x) for x in n.body]
+            return ast.AsyncFunctionDef(**{k:getattr(n,k) for k in n._fields})
+        def visit_ClassDef(self,n): return n
+        visit_Lambda=visit_AsyncFunctionDef=visit_ClassDef
+    return Aw().visit(tree)
+
 _it_buf=io.StringIO()
 try:
     with contextlib.redirect_stdout(_it_buf), contextlib.redirect_stderr(_it_buf):
-        _tree=ast.fix_missing_locations(_ItLoops().visit(ast.parse(_it_code)))
+        _tree=ast.fix_missing_locations(_it_async(_ItLoops().visit(ast.parse(_it_code))))
         _r=eval(compile(_tree,'<game>','exec',flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT),{'__name__':'__main__','_it_tick':_it_tick})
         if inspect.iscoroutine(_r): await _r
 except SystemExit: pass
@@ -4497,21 +4534,23 @@ _it_buf.getvalue()
   $('itAsset').addEventListener('change',async e=>{
     const f=e.target.files[0];if(!f)return;
     const out=$('itPythonOutput');
-    try{const data=new Uint8Array(await f.arrayBuffer()); // फ़ाइल तुरंत पढ़ें
+    try{const data=new Uint8Array(await f.arrayBuffer()); // read the file immediately
       const runtime=await loadRuntime();
       runtime.FS.writeFile(projectDir+'/'+f.name,data);
       if(f.type.startsWith('image/'))runtime.FS.writeFile(projectDir+'/logo.png',data);
-      write(out,'✓ तस्वीर जुड़ गई: '+f.name+' (logo.png नाम से भी)','success');
+      write(out,'✓ Photo added: '+f.name+' (also saved as logo.png)','success');
     }catch(err){write(out,err.message||err,'error');}
     e.target.value='';
   });
 
   async function runPython(code,target){
-    if(gameRunning){window.__itStop=true;write(target,'पिछला animation रोका जा रहा है, Run दोबारा दबाएँ।','info');return;}
+    if(gameRunning){window.__itStop=true;write(target,'Stopping the previous animation. Tap Run again.','info');return;}
     target.replaceChildren();
+    $('itMain').replaceChildren();
     if(/^\s*(import|from)\s+pygame\b/m.test(code))return runGame(code,target);
     try{
       const runtime=await loadRuntime();
+      if(needsPhoto(code,runtime,target))return;
       runtime.globals.set('_infinity_user_code',code);
       await runtime.loadPackagesFromImports(code);
       const raw=await runtime.runPythonAsync(`
@@ -4546,7 +4585,7 @@ json.dumps({'out':_infinity_buffer.getvalue(),'imgs':_imgs})
       runtime.globals.delete('_infinity_user_code');
       const res=JSON.parse(raw),result=res.out;
       if(result||!res.imgs.length)write(target,result || '✓ Program finished with no output.',result.includes('Traceback')?'error':'success');
-      res.imgs.forEach(([m,d])=>{const im=document.createElement('img');im.src='data:'+m+';base64,'+d;im.style.cssText='max-width:100%;background:#fff;border-radius:8px;margin:8px 0;display:block';target.appendChild(im)});
+      res.imgs.forEach(([m,d])=>{const im=document.createElement('img');im.src='data:'+m+';base64,'+d;im.style.cssText='max-width:100%;background:#fff;border-radius:8px;margin:8px 0;display:block';$('itMain').appendChild(im)});
       await persistFiles();
     }catch(e){write(target,e.stack||e,'error');}
   }
@@ -4655,14 +4694,18 @@ _it_buf.getvalue()
     const name=prompt('New folder name');if(!name)return;
     try{const runtime=await loadRuntime();runtime.globals.set('_it_new_name',name);await runtime.runPythonAsync(`\n_p=os.path.normpath(os.path.join(${JSON.stringify(projectDir)},_it_new_name))\nif not _p.startswith(${JSON.stringify(projectDir)}+os.sep): raise ValueError('Invalid folder path')\nos.makedirs(_p,exist_ok=False)\n`);await persistFiles();await refreshFiles();}catch(e){alert(e.message||e);}
   });
-  // Python ON: पूरा system Live Preview box में; OFF: सामान्य preview
+  // Python ON: full system in the preview box; OFF: normal preview
   const frame=$('preview'), card=frame.parentElement;
+  const main=document.createElement('div');main.id='itMain';
+  frame.before(main); // one main box for every Python animation and picture
+  const css=document.createElement('style');
+  css.textContent='#itMain:not(:empty){background:#000;padding:8px;min-height:320px}#itMain:not(:empty)+#preview{display:none!important}';
+  document.head.appendChild(css);
   window.itDock=on=>{
     if(root.parentElement!==card)frame.after(root);
     root.style.cssText=on?'margin:0;border-radius:0;border-width:1px 0':'display:none';
-    frame.style.display=on?'none':'';
     if(on)tab('python');
-    else{window.__itStop=true;$('itStage')?.remove();}
+    else{window.__itStop=true;main.replaceChildren();}
   };
   $('itPythonCode').style.display='none';
   $('itClearPython').style.display='none';

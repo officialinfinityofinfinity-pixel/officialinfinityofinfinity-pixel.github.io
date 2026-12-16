@@ -5070,7 +5070,7 @@ frame.parentNode.insertBefore(stage,frame);stage.appendChild(frame);
 const bar=document.createElement('div');bar.id='vfBar';
 bar.innerHTML='<select id="vfSize" class="btn small" aria-label="Video size"><option value="">📱 Normal preview</option><option value="shorts">Shorts 1080×1920 (9:16)</option><option value="long">Long 1920×1080 (16:9)</option></select>'+
 '<input id="vfSec" class="field" type="text" inputmode="text" placeholder="Auto / 5:00" aria-label="Video length: seconds, m:ss or h:mm:ss. Empty means automatic">'+
-'<button type="button" class="btn small primary" id="vfDown">⬇ Download Video</button>';
+'<button type="button" class="btn small primary" id="vfDown">⬇ Download Video (v3)</button>';
 stage.parentNode.insertBefore(bar,stage);
 const sel=bar.querySelector('#vfSize');
 
@@ -5149,6 +5149,24 @@ function recorder(SCALE,MAXA){
   window.cancelAnimationFrame=i=>{rafs=rafs.filter(x=>x.id!==i)};
   const gc=HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext=function(t,o){if(/webgl/.test(t))o=Object.assign({},o,{preserveDrawingBuffer:true});return gc.call(this,t,o)};
+  /* Speech cannot be recorded, but its timing is simulated so the animation does not get stuck */
+  let spoke=false,talking=0;
+  if(window.speechSynthesis){
+    const q=[],fire=(u,type)=>{try{u.dispatchEvent(new Event(type))}catch(x){console.error(x)}};
+    const next=()=>{if(talking||!q.length)return;const u=q.shift();fire(u,'start');
+      talking=window.setTimeout(()=>{talking=0;fire(u,'end');next()},Math.max(600,String(u.text).length*70/(u.rate||1)))};
+    const fake={speak:u=>{spoke=true;q.push(u);next()},cancel:()=>{q.length=0;window.clearTimeout(talking);talking=0},pause(){},resume(){},getVoices:()=>[],
+      get speaking(){return !!talking},get pending(){return q.length>0},paused:false,addEventListener(){},removeEventListener(){}};
+    try{Object.defineProperty(window,'speechSynthesis',{configurable:true,get:()=>fake})}catch(x){}
+  }
+  /* Press the START / PLAY button automatically, the way a viewer would */
+  function pressStart(){
+    const shown=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
+    const list=[...document.querySelectorAll('button,[role=button],input[type=button],input[type=submit],[id*=start i],[class*=start i],[onclick]')].filter(shown);
+    const word=/start|play|begin|▶|शुरू|चालू/i;
+    const b=list.find(e=>word.test((e.textContent||e.value||'').trim().slice(0,40)))||list.find(e=>word.test(e.id+' '+e.getAttribute('class')))||(list.length===1?list[0]:null);
+    if(b)b.click();else if(/tap|click|touch/i.test(document.body.innerText.slice(0,300)))document.body.click();
+  }
   const born=new WeakMap();
   function busyNow(){return timers.some(x=>!x.every)||clips.some(c=>c.to===null)||(off&&last()>now/1000)||document.getAnimations().some(a=>{const e=a.effect&&a.effect.getComputedTiming().endTime;return isFinite(e)&&born.has(a)&&now-born.get(a)<e})}
   const run=(f,a)=>{try{typeof f==='function'?f(...a):(0,eval)(f)}catch(e){console.error(e)}};
@@ -5225,10 +5243,10 @@ function recorder(SCALE,MAXA){
     if(e.source!==parent||!e.data||e.data.vf===undefined)return;
     try{
       if(e.data.vf==='audio'){const a=await audio(e.data.sec);parent.postMessage({vfr:a},'*',a?[a.l.buffer,a.r.buffer]:[]);return}
-      advance(e.data.vf);mediaTick();parent.postMessage({vfr:{svg:snapshot(),busy:!!busyNow()}},'*');
+      advance(e.data.vf);mediaTick();parent.postMessage({vfr:{svg:snapshot(),busy:!!busyNow(),spoke}},'*');
     }catch(err){parent.postMessage({vfe:String(err)},'*')}
   });
-  addEventListener('load',()=>{anims();document.querySelectorAll('audio[autoplay]').forEach(a=>a.play());realST(()=>parent.postMessage({vfr:'ready'},'*'),50)});
+  addEventListener('load',()=>{anims();document.querySelectorAll('audio[autoplay]').forEach(a=>a.play());try{pressStart()}catch(x){console.error(x)}realST(()=>parent.postMessage({vfr:'ready'},'*'),50)});
 }
 
 /* Small MP4 writer (no external library). Video data stays in Blobs so long videos do not fill RAM. */
@@ -5353,11 +5371,12 @@ async function download(){
     },error:e=>{fail=e}});
     enc.configure({...cfg,codec:ok});
 
-    let prev='',still=0,frames=0;
+    let prev='',still=0,frames=0,spoke=false;
     const clock=n=>{const t=Math.floor(n/FPS);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
     for(let i=0;i<total;i++){
       if(stop||fail||finish)break;
       const r=await ask(i*1000/FPS);
+      spoke=spoke||r.spoke;
       const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(r.svg);
       await img.decode();
       ctx.drawImage(img,0,0,W,H);
@@ -5381,14 +5400,14 @@ async function download(){
       video.parts=[new Blob(video.parts).slice(0,video.sizes.reduce((x,y)=>x+y,0))];
     }
     msg.textContent='Adding sound…';
-    let audio=null,note='';
+    let audio=null,note=spoke?' • Speech voice is not included':'';
     try{
       const pcm=await ask('audio',{sec:frames/FPS},600000);
       if(pcm){audio=await encodeAudio(pcm);
-        if(!audio)note=' • This browser cannot add sound';
-        else if(pcm.missing)note=' • Some sound files could not be loaded';
+        if(!audio)note+=' • This browser cannot add sound';
+        else if(pcm.missing)note+=' • Some sound files could not be loaded';
         if(frames/FPS>MAXA+1)note+=' • Sound covers the first '+clock(MAXA*FPS)+' only';}
-    }catch(e){console.error(e);note=' • Sound could not be added'}
+    }catch(e){console.error(e);note+=' • Sound could not be added'}
     const blob=mp4(video,audio,W,H),name='infinity-'+S.name+'.mp4';
     const url=URL.createObjectURL(blob);
     modal.querySelector('b').textContent='✅ Video is ready';

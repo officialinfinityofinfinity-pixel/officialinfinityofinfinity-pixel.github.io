@@ -5280,7 +5280,7 @@ window.__lg3d={camera,scene,renderer,frame:()=>renderer.render(scene,camera),set
 </style>
 <script>
 (function(){
-const SIZES={shorts:{w:360,h:640,name:'shorts-1080x1920'},long:{w:640,h:360,name:'long-1920x1080'}};
+const SIZES={shorts:{w:360,h:640,name:'shorts-1080x1920'},long:{w:640,h:360,name:'long-1920x1080'},square:{w:360,h:360,name:'square-1080x1080'},feed:{w:360,h:450,name:'feed-1080x1350'},tall:{w:360,h:480,name:'portrait-1080x1440'},classic:{w:480,h:360,name:'classic-1440x1080'}};
 const SCALE=3,FPS=30;
 const frame=document.getElementById('preview');
 if(!frame)return;
@@ -5288,7 +5288,7 @@ if(!frame)return;
 const stage=document.createElement('div');stage.id='vfStage';
 frame.parentNode.insertBefore(stage,frame);stage.appendChild(frame);
 const bar=document.createElement('div');bar.id='vfBar';
-bar.innerHTML='<select id="vfSize" class="btn small" aria-label="Video size"><option value="">📱 Normal preview</option><option value="shorts">Shorts 1080×1920 (9:16)</option><option value="long">Long 1920×1080 (16:9)</option></select>'+
+bar.innerHTML='<select id="vfSize" class="btn small" aria-label="Video size"><option value="">📱 Normal preview</option><option value="shorts">Shorts 1080×1920 (9:16)</option><option value="long">Long 1920×1080 (16:9)</option><option value="square">Square 1080×1080 (1:1)</option><option value="feed">Instagram Post 1080×1350 (4:5)</option><option value="tall">Portrait 1080×1440 (3:4)</option><option value="classic">Classic 1440×1080 (4:3)</option></select>'+
 '<input id="vfSec" class="field" type="text" inputmode="text" placeholder="Auto / 5:00" aria-label="Video length: seconds, m:ss or h:mm:ss. Empty means automatic">'+
 '<button type="button" class="btn small primary" id="vfDown">⬇ Download Video (v4)</button><span id="vfInfo"></span>';
 stage.parentNode.insertBefore(bar,stage);
@@ -5818,42 +5818,26 @@ const $=id=>document.getElementById(id);
 /* Templates button: New Update और Save Version के बीच */
 const tb=document.createElement('button');tb.type='button';tb.className='btn primary';tb.textContent='✨ Templates';
 tb.onclick=()=>$('tplModal').classList.add('show');$('saveBtn').before(tb);
+tb.parentNode.style.cssText='display:flex;flex-wrap:nowrap;gap:6px;width:100%';
+[...tb.parentNode.children].forEach(b=>b.style.cssText='flex:1 1 auto;min-width:0;padding:11px 4px;font-size:13px;white-space:nowrap');
 /* Project लाइन में New Project */
 const nb=document.createElement('button');nb.type='button';nb.className='btn small primary';nb.textContent='＋ New Project';
 nb.onclick=()=>openModal('Create a new project','Give your website project a name.','My Project',v=>{if(!v.trim())return;createProject(v.trim());const p=getProject();p.code='';if(p.versions[0])p.versions[0].code='';saveState(false);setEditorFromState();updatePreview()});
-$('saveState').before(nb);
+nb.style.marginInlineStart='auto';$('saveState').before(nb);
+$('saveState').style.cssText='flex-basis:100%;text-align:end';
 /* Language search */
 const list=$('langList'),q=document.createElement('input');
 q.className='field notranslate';q.placeholder='🔍 Language, country or flag…';q.autocomplete='off';q.style.cssText='display:none;width:100%;margin:10px 0';list.before(q);
-const names=(loc,type,c)=>{try{return new Intl.DisplayNames([loc],{type}).of(c)}catch(e){return''}};
-const filter=()=>{const v=q.value.trim().toLowerCase();[...list.children].forEach(b=>{
- const flag=(b.querySelector('span')||b).textContent.trim();
- const cc=[...flag].map(ch=>String.fromCharCode(ch.codePointAt(0)-0x1F1E6+65)).join('');
- const lc=(b.dataset.k||'').split(' ')[0];
- let extra='';if(/^[A-Z]{2}$/.test(cc))extra=names('en','region',cc)+' '+names('hi','region',cc);
- extra+=' '+names('hi','language',lc);
- b.style.display=((b.dataset.k||'')+' '+extra).toLowerCase().includes(v)?'flex':'none'})};
+const names=(loc,type,c)=>{try{return new Intl.DisplayNames([loc],{type}).of(c)||''}catch(e){return''}};
+const norm=t=>t.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const LOCS=[...new Set(['en',...APP_LANGS.map(l=>l[0])])],cache={};
+const words=l=>cache[l[0]]||(cache[l[0]]=(()=>{const cc=[...l[3]].map(ch=>String.fromCharCode(ch.codePointAt(0)-0x1F1E6+65)).join('');
+ const lc=l[0].split('-')[0],all=[l[0],l[1],l[2],l[3]];
+ LOCS.forEach(x=>{all.push(names(x,'language',lc));if(/^[A-Z]{2}$/.test(cc))all.push(names(x,'region',cc))});
+ return norm(all.join(' | '))})());
+const filter=()=>{const v=norm(q.value.trim());[...list.children].forEach((b,i)=>{b.style.display=APP_LANGS[i]&&words(APP_LANGS[i]).includes(v)?'flex':'none'})};
 q.oninput=filter;
 new MutationObserver(()=>{const open=list.style.display!=='none';q.style.display=open?'block':'none';if(!open)q.value=''}).observe(list,{attributes:true,attributeFilter:['style']});
-/* AI: photo भेजना */
-const f=document.createElement('input');f.type='file';f.accept='image/*';f.hidden=true;
-const pb=document.createElement('button');pb.type='button';pb.className='btn mic';pb.title='Send photo';pb.textContent='📷';
-$('aiSend').before(pb,f);pb.onclick=()=>{if(!aiBusy)f.click()};
-f.onchange=async()=>{const file=f.files[0];f.value='';if(!file||aiBusy)return;
- if(!navigator.onLine)return toast('Internet is needed for the AI Assistant.');
- if(!isAdmin()&&getCoins()<2){toast('Not enough coins. Each AI message costs 2 Coins.');return openCoinModal()}
- aiBusy=true;let paid=false;
- try{const img=await createImageBitmap(file),k=Math.min(1,1024/Math.max(img.width,img.height)),c=document.createElement('canvas');
-  c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  const data=c.toDataURL('image/jpeg',.8).split(',')[1];
-  if(!isAdmin()){setCoins(getCoins()-2);paid=true}
-  aiChat.push({role:'user',content:'📷 Photo'});renderChat();
-  const ask='Look at the attached photo and help with it. If no image is attached or you cannot see it, reply with only NO_IMAGE.';
-  const ans=await postAI({prompt:ask,message:ask,image:{mimeType:'image/jpeg',data}});
-  if(/NO_IMAGE/.test(ans))throw new Error('The AI server cannot read photos yet.');
-  aiChat.push({role:'assistant',content:ans});
- }catch(e){if(paid)setCoins(getCoins()+2);aiChat.push({role:'assistant',error:true,content:'Photo not sent: '+(e.message||e)})}
- aiBusy=false;renderChat()};
 })();
 </script>
 </body>

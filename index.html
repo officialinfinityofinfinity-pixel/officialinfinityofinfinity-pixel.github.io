@@ -5049,5 +5049,247 @@ window.__lg3d={camera,scene,renderer,frame:()=>renderer.render(scene,camera),set
 })();
 
 </script>
+<!-- ===== INFINITY VIDEO: Shorts / Long size + MP4 download ===== -->
+<style>
+#vfBar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 13px;align-items:center}
+#vfBar input{width:90px}
+#vfStage.on{position:relative;overflow:hidden;margin:0 auto;background:#000}
+#vfStage.on .preview-frame{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}
+#vfModal{position:fixed;inset:0;z-index:100000;background:rgba(3,8,18,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center}
+#vfModal canvas{max-width:80vw;max-height:55vh;background:#000}
+</style>
+<script>
+(function(){
+const SIZES={shorts:{w:360,h:640,name:'shorts-1080x1920'},long:{w:640,h:360,name:'long-1920x1080'}};
+const SCALE=3,FPS=30;
+const frame=document.getElementById('preview');
+if(!frame)return;
+
+const stage=document.createElement('div');stage.id='vfStage';
+frame.parentNode.insertBefore(stage,frame);stage.appendChild(frame);
+const bar=document.createElement('div');bar.id='vfBar';
+bar.innerHTML='<select id="vfSize" class="btn small" aria-label="Video size"><option value="">📱 Normal preview</option><option value="shorts">Shorts 1080×1920 (9:16)</option><option value="long">Long 1920×1080 (16:9)</option></select>'+
+'<input id="vfSec" class="field" type="number" min="1" max="600" placeholder="सेकंड" aria-label="Animation length in seconds">'+
+'<button type="button" class="btn small primary" id="vfDown">⬇ Download Video</button>';
+stage.parentNode.insertBefore(bar,stage);
+const sel=bar.querySelector('#vfSize');
+
+function fit(){
+  const s=SIZES[sel.value];
+  if(!s){stage.className='';stage.removeAttribute('style');frame.removeAttribute('style');return}
+  const max=Math.max(200,stage.parentNode.clientWidth),k=Math.min(max/s.w,520/s.h);
+  stage.className='on';stage.style.width=s.w*k+'px';stage.style.height=s.h*k+'px';
+  frame.style.width=s.w+'px';frame.style.height=s.h+'px';frame.style.transform='scale('+k+')';
+}
+sel.onchange=()=>{fit();updatePreview()};
+new ResizeObserver(fit).observe(stage.parentNode);
+
+/* यह कोड रिकॉर्डिंग वाले iframe के अंदर चलता है */
+function recorder(SCALE){
+  let now=0,id=1,timers=[],rafs=[];
+  const realST=window.setTimeout.bind(window),base=Date.now();
+  try{Object.defineProperty(window,'devicePixelRatio',{get:()=>SCALE})}catch(e){}
+  performance.now=()=>now;Date.now=()=>base+now;
+  window.setTimeout=(f,d,...a)=>{timers.push({id,f,a,t:now+Math.max(1,+d||0)});return id++};
+  window.setInterval=(f,d,...a)=>{d=Math.max(4,+d||0);timers.push({id,f,a,t:now+d,every:d});return id++};
+  window.clearTimeout=window.clearInterval=i=>{timers=timers.filter(x=>x.id!==i)};
+  window.requestAnimationFrame=f=>{rafs.push({id,f});return id++};
+  window.cancelAnimationFrame=i=>{rafs=rafs.filter(x=>x.id!==i)};
+  const gc=HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext=function(t,o){if(/webgl/.test(t))o=Object.assign({},o,{preserveDrawingBuffer:true});return gc.call(this,t,o)};
+  const born=new WeakMap();
+  const run=(f,a)=>{try{typeof f==='function'?f(...a):(0,eval)(f)}catch(e){console.error(e)}};
+  function anims(){document.getAnimations().forEach(a=>{if(!born.has(a)){born.set(a,now);a.pause()}})}
+  function advance(t){
+    anims();
+    for(let n=0;n<5000;n++){
+      let m=null;for(const x of timers)if(x.t<=t&&(!m||x.t<m.t))m=x;
+      if(!m)break;
+      now=Math.max(now,m.t);
+      if(m.every)m.t+=m.every;else timers.splice(timers.indexOf(m),1);
+      run(m.f,m.a||[]);
+    }
+    now=t;
+    const r=rafs;rafs=[];r.forEach(x=>run(x.f,[t]));
+    document.body.offsetWidth;anims();
+    document.getAnimations().forEach(a=>{try{a.pause();a.currentTime=t-born.get(a)}catch(e){}});
+    document.querySelectorAll('svg').forEach(s=>{if(s.pauseAnimations){s.pauseAnimations();s.setCurrentTime(t/1000)}});
+  }
+  const PROPS=('display position top right bottom left float clear z-index box-sizing width height min-width min-height max-width max-height margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left '+
+  'border-top border-right border-bottom border-left border-top-left-radius border-top-right-radius border-bottom-left-radius border-bottom-right-radius outline box-shadow '+
+  'background-color background-image background-size background-position background-repeat background-clip -webkit-background-clip -webkit-text-fill-color -webkit-text-stroke color opacity visibility overflow-x overflow-y '+
+  'font-family font-size font-weight font-style line-height letter-spacing word-spacing text-align text-transform text-decoration text-shadow text-indent white-space word-break overflow-wrap direction vertical-align '+
+  'flex-direction flex-wrap flex-grow flex-shrink flex-basis justify-content align-items align-content align-self justify-items justify-self order row-gap column-gap grid-template-columns grid-template-rows grid-template-areas grid-column-start grid-column-end grid-row-start grid-row-end grid-auto-flow '+
+  'transform transform-origin transform-style translate rotate scale perspective perspective-origin backface-visibility filter backdrop-filter clip-path mask-image mix-blend-mode object-fit object-position list-style border-collapse border-spacing table-layout '+
+  'fill fill-opacity stroke stroke-width stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-opacity stop-color stop-opacity text-anchor dominant-baseline offset-path offset-distance offset-rotate d r cx cy x y rx ry').split(' ');
+  const css=cs=>{let s='';for(const p of PROPS){const v=cs.getPropertyValue(p);if(v)s+=p+':'+v+';'}return s+'animation:none;transition:none;'};
+  function pseudo(el,which){
+    const cs=getComputedStyle(el,which),c=cs.content;
+    if(!c||c==='none'||c==='normal')return null;
+    const s=document.createElement('span');s.setAttribute('style',css(cs));
+    if(/^".*"$/.test(c))s.textContent=c.slice(1,-1).replace(/\\(.)/g,'$1');
+    return s;
+  }
+  function pixels(el,w,h){
+    try{if(el.tagName==='CANVAS')return el.toDataURL();
+      const c=document.createElement('canvas');c.width=w;c.height=h;gc.call(c,'2d').drawImage(el,0,0,w,h);return c.toDataURL()}catch(e){return ''}
+  }
+  function copy(el){
+    if(/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|IFRAME|LINK|META)$/i.test(el.tagName))return null;
+    const cs=getComputedStyle(el);
+    let out;
+    if(el.tagName==='CANVAS'||el.tagName==='IMG'||el.tagName==='VIDEO'){
+      out=document.createElement('img');
+      const d=pixels(el,el.width||el.videoWidth||el.naturalWidth||1,el.height||el.videoHeight||el.naturalHeight||1);
+      if(d)out.setAttribute('src',d);
+    }else out=el.cloneNode(false);
+    [...out.attributes].forEach(a=>{if(/^on/i.test(a.name)||a.name==='class')out.removeAttribute(a.name)});
+    out.setAttribute('style',css(cs));
+    if(out.tagName!=='IMG'){
+      const b=el instanceof HTMLElement&&pseudo(el,'::before');if(b)out.appendChild(b);
+      el.childNodes.forEach(n=>{if(n.nodeType===3)out.appendChild(n.cloneNode());else if(n.nodeType===1){const c=copy(n);if(c)out.appendChild(c)}});
+      const a=el instanceof HTMLElement&&pseudo(el,'::after');if(a)out.appendChild(a);
+      if(el.tagName==='INPUT')out.setAttribute('value',el.value);
+      if(el.tagName==='TEXTAREA')out.textContent=el.value;
+    }
+    return out;
+  }
+  function snapshot(){
+    const w=innerWidth,h=innerHeight;
+    const root=document.createElement('div'),h1=getComputedStyle(document.documentElement),b1=getComputedStyle(document.body);
+    const clear=c=>c.backgroundImage==='none'&&c.backgroundColor==='rgba(0, 0, 0, 0)';
+    const bg=clear(h1)?b1:h1;
+    root.setAttribute('style','position:relative;overflow:hidden;width:'+w+'px;height:'+h+'px;background-color:'+(clear(bg)?'#fff':bg.backgroundColor)+';background-image:'+bg.backgroundImage+';background-size:'+bg.backgroundSize+';background-position:'+bg.backgroundPosition);
+    const body=copy(document.body),d=document.createElement('div');
+    d.setAttribute('style',body.getAttribute('style'));
+    if(bg===b1)d.style.background='transparent';
+    while(body.firstChild)d.appendChild(body.firstChild);
+    root.appendChild(d);
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w*SCALE+'" height="'+h*SCALE+'" viewBox="0 0 '+w+' '+h+'"><foreignObject width="'+w+'" height="'+h+'">'+
+      new XMLSerializer().serializeToString(root).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')+'</foreignObject></svg>';
+  }
+  addEventListener('message',e=>{
+    if(e.source!==parent||!e.data||e.data.vf===undefined)return;
+    try{
+      if(e.data.vf==='length'){anims();let m=0;document.getAnimations().forEach(a=>{const t=a.effect&&a.effect.getComputedTiming().endTime;if(isFinite(t)&&t>m)m=t});parent.postMessage({vfr:m},'*');return}
+      advance(e.data.vf);parent.postMessage({vfr:snapshot()},'*');
+    }catch(err){parent.postMessage({vfe:String(err)},'*')}
+  });
+  addEventListener('load',()=>{anims();realST(()=>parent.postMessage({vfr:'ready'},'*'),50)});
+}
+
+/* छोटा MP4 writer (बिना किसी बाहरी library) */
+function mp4(samples,avcC,W,H){
+  const u32=(...n)=>{const b=new Uint8Array(n.length*4),d=new DataView(b.buffer);n.forEach((v,i)=>d.setUint32(i*4,v>>>0));return b};
+  const str=s=>Uint8Array.from(s,c=>c.charCodeAt(0));
+  const cat=a=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let p=0;a.forEach(x=>{o.set(x,p);p+=x.length});return o};
+  const box=(t,...c)=>{const b=cat(c);return cat([u32(b.length+8),str(t),b])};
+  const N=samples.length,dur=N*1000,TS=FPS*1000;
+  const matrix=u32(0x10000,0,0,0,0x10000,0,0,0,0x40000000);
+  const keys=samples.map((s,i)=>s.key?i+1:0).filter(Boolean);
+  const ftyp=box('ftyp',str('isom'),u32(512),str('isomiso2avc1mp41'));
+  const moov=offset=>{
+    const avc1=box('avc1',new Uint8Array(6),new Uint8Array([0,1]),new Uint8Array(16),new Uint8Array([W>>8,W&255,H>>8,H&255]),u32(0x480000,0x480000,0),new Uint8Array([0,1]),new Uint8Array(32),new Uint8Array([0,24,255,255]),box('avcC',avcC));
+    const stbl=box('stbl',box('stsd',u32(0,1),avc1),box('stts',u32(0,1,N,1000)),box('stss',u32(0,keys.length,...keys)),box('stsc',u32(0,1,1,N,1)),box('stsz',u32(0,0,N,...samples.map(s=>s.data.length))),box('stco',u32(0,1,offset)));
+    const mdia=box('mdia',box('mdhd',u32(0,0,0,TS,dur,0x55c40000)),box('hdlr',u32(0,0),str('vide'),u32(0,0,0),str('V\0')),
+      box('minf',box('vmhd',u32(1,0,0)),box('dinf',box('dref',u32(0,1),box('url ',u32(1)))),stbl));
+    const tkhd=box('tkhd',u32(3,0,0,1,0,dur,0,0,0,0),matrix,u32(W<<16,H<<16));
+    return box('moov',box('mvhd',u32(0,0,0,TS,dur,0x10000,0x1000000,0,0),matrix,u32(0,0,0,0,0,0,2)),box('trak',tkhd,mdia));
+  };
+  const size=samples.reduce((n,s)=>n+s.data.length,0);
+  const head=cat([ftyp,moov(ftyp.length+moov(0).length+8),u32(size+8),str('mdat')]);
+  return new Blob([head,...samples.map(s=>s.data)],{type:'video/mp4'});
+}
+
+let busy=false;
+async function download(){
+  if(busy)return;
+  const key=sel.value,S=SIZES[key];
+  if(!S){toast('पहले Shorts या Long साइज़ चुनें');return}
+  if(!window.VideoEncoder){toast('इस ब्राउज़र में वीडियो नहीं बन सकता। Chrome में खोलें।');return}
+  if(detectLang($('codeEditor').value)==='py'){toast('Python कोड का वीडियो नहीं बन सकता');return}
+  busy=true;
+  let stop=false,enc=null,rec=null;
+  const modal=document.createElement('div');modal.id='vfModal';
+  modal.innerHTML='<b>वीडियो बन रहा है… यह स्क्रीन खुली रखें</b><canvas></canvas><div></div><button type="button" class="btn">Cancel</button>';
+  document.body.appendChild(modal);
+  const cv=modal.querySelector('canvas'),msg=modal.querySelector('div'),btn=modal.querySelector('button');
+  btn.onclick=()=>{if(busy)stop=true;else modal.remove()};
+  const W=S.w*SCALE,H=S.h*SCALE;cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  try{
+    rec=document.createElement('iframe');
+    rec.setAttribute('sandbox','allow-scripts');
+    rec.style.cssText='position:fixed;left:0;top:0;border:0;opacity:.01;pointer-events:none;z-index:-1;width:'+S.w+'px;height:'+S.h+'px';
+    const inject='<script>('+recorder+')('+SCALE+')<\/script>';
+    let doc=renderDoc(getProject());
+    const m=doc.match(/<head[^>]*>|<html[^>]*>|<!doctype[^>]*>/i);
+    doc=m?doc.slice(0,m.index+m[0].length)+inject+doc.slice(m.index+m[0].length):inject+doc;
+    let waiting=null;
+    const onMsg=e=>{if(e.source!==rec.contentWindow||!e.data||!waiting)return;const w=waiting;waiting=null;e.data.vfe?w.no(new Error(e.data.vfe)):w.ok(e.data.vfr)};
+    addEventListener('message',onMsg);rec.cleanup=()=>removeEventListener('message',onMsg);
+    const ask=v=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('एनीमेशन से जवाब नहीं मिला')),20000);
+      waiting={ok:r=>{clearTimeout(t);ok(r)},no:x=>{clearTimeout(t);no(x)}};
+      if(v!==null)rec.contentWindow.postMessage({vf:v},'*')});
+    const ready=ask(null);rec.srcdoc=doc;document.body.appendChild(rec);await ready;
+
+    let sec=parseFloat(bar.querySelector('#vfSec').value);
+    if(!(sec>0)){const ms=await ask('length');sec=ms>0?ms/1000:10}
+    sec=Math.min(sec,600);
+    const total=Math.ceil(sec*FPS);
+
+    const cfg={width:W,height:H,bitrate:8e6,framerate:FPS,avc:{format:'avc'}};
+    let ok=null;
+    for(const codec of ['avc1.640028','avc1.4d0028','avc1.420028']){
+      if((await VideoEncoder.isConfigSupported({...cfg,codec})).supported){ok=codec;break}}
+    if(!ok)throw new Error('इस डिवाइस में MP4 (H.264) encoder नहीं है');
+    const samples=[];let avcC=null,fail=null;
+    enc=new VideoEncoder({output:(c,meta)=>{
+      if(meta&&meta.decoderConfig&&meta.decoderConfig.description){const d=meta.decoderConfig.description;avcC=new Uint8Array(ArrayBuffer.isView(d)?d.buffer.slice(d.byteOffset,d.byteOffset+d.byteLength):d.slice(0))}
+      const data=new Uint8Array(c.byteLength);c.copyTo(data);samples.push({data,key:c.type==='key'});
+    },error:e=>{fail=e}});
+    enc.configure({...cfg,codec:ok,latencyMode:'realtime'});
+
+    for(let i=0;i<total;i++){
+      if(stop||fail)break;
+      const svg=await ask(i*1000/FPS);
+      const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+      await img.decode();
+      ctx.drawImage(img,0,0,W,H);
+      const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});
+      enc.encode(f,{keyFrame:i%(FPS*2)===0});f.close();
+      while(enc.encodeQueueSize>4)await new Promise(r=>setTimeout(r,10));
+      msg.textContent=Math.round((i+1)*100/total)+'%  ('+((i+1)/FPS).toFixed(1)+' / '+sec.toFixed(1)+' सेकंड)';
+    }
+    if(fail)throw fail;
+    if(stop){modal.remove();return}
+    await enc.flush();
+    if(samples.length!==total||!avcC)throw new Error('वीडियो के कुछ फ्रेम नहीं बने');
+    const blob=mp4(samples,avcC,W,H),name='infinity-'+S.name+'.mp4';
+    const url=URL.createObjectURL(blob);
+    modal.querySelector('b').textContent='✅ वीडियो तैयार है';
+    msg.textContent=(blob.size/1048576).toFixed(1)+' MB';
+    const a=document.createElement('a');a.href=url;a.download=name;a.className='btn primary';a.textContent='⬇ मोबाइल में सेव करें';
+    modal.insertBefore(a,btn);a.click();
+    const file=new File([blob],name,{type:'video/mp4'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      const sh=document.createElement('button');sh.type='button';sh.className='btn';sh.textContent='↗ Share / Save';
+      sh.onclick=()=>navigator.share({files:[file]}).catch(()=>{});modal.insertBefore(sh,btn);
+    }
+    btn.textContent='बंद करें';
+    btn.onclick=()=>{modal.remove();URL.revokeObjectURL(url)};
+  }catch(e){
+    console.error(e);
+    modal.querySelector('b').textContent='❌ वीडियो नहीं बन पाया';
+    msg.textContent=e.message||String(e);btn.textContent='बंद करें';btn.onclick=()=>modal.remove();
+  }finally{
+    busy=false;
+    if(enc&&enc.state!=='closed')enc.close();
+    if(rec){rec.cleanup&&rec.cleanup();rec.remove()}
+  }
+}
+bar.querySelector('#vfDown').onclick=download;
+})();
+</script>
 </body>
 </html>

@@ -1421,7 +1421,7 @@ sandbox="allow-scripts allow-forms allow-modals"
     <div class="it-toolbar"><span class="it-muted">Python 3 · Pyodide</span><span class="it-muted" id="itPythonVersion"></span></div>
     <textarea class="it-editor" id="itPythonCode" spellcheck="false">print("Welcome to INFINITY Code Studio!")
 print("2 + 3 =", 2 + 3)</textarea>
-    <div class="it-toolbar" style="margin-top:10px"><button class="it-btn primary" id="itRunPython">▶ Run Python</button><button class="it-btn" id="itClearPython">Clear Code</button></div>
+    <div class="it-toolbar" style="margin-top:10px"><button class="it-btn primary" id="itRunPython">▶ Run Python</button><button class="it-btn" id="itStopPython" type="button">■ Stop</button><button class="it-btn" type="button" onclick="document.getElementById('itAsset').click()">🖼 Add image</button><input type="file" id="itAsset" accept="image/*" hidden><button class="it-btn" id="itClearPython">Clear Code</button></div>
     <div class="it-output" id="itPythonOutput">Python output will appear here.</div>
   </div>
   <div class="it-panel" id="itPanel-files">
@@ -4431,8 +4431,70 @@ applyAppLang(false);
     const json=await runtime.runPythonAsync(`\nimport os, json\n_data={}\nfor _root,_dirs,_files in os.walk(${JSON.stringify(projectDir)}):\n    for _name in _files:\n        _path=os.path.join(_root,_name)\n        try:\n            with open(_path,'r',encoding='utf-8') as _f: _data[os.path.relpath(_path,${JSON.stringify(projectDir)}).replace('\\\\','/')] = _f.read()\n        except (UnicodeDecodeError,OSError): pass\njson.dumps(_data)\n`);
     localStorage.setItem(STORE_KEY,json);
   }
+  // ---- pygame (graphics) support ----
+  let gameRunning=false;
+  async function runGame(code,target){
+    if(gameRunning){window.__itStop=true;write(target,'पिछला animation रोका जा रहा है, Run दोबारा दबाएँ।','info');return;}
+    gameRunning=true;window.__itStop=false;
+    try{
+      const runtime=await loadRuntime();
+      const cv=document.createElement('canvas');cv.id='canvas';cv.tabIndex=0;
+      cv.style.cssText='display:block;width:100%;max-width:480px;margin:0 auto 8px;background:#000;border-radius:8px;touch-action:none';
+      cv.oncontextmenu=e=>e.preventDefault();
+      target.appendChild(cv);
+      await runtime.loadPackagesFromImports(code);
+      runtime.canvas.setCanvas2D(cv);
+      runtime._api._skip_unwind_fatal_error=true;
+      runtime.globals.set('_it_code',code);
+      const out=await runtime.runPythonAsync(`
+import ast, asyncio, io, os, contextlib, traceback, inspect, js
+os.environ['SDL_EMSCRIPTEN_KEYBOARD_ELEMENT']='#canvas'
+import pygame
+if not hasattr(pygame,'_it_set_mode'): pygame._it_set_mode=pygame.display.set_mode
+def _it_mode(size=(0,0),*a,**k):
+    return pygame._it_set_mode(size if size and size[0] and size[1] else (480,480))
+pygame.display.set_mode=_it_mode
+
+async def _it_tick():
+    await asyncio.sleep(1/60)
+    if getattr(js.window,'__itStop',False): raise SystemExit
+
+class _ItLoops(ast.NodeTransformer):
+    # बाहर वाले while loop में browser को साँस लेने का समय देना
+    def visit_FunctionDef(self,n): return n
+    visit_AsyncFunctionDef=visit_ClassDef=visit_FunctionDef
+    def visit_While(self,n):
+        n.body.insert(0,ast.parse('await _it_tick()').body[0]); return n
+
+_it_buf=io.StringIO()
+try:
+    with contextlib.redirect_stdout(_it_buf), contextlib.redirect_stderr(_it_buf):
+        _tree=ast.fix_missing_locations(_ItLoops().visit(ast.parse(_it_code)))
+        _r=eval(compile(_tree,'<game>','exec',flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT),{'__name__':'__main__','_it_tick':_it_tick})
+        if inspect.iscoroutine(_r): await _r
+except SystemExit: pass
+except Exception: _it_buf.write(traceback.format_exc())
+_it_buf.getvalue()
+`);
+      if(out)write(target,out,out.includes('Traceback')?'error':'success');
+    }catch(e){write(target,e.stack||e,'error');}
+    finally{gameRunning=false;}
+  }
+  $('itStopPython').addEventListener('click',()=>{window.__itStop=true;});
+  $('itAsset').addEventListener('change',async e=>{
+    const f=e.target.files[0];if(!f)return;
+    const out=$('itPythonOutput');
+    try{const runtime=await loadRuntime();
+      runtime.FS.writeFile(projectDir+'/'+f.name,new Uint8Array(await f.arrayBuffer()));
+      write(out,'✓ तस्वीर जुड़ गई: '+f.name,'success');
+    }catch(err){write(out,err.message||err,'error');}
+    e.target.value='';
+  });
+
   async function runPython(code,target){
+    if(gameRunning){window.__itStop=true;write(target,'पिछला animation रोका जा रहा है, Run दोबारा दबाएँ।','info');return;}
     target.replaceChildren();
+    if(/^\s*(import|from)\s+pygame\b/m.test(code))return runGame(code,target);
     try{
       const runtime=await loadRuntime();
       runtime.globals.set('_infinity_user_code',code);

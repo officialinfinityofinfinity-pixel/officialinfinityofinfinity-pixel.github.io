@@ -1343,10 +1343,10 @@ flex-wrap: wrap;
 ><button class="btn small" id="lineToggle">Line numbers</button
 ><span style="display:flex;gap:6px;align-items:center;flex-wrap:nowrap;flex-basis:100%"><button class="btn small" id="autoTypeBtn" type="button" title="Replay your code as live typing">▶ Auto Type</button
 ><button class="btn small" id="autoStopBtn" type="button" style="display:none" title="Stop and show full code">⏹ Stop</button
-><select id="autoSpeed" class="btn small" title="Typing speed" aria-label="Typing speed"><option value="1">Normal (1.0x)</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="1.75">1.75x</option><option value="2">2.0x</option><option value="2">2.5x</option>
-<option value="2">3.0x</option>
-<option value="2">3.5x</option>
-<option value="2">4.0x</option></select
+><select id="autoSpeed" class="btn small" title="Typing speed" aria-label="Typing speed"><option value="1">Normal (1.0x)</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="1.75">1.75x</option><option value="2">2.0x</option><option value="2.5">2.5x</option>
+<option value="3">3.0x</option>
+<option value="3.5">3.5x</option>
+<option value="4">4.0x</option></select
 ></span><span style="display:flex;gap:6px;align-items:center;flex-basis:100%"><button class="btn small primary" type="button" data-go="smart">Smart Search</button><button class="btn small" id="moreBtn" aria-label="More options" title="More options" style="margin-inline-start:auto;font-size:18px;line-height:1;padding:4px 11px;font-weight:800">⋮</button></span><span class="muted" style="font-size: 11px; margin-left: auto"
 >Live editing enabled</span
 >
@@ -2662,19 +2662,24 @@ function autoTypeTick() {
 if (!autoTyping.active || autoTyping.paused) return;
 const ta = $("codeEditor"), full = autoTyping.full;
 const speed = parseFloat($("autoSpeed").value) || 1;
-const step = Math.max(1, Math.ceil(full.length / 2500));
-autoTyping.pos = Math.min(full.length, autoTyping.pos + step);
-const pos = autoTyping.pos;
+const t0 = performance.now();
+/* time based: speed stays the same even when the phone is slow */
+const dt = Math.min(250, t0 - (autoTyping.last || t0 - 33));
+autoTyping.last = t0;
+autoTyping.acc = (autoTyping.acc || 0) + dt / 1000 * 25 * speed * Math.max(1, full.length / 2500);
+const step = Math.floor(autoTyping.acc);
+autoTyping.acc -= step;
+if (step > 0) {
+const pos = autoTyping.pos = Math.min(full.length, autoTyping.pos + step);
 __taValDesc.set.call(ta, full.slice(0, pos));
 try { ta.setSelectionRange(pos, pos); } catch (e) {}
 edLayers();
 ta.scrollTop = ta.scrollHeight;
 syncScroll();
 if (pos >= full.length) { autoTypeEnd(true); toast("✓ Auto typing finished"); return; }
-const ch = full[pos - 1];
-const base = ch === "\n" ? 110 : ch === " " ? 28 : ch === "." || ch === "," ? 60 : 38;
-const d = base * (0.6 + Math.random() * 0.8);
-autoTyping.timer = setTimeout(autoTypeTick, Math.max(4, d / speed));
+}
+const cost = performance.now() - t0;
+autoTyping.timer = setTimeout(autoTypeTick, Math.max(33 - cost, cost, 8));
 }
 function autoTypeStart() {
 const ta = $("codeEditor");
@@ -2682,6 +2687,8 @@ const full = ta.value;
 if (!full.trim()) { toast("Editor is empty. Write or paste some code first."); return; }
 autoTyping.full = full;
 autoTyping.pos = 0;
+autoTyping.last = 0;
+autoTyping.acc = 0;
 autoTyping.paused = false;
 autoTyping.active = true;
 Object.defineProperty(ta, "value", {
@@ -2697,7 +2704,7 @@ autoTypeTick();
 }
 $("autoTypeBtn").onclick = () => {
 if (!autoTyping.active) return autoTypeStart();
-if (autoTyping.paused) { autoTyping.paused = false; autoTypeUI(); autoTypeTick(); }
+if (autoTyping.paused) { autoTyping.paused = false; autoTyping.last = 0; autoTypeUI(); autoTypeTick(); }
 else { autoTyping.paused = true; clearTimeout(autoTyping.timer); autoTypeUI(); }
 };
 $("autoStopBtn").onclick = () => autoTypeEnd(true);
@@ -5268,6 +5275,10 @@ window.__lg3d={camera,scene,renderer,frame:()=>renderer.render(scene,camera),set
 <style>
 #vfBar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 13px;align-items:center}
 #vfBar input{width:110px}
+#vfSize,#vfQ{background:linear-gradient(90deg,#347cf0,#7656e8)!important;color:#fff!important;-webkit-text-fill-color:#fff;border:0!important;font-weight:600;flex:1;min-width:0}
+#vfSize option,#vfQ option{background:#121a2c;color:#fff;-webkit-text-fill-color:#fff}
+#vfRow #vfDown{margin-left:0;flex:1 1 auto;padding-left:8px;padding-right:8px}
+#vfRow #vfSec{width:70px}
 #vfStage.on{position:relative;overflow:hidden;margin:0 auto;background:#000}
 #vfStage.on .preview-frame{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}
 #vfModal{position:fixed;inset:0;z-index:100000;background:rgba(3,8,18,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center}
@@ -5292,7 +5303,7 @@ const bar=document.createElement('div');bar.id='vfBar';
 bar.innerHTML='<select id="vfSize" class="btn small" aria-label="Video size"><option value="">📱 Normal preview</option><option value="shorts">Shorts 1080×1920 (9:16)</option><option value="long">Long 1920×1080 (16:9)</option><option value="square">Square 1080×1080 (1:1)</option><option value="feed">Instagram Post 1080×1350 (4:5)</option><option value="tall">Portrait 1080×1440 (3:4)</option><option value="classic">Classic 1440×1080 (4:3)</option></select>'+
 '<select id="vfQ" class="btn small" aria-label="Video quality"><option value="2">720p (safe)</option><option value="3">1080p (needs more RAM)</option></select>'+
 '<input id="vfSec" class="field" type="text" inputmode="text" placeholder="Auto / 5:00" aria-label="Video length: seconds, m:ss or h:mm:ss. Empty means automatic">'+
-'<button type="button" class="btn small primary" id="vfDown">⬇ Download Video (v5)</button><span id="vfInfo"></span>';
+'<button type="button" class="btn small primary" id="vfDown">⬇ Download Video (v6)</button><span id="vfInfo"></span>';
 stage.parentNode.insertBefore(bar,stage);
 const sel=bar.querySelector('#vfSize');
 
@@ -5803,7 +5814,7 @@ view.onclick=()=>{on=!on;paint();if(on)runOrPreview()};
 toggle.addEventListener('change',paint);
 openBtn.before(view);openBtn.parentNode.classList.add('pv-head');
 const sec=document.getElementById('vfSec'),sz=document.getElementById('vfSize');
-if(sec&&sz){const row=document.createElement('div');row.id='vfRow';sz.before(row);row.append(sz,sec,mode)}else openBtn.after(mode);paint();
+if(sec&&sz){const row=document.createElement('div');row.id='vfRow';sz.before(row);const dl=document.getElementById('vfDown');dl.replaceWith(sz);row.append(dl,sec,mode)}else openBtn.after(mode);paint();
 }
 
 /* 4. ✎ से वर्शन का नाम बदलें */

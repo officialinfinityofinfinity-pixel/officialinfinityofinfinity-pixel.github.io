@@ -1340,15 +1340,15 @@ flex-wrap: wrap;
 ><button class="btn small" id="clearBtn">Clear</button
 ><span class="py-wrap"><button class="btn small" id="pyToggle" type="button" aria-pressed="false" title="Python mode ON / OFF">Python</button><span class="py-led off" id="pyLed" title="Python engine: OFF"></span></span
 ><button class="btn small" id="lineToggle">Line numbers</button
-><button class="btn small" id="autoTypeBtn" type="button" title="Replay your code as live typing">▶ Auto Type</button
+><span style="display:flex;gap:6px;align-items:center;flex-wrap:nowrap;flex-basis:100%"><button class="btn small" id="autoTypeBtn" type="button" title="Replay your code as live typing">▶ Auto Type</button
 ><button class="btn small" id="autoStopBtn" type="button" style="display:none" title="Stop and show full code">⏹ Stop</button
 ><select id="autoSpeed" class="btn small" title="Typing speed" aria-label="Typing speed"><option value="1">Normal (1.0x)</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="1.75">1.75x</option><option value="2">2.0x</option><option value="2">2.5x</option>
 <option value="2">3.0x</option>
 <option value="2">3.5x</option>
 <option value="2">4.0x</option></select
-><span class="muted" style="font-size: 11px; margin-left: auto"
+><button class="btn small" id="moreBtn" aria-label="More options" title="More options" style="font-size:18px;line-height:1;padding:4px 11px;font-weight:800">⋮</button></span><button class="btn small primary" type="button" data-go="smart">Smart Search</button><span class="muted" style="font-size: 11px; margin-left: auto"
 >Live editing enabled</span
-><button class="btn small" id="moreBtn" aria-label="More options" title="More options" style="font-size:18px;line-height:1;padding:4px 11px;font-weight:800">⋮</button>
+>
 </div>
 <div class="find-row">
 <input id="codeFind" class="field" placeholder="Find in code…" autocomplete="off" />
@@ -1441,20 +1441,6 @@ print("2 + 3 =", 2 + 3)</textarea>
   <div class="it-status" id="itStatus">● Runtime not loaded · It will load when you run Python or a terminal command.</div>
 </section>
 
-<div class="grid feature-grid" style="margin-top: 16px">
-<div class="card feature">
-<div class="eyebrow">SMART WORKFLOW</div>
-<h3>⌕ Find code naturally</h3>
-<p>Describe what you want to change and jump to matching code.</p>
-<button class="btn small" data-go="smart">Open Smart Search →</button>
-</div>
-<div class="card feature">
-<div class="eyebrow">SAFE EDITING</div>
-<h3>◷ Every save is a snapshot</h3>
-<p>Keep older versions safe and restore a previous version whenever you need.</p>
-<button class="btn small" data-go="history">View History →</button>
-</div>
-</div>
 </section>
 <section class="page" id="projects">
 <div class="heading">
@@ -4276,6 +4262,7 @@ const APP_LANGS = [
 ];
   
 const GT_MAP = { zh: "zh-CN", he: "iw" };
+[["ha","Hausa","Nigeria","🇳🇬","ha-NG"],["yo","Yorùbá","Nigeria","🇳🇬","yo-NG"],["ig","Igbo","Nigeria","🇳🇬","ig-NG"],["am","አማርኛ","Ethiopia","🇪🇹","am-ET"],["qu","Runasimi (Quechua)","Peru","🇵🇪","qu-PE"],["ht","Kreyòl Ayisyen","Haiti","🇭🇹","ht-HT"],["mg","Malagasy","Madagascar","🇲🇬","mg-MG"],["dz","རྫོང་ཁ","Bhutan","🇧🇹","dz-BT"],["fil","Filipino","Philippines","🇵🇭","fil-PH"]].forEach(l=>{if(!APP_LANGS.some(x=>x[0]===l[0]))APP_LANGS.push(l)});
 function gtCode(c) { return GT_MAP[c] || c; }
 function getAppLang() { try { return localStorage.getItem("infinity_app_lang") || "en"; } catch (e) { return "en"; } }
 function appVoiceLang() { const l = APP_LANGS.find((x) => x[0] === getAppLang()); return l ? l[4] : "en-US"; }
@@ -4739,7 +4726,39 @@ const TEMPLATES=[
 {n:"Mini Game",i:"🎮",c:T("Catch Game",`<p>Score: <b id="s">0</b></p><canvas id="c" width="300" height="400"></canvas>`,`body{background:#0d1117;color:#fff;text-align:center}canvas{background:#161b22;border-radius:12px;touch-action:none}`,`const c=document.getElementById('c'),x=c.getContext('2d');let px=130,sc=0,o={x:50,y:0};function mv(e){const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;px=Math.max(0,Math.min(240,t.clientX-r.left-30))}c.onmousemove=mv;c.ontouchmove=mv;setInterval(()=>{x.clearRect(0,0,300,400);o.y+=4;if(o.y>380){o={x:Math.random()*280,y:0};sc=Math.max(0,sc-1)}if(o.y>360&&o.x>px-10&&o.x<px+70){sc++;o={x:Math.random()*280,y:0}}document.getElementById('s').textContent=sc;x.fillStyle='#58a6ff';x.fillRect(px,380,60,12);x.fillStyle='#f7b731';x.beginPath();x.arc(o.x,o.y,10,0,7);x.fill()},30)`)},
 {n:"Todo App",i:"✅",c:T("Todo",`<div class="w"><h2>My Todos</h2><div><input id="i" placeholder="New task"><button onclick="a()">Add</button></div><ul id="l"></ul></div>`,`body{background:#eef1f8;display:flex;justify-content:center;padding:30px}.w{width:min(380px,100%);background:#fff;padding:20px;border-radius:16px}input{padding:10px;width:70%}button{padding:10px 14px}li{padding:10px 0;border-bottom:1px solid #eee;cursor:pointer}li.d{text-decoration:line-through;color:#999}`,`function a(){const i=document.getElementById('i');if(!i.value.trim())return;const li=document.createElement('li');li.textContent=i.value;li.onclick=()=>li.classList.toggle('d');li.ondblclick=()=>li.remove();document.getElementById('l').appendChild(li);i.value=''}`)}];
 /* ---- 1. Templates ---- */
-document.body.insertAdjacentHTML('beforeend',`<div class="modal-backdrop" id="tplModal"><div class="modal"><h2>📁 New Project</h2><p>Write your own code in the empty editor, or start from a ready-made template.</p><button class="btn primary" id="tplBlank" style="width:100%;margin-bottom:10px">✏️ Blank Editor (write your own code)</button><h3 style="margin:8px 0">Starter Templates</h3><div id="tplGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:45vh;overflow:auto"></div><div class="modal-actions"><button class="btn" data-close="tplModal">Close</button></div></div></div>`);
+/* ---- प्रीमियम टेम्पलेट ---- */
+const FX={
+galaxy:"for(let i=0;i<900;i++){const r=(i%300)*S/600,a=i*2.4+t*(1.2-r/S);dot(W/2+Math.cos(a)*r,H/2+Math.sin(a)*r*.45,1.6,200+r/3)}",
+warp:"for(let i=0;i<400;i++){const z=1-((i*.137+t*.25)%1),a=i*2.39;const r=(1-z)*(1-z)*S;line(W/2+Math.cos(a)*r,H/2+Math.sin(a)*r,W/2+Math.cos(a)*r*1.12,H/2+Math.sin(a)*r*1.12,190+i%80)}",
+matrix:"x.font='15px monospace';for(let i=0;i<W/14;i++){const y=(t*(90+i*37%160)+i*97)%(H+200);for(let j=0;j<14;j++){x.fillStyle=`hsla(140,100%,${j?50:90}%,${1-j/14})`;x.fillText(String.fromCharCode(0x30A0+(i*7+j+(t*6|0))%90),i*14,y-j*16)}}",
+aurora:"for(let k=0;k<5;k++)for(let i=0;i<W;i+=7){const y=H*.25+Math.sin(i*.008+t+k)*60+k*35;line(i,y,i,y+90+50*Math.sin(i*.02-t*2+k),130+k*35,.18)}",
+neural:"const P=[...Array(70)].map((_,i)=>[W/2+Math.sin(i*7+t*.2*(1+i%3))*W*.46,H/2+Math.cos(i*3+t*.15*(1+i%4))*H*.46]);P.forEach((p,i)=>{dot(...p,2.5,190);P.slice(i+1).forEach(q=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<110)line(...p,...q,210,1-d/110)})})",
+grid:"const h=H*.55;dot(W/2,h-60,S*.14,320);for(let i=-12;i<=12;i++)line(W/2+i*12,h,W/2+i*W*.22,H,300);for(let j=0;j<14;j++){const y=h+Math.pow((j+t)%14/14,2)*(H-h);line(0,y,W,y,185)}",
+orbit:"dot(W/2,H/2,22,40);for(let i=1;i<8;i++){const r=i*S/17,a=t*2/i+i;x.strokeStyle='#fff2';x.beginPath();x.ellipse(W/2,H/2,r,r*.4,0,0,7);x.stroke();dot(W/2+Math.cos(a)*r,H/2+Math.sin(a)*r*.4,4+i%3*3,i*50)}",
+dna:"for(let i=0;i<36;i++){const y=i*H/36,a=i*.35+t*2,p=W/2+Math.sin(a)*S*.22,q=W/2-Math.sin(a)*S*.22;line(p,y,q,y,220,.3);dot(p,y,4+2*Math.cos(a),185);dot(q,y,4-2*Math.cos(a),310)}",
+infinity:"for(let i=0;i<1200;i++){const a=i*.0052+t*.7,d=1+Math.sin(a)**2,n=Math.sin(i*91)*9;dot(W/2+S*.4*Math.cos(a)/d+n,H/2+S*.4*Math.sin(a)*Math.cos(a)/d+Math.cos(i*47)*9,1.5,(i*.3+t*50)%360)}",
+tunnel:"for(let i=0;i<30;i++){const z=((i+t*5)%30)/30,r=z*z*S*.9;x.strokeStyle=`hsl(${i*12+t*40},100%,60%)`;x.beginPath();for(let k=0;k<=6;k++){const a=k*Math.PI/3+t+i*.1;x.lineTo(W/2+Math.cos(a)*r,H/2+Math.sin(a)*r)}x.stroke()}",
+ocean:"for(let j=0;j<30;j++)for(let i=0;i<50;i++){const p=(j+4)/34,y=H*.35+p*p*H*.6+Math.sin(i*.4+t*2+j*.3)*18*p;dot(W/2+(i-25)*W*.05*p,y,2.4*p,180+j*4)}",
+fireworks:"for(let k=0;k<6;k++){const u=(t*.6+k/6)%1,c=(k*67+Math.floor(t*.6+k/6)*97)%360,cx=W*(.15+(k*.37)%.7),cy=H*(.2+(k*.23)%.4);for(let i=0;i<90;i++){const a=i*2.4,r=u*S*.3*(.5+(i%5)/10);dot(cx+Math.cos(a)*r,cy+Math.sin(a)*r+u*u*70,2.5*(1-u),c)}}"};
+const mk=(title,sub,fx)=>`<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
+<style>body{margin:0;height:100vh;overflow:hidden;background:#02030a;color:#fff;font-family:system-ui}canvas{position:fixed;inset:0}
+main{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:12vh;box-sizing:border-box;text-align:center}
+h1{margin:0;font-size:clamp(28px,9vw,64px);text-shadow:0 0 24px #3cf}p{opacity:.8}</style></head>
+<body><canvas id="c"></canvas><main><h1>${title}</h1><p>${sub}</p></main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H,S;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;S=Math.min(W,H)*1.3}
+addEventListener('resize',size);size();
+function dot(a,b,r,h){x.fillStyle='hsl('+h+',100%,65%)';x.beginPath();x.arc(a,b,Math.max(r,0),0,7);x.fill()}
+function line(a,b,d,e,h,o=1){x.strokeStyle='hsla('+h+',100%,65%,'+o+')';x.beginPath();x.moveTo(a,b);x.lineTo(d,e);x.stroke()}
+function draw(ms){const t=ms/1000;x.globalCompositeOperation='source-over';x.fillStyle='rgba(2,3,10,.3)';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';
+${fx};requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+<\/script></body></html>`;
+TEMPLATES.length=0;
+[["Galaxy Portfolio","🌌","Designer and developer","galaxy"],["Warp Launch","🚀","Launching soon","warp"],["Matrix Terminal","💻","Access granted","matrix"],["Aurora Studio","🌈","Creative studio","aurora"],["Neural AI","🧠","Intelligence, connected","neural"],["Synthwave City","🌆","Ride the neon grid","grid"],["Solar System","🪐","Explore the planets","orbit"],["DNA Lab","🧬","Science of tomorrow","dna"],["Infinity Intro","♾️","Code. Create. Innovate.","infinity"],["Hyper Tunnel","🌀","Enter the next level","tunnel"],["Digital Ocean","🌊","Data in motion","ocean"],["Celebration","🎆","Happy moments","fireworks"]].forEach(([n,i,sub,f])=>TEMPLATES.push({n,i,c:mk(n,sub,FX[f])}));
+document.body.insertAdjacentHTML('beforeend',`<div class="modal-backdrop" id="tplModal"><div class="modal"><h2>✨ Templates</h2><p>Write your own code in the empty editor, or start from a ready-made template.</p><button class="btn primary" id="tplBlank" style="width:100%;margin-bottom:10px">✏️ Blank Editor (write your own code)</button><h3 style="margin:8px 0">Starter Templates</h3><div id="tplGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;max-height:45vh;overflow:auto"></div><div class="modal-actions"><button class="btn" data-close="tplModal">Close</button></div></div></div>`);
 TEMPLATES.forEach(t=>{const b=document.createElement('button');b.className='btn';b.style.cssText='padding:12px 6px;text-align:center';b.innerHTML=`<div style="font-size:26px">${t.i}</div><b>${t.n}</b><div class="muted">🪙 ${TPL_COST} Coins</div>`;b.onclick=()=>useTpl(t);$('tplGrid').appendChild(b)});
 function useTpl(t){
  if(!curEmail())return toast("Please log in to use templates.");
@@ -4751,6 +4770,42 @@ function useTpl(t){
 $('tplBlank').onclick=()=>{$('tplModal').classList.remove('show');openModal("Create a new project","Give your website project a name.","e.g. My Portfolio",n=>{if(n.trim())createProject(n.trim())})};
 $('newProjectBtn').onclick=$('newProjectBtn2').onclick=()=>$('tplModal').classList.add('show');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));
+
+/* New Project → सीधा खाली एडिटर; Templates अलग बटन */
+['newProjectBtn','newProjectBtn2'].forEach(id=>{const n=$(id);if(!n)return;
+n.onclick=()=>{createProject('My Project '+(state.projects.length+1));const p=getProject();p.code='';if(p.versions[0])p.versions[0].code='';saveState(false);setEditorFromState();updatePreview()};
+const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='✨ Templates';b.style.marginLeft='8px';b.onclick=()=>$('tplModal').classList.add('show');n.after(b)});
+if($('tplBlank'))$('tplBlank').style.display='none';
+/* Smart merge */
+function smartMerge(old,add){
+ const code=add.replace(/\r/g,'').trim();
+ if(!old.trim()||/<!doctype|<html[\s>]/i.test(code))return{out:code,msg:'Full code replaced'};
+ const O=old.split('\n'),N=code.split('\n');
+ const gr=v=>{v=v.replace(/\s+/g,'');const g=new Set();for(let i=0;i<v.length-1;i++)g.add(v.slice(i,i+2));return g};
+ const sim=(a,b)=>{if(a.trim()===b.trim())return 1;const A=gr(a),B=gr(b);let n=0;A.forEach(k=>{if(B.has(k))n++});return 2*n/(A.size+B.size||1)};
+ /* पूरा function / CSS rule */
+ const head=N[0].trim().match(/^(?:async\s+)?function\s+[\w$]+\s*\(|^[^{};=()<]+\{/);
+ if(head&&code.endsWith('}')){const k=head[0].replace(/\{$/,'').trim();
+  const at=O.findIndex(l=>{const v=l.trim();return v.startsWith(k)&&/^\s*[({]|^$|^[\w\s,.$]*\)/.test(v.slice(k.length))});
+  if(at>=0){let d=0,seen=false;for(let j=at;j<O.length;j++){for(const ch of O[j]){if(ch==='{'){d++;seen=true}if(ch==='}')d--}
+   if(seen&&d<=0){O.splice(at,j-at+1,...N);return{out:O.join('\n'),msg:'Updated block at line '+(at+1)}}}}}
+ /* मिलती-जुलती लाइनें */
+ let done=0,last=-1;const rest=[];
+ N.forEach(line=>{if(line.trim().length<3)return;let best=0,at=-1;O.forEach((o,i)=>{const v=sim(o,line);if(v>best||(v===best&&i>last&&at<=last)){best=v;at=i}});
+  if(best===1){last=at}else if(best>=.7){O[at]=O[at].match(/^\s*/)[0]+line.trim();last=at;done++}else rest.push({line,after:last})});
+ if(rest.length){const lines=rest.map(r=>r.line);let at=rest[0].after+1;
+  if(!at){const first=lines[0].trim();const tag=first.startsWith('<')?'</body>':/^[.#@:\w\s,-]+\{|^[\w-]+\s*:[^=]+;$/.test(first)?'</style>':'<\/script>';
+   at=O.map(l=>l.includes(tag)).lastIndexOf(true);if(at<0)at=O.length}
+  O.splice(at,0,...lines);return{out:O.join('\n'),msg:(done?done+' line(s) changed, ':'')+lines.length+' line(s) added at line '+(at+1)}}
+ return{out:O.join('\n'),msg:done?done+' line(s) changed':'This code is already there'};
+}
+document.body.insertAdjacentHTML('beforeend',`<div class="modal-backdrop" id="updModal"><div class="modal"><h2>New Update</h2><p class="muted">Paste full code, or only the changed lines.</p><div style="display:flex;background:#0c1422;border-radius:10px;height:40vh;overflow:hidden;font:12px/18px monospace"><pre id="updNum" style="margin:0;padding:8px;overflow:hidden;opacity:.5;text-align:right;font:inherit">1</pre><textarea id="updText" wrap="off" spellcheck="false" aria-label="New code" style="flex:1;background:none;color:#e8eefc;border:0;padding:8px;resize:none;font:inherit"></textarea></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="updNo">Cancel</button><button class="btn primary" id="updGo">Apply New Update</button></div></div></div>`);
+const ut=$('updText'),un=$('updNum'),shut=()=>$('updModal').classList.remove('show');
+ut.oninput=()=>{un.textContent=ut.value.split('\n').map((_,i)=>i+1).join('\n');un.scrollTop=ut.scrollTop};ut.onscroll=()=>un.scrollTop=ut.scrollTop;
+$('newUpdateBtn').onclick=()=>{ut.value='';ut.oninput();$('updModal').classList.add('show')};$('updNo').onclick=shut;
+$('updGo').onclick=()=>{if(!ut.value.trim())return toast('Paste your code first.');const p=getProject(),old=$('codeEditor').value,r=smartMerge(old,ut.value);
+ p.code=old;saveVersion(p,'Before update',true);p.code=r.out;saveState(false);setEditorFromState();updatePreview();shut();toast(r.msg)};
+
 /* ---- 2. ZIP import ---- */
 async function unzip(buf){
  const v=new DataView(buf),u=new Uint8Array(buf),out=[];let e=u.length-22;
@@ -5721,11 +5776,13 @@ const openBtn=document.getElementById('openPreview'),toggle=document.getElementB
 if(openBtn&&toggle){
   const mode=document.createElement('button'),view=document.createElement('button');
   mode.type=view.type='button';mode.className='btn small';view.className='btn small primary';view.textContent='👁 View';
-  const paint=()=>{mode.textContent=toggle.checked?'🔴 Live':'✋ Manual';view.style.display=toggle.checked?'none':''};
-  mode.onclick=()=>{toggle.checked=!toggle.checked;toggle.dispatchEvent(new Event('change',{bubbles:true}));paint();if(toggle.checked)updatePreview()};
-  view.onclick=()=>runOrPreview();
-  toggle.addEventListener('change',paint);
-  openBtn.before(mode,view);openBtn.parentNode.style.flexWrap='wrap';paint();
+  let on=false;const fr=document.getElementById('preview'),box=document.getElementById('vfStage')||fr;
+document.head.insertAdjacentHTML('beforeend','<style>.pv-off{display:none!important}</style>');
+const paint=()=>{const live=toggle.checked,show=live||on;mode.textContent=live?'🔴 Live':'✋ Manual';view.style.display=live?'none':'';view.classList.toggle('primary',on);view.setAttribute('aria-pressed',on);box.classList.toggle('pv-off',!show);if(!show)fr.srcdoc=''};
+mode.onclick=()=>{toggle.checked=!toggle.checked;on=false;toggle.dispatchEvent(new Event('change',{bubbles:true}));paint();if(toggle.checked)runOrPreview()};
+view.onclick=()=>{on=!on;paint();if(on)runOrPreview()};
+toggle.addEventListener('change',paint);
+const sec=document.getElementById('vfSec');if(sec)sec.after(mode,view);else openBtn.before(mode,view);paint();
 }
 
 /* 4. ✎ से वर्शन का नाम बदलें */

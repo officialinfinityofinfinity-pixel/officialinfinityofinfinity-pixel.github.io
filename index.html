@@ -2028,6 +2028,7 @@ function updatePyUI() {
 const led = document.getElementById("pyLed"), btn = document.getElementById("pyToggle");
 if (led) { led.className = "py-led " + (pyMode ? "on" : "off"); led.title = "Python engine: " + (pyMode ? "ON" : "OFF"); }
 if (btn) { btn.classList.toggle("primary", pyMode); btn.setAttribute("aria-pressed", pyMode ? "true" : "false"); }
+if (window.itDock) window.itDock(pyMode);
 }
 function detectLangRaw(code) {
 const t = (code || "").trim();
@@ -4444,18 +4445,15 @@ applyAppLang(false);
       cv.oncontextmenu=e=>e.preventDefault();
       // animation को Live Preview box के ऊपर दिखाना
       document.getElementById('itStage')?.remove();
-      const pv=document.getElementById('preview');
       const stage=document.createElement('div');stage.id='itStage';
-      stage.style.cssText='position:absolute;z-index:5;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column';
-      const place=()=>Object.assign(stage.style,{left:pv.offsetLeft+'px',top:pv.offsetTop+'px',width:pv.offsetWidth+'px',height:pv.offsetHeight+'px'});
+      stage.style.cssText='position:relative;background:#000;border-radius:8px;margin-bottom:10px;display:flex;justify-content:center';
       const close=document.createElement('button');close.type='button';close.textContent='✕';
       close.style.cssText='position:absolute;top:8px;right:8px;padding:6px 12px;border:0;border-radius:8px;background:#ffffff30;color:#fff';
       close.onclick=()=>{window.__itStop=true;stage.remove();};
-      if(getComputedStyle(pv.parentElement).position==='static')pv.parentElement.style.position='relative';
-      cv.style.margin='0';cv.style.maxHeight='100%';cv.style.objectFit='contain';
-      stage.append(cv,close);pv.parentElement.appendChild(stage);place();
+            cv.style.margin='0';cv.style.maxHeight='100%';cv.style.objectFit='contain';
+      stage.append(cv,close);target.before(stage);
       stage.scrollIntoView({behavior:'smooth',block:'center'});
-      write(target,'▶ Animation ऊपर Live Preview box में चल रहा है।','info');
+      write(target,'▶ Animation चल रहा है।','info');
       await runtime.loadPackagesFromImports(code);
       runtime.canvas.setCanvas2D(cv);
       runtime._api._skip_unwind_fatal_error=true;
@@ -4639,7 +4637,7 @@ _it_buf.getvalue()
   }
   $('itRunCommand').addEventListener('click',()=>{const v=$('itCommand').value;$('itCommand').value='';command(v);});
   $('itCommand').addEventListener('keydown',e=>{if(e.key==='Enter'){$('itRunCommand').click();}});
-  $('itRunPython').addEventListener('click',()=>runPython($('itPythonCode').value,$('itPythonOutput')));
+  $('itRunPython').addEventListener('click',()=>runPython($('codeEditor').value,$('itPythonOutput')));
   $('itClearPython').addEventListener('click',()=>{$('itPythonCode').value='';setText('itPythonOutput','');});
   $('itInstallPackage').addEventListener('click',()=>installPackage($('itPackageName').value));
   $('itPackageName').addEventListener('keydown',e=>{if(e.key==='Enter')$('itInstallPackage').click();});
@@ -4654,7 +4652,19 @@ _it_buf.getvalue()
     const name=prompt('New folder name');if(!name)return;
     try{const runtime=await loadRuntime();runtime.globals.set('_it_new_name',name);await runtime.runPythonAsync(`\n_p=os.path.normpath(os.path.join(${JSON.stringify(projectDir)},_it_new_name))\nif not _p.startswith(${JSON.stringify(projectDir)}+os.sep): raise ValueError('Invalid folder path')\nos.makedirs(_p,exist_ok=False)\n`);await persistFiles();await refreshFiles();}catch(e){alert(e.message||e);}
   });
-  window.InfinityTerminal={run:async(code)=>{tab('python');$('itPythonCode').value=code;root.scrollIntoView({behavior:'smooth',block:'start'});await runPython(code,$('itPythonOutput'));}};
+  // Python ON: पूरा system Live Preview box में; OFF: सामान्य preview
+  const frame=$('preview'), card=frame.parentElement;
+  window.itDock=on=>{
+    if(root.parentElement!==card)frame.after(root);
+    root.style.cssText=on?'margin:0;border-radius:0;border-width:1px 0':'display:none';
+    frame.style.display=on?'none':'';
+    if(on)tab('python');
+    else{window.__itStop=true;$('itStage')?.remove();}
+  };
+  $('itPythonCode').style.display='none';
+  $('itClearPython').style.display='none';
+  window.itDock($('pyToggle').getAttribute('aria-pressed')==='true');
+  window.InfinityTerminal={run:async(code)=>{tab('python');$('itPythonCode').value=code;root.scrollIntoView({behavior:'smooth',block:'nearest'});await runPython(code,$('itPythonOutput'));}};
 })();
 </script>
 

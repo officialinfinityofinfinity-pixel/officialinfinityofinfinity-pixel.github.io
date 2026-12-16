@@ -1980,6 +1980,7 @@ h = end < 0 ? h + js : h.slice(0, end) + js + h.slice(end);
 return h;
 }
 function updatePreview() {
+if (document.getElementById("itStage") && detectLang($("codeEditor").value) !== "py") { window.__itStop = true; document.getElementById("itStage").remove(); }
 const p = getProject();
 if (!p) return;
 const frame = document.getElementById("preview");
@@ -4441,7 +4442,20 @@ applyAppLang(false);
       const cv=document.createElement('canvas');cv.id='canvas';cv.tabIndex=0;
       cv.style.cssText='display:block;width:100%;max-width:480px;margin:0 auto 8px;background:#000;border-radius:8px;touch-action:none';
       cv.oncontextmenu=e=>e.preventDefault();
-      target.appendChild(cv);
+      // animation को Live Preview box के ऊपर दिखाना
+      document.getElementById('itStage')?.remove();
+      const pv=document.getElementById('preview');
+      const stage=document.createElement('div');stage.id='itStage';
+      stage.style.cssText='position:absolute;z-index:5;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column';
+      const place=()=>Object.assign(stage.style,{left:pv.offsetLeft+'px',top:pv.offsetTop+'px',width:pv.offsetWidth+'px',height:pv.offsetHeight+'px'});
+      const close=document.createElement('button');close.type='button';close.textContent='✕';
+      close.style.cssText='position:absolute;top:8px;right:8px;padding:6px 12px;border:0;border-radius:8px;background:#ffffff30;color:#fff';
+      close.onclick=()=>{window.__itStop=true;stage.remove();};
+      if(getComputedStyle(pv.parentElement).position==='static')pv.parentElement.style.position='relative';
+      cv.style.margin='0';cv.style.maxHeight='100%';cv.style.objectFit='contain';
+      stage.append(cv,close);pv.parentElement.appendChild(stage);place();
+      stage.scrollIntoView({behavior:'smooth',block:'center'});
+      write(target,'▶ Animation ऊपर Live Preview box में चल रहा है।','info');
       await runtime.loadPackagesFromImports(code);
       runtime.canvas.setCanvas2D(cv);
       runtime._api._skip_unwind_fatal_error=true;

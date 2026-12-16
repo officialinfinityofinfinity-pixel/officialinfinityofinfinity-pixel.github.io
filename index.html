@@ -4413,18 +4413,19 @@ applyAppLang(false);
           document.head.appendChild(s);
         });
       }
-      py=await window.loadPyodide();
-      await py.runPythonAsync(`import os, json\nos.makedirs(${JSON.stringify(projectDir)}, exist_ok=True)\nos.chdir(${JSON.stringify(projectDir)})`);
+      const rt=await window.loadPyodide();
+      await rt.runPythonAsync(`import os, json\nos.makedirs(${JSON.stringify(projectDir)}, exist_ok=True)\nos.chdir(${JSON.stringify(projectDir)})`);
       const saved=localStorage.getItem(STORE_KEY);
       if(saved){
-        py.globals.set('_infinity_saved_files',saved);
-        await py.runPythonAsync(`\nimport json, os\nfor _path,_content in json.loads(_infinity_saved_files).items():\n    _full=os.path.normpath(os.path.join(${JSON.stringify(projectDir)},_path))\n    if not _full.startswith(${JSON.stringify(projectDir)}+os.sep): continue\n    os.makedirs(os.path.dirname(_full),exist_ok=True)\n    with open(_full,'w',encoding='utf-8') as _f: _f.write(_content)\n`);
-        py.globals.delete('_infinity_saved_files');
+        rt.globals.set('_infinity_saved_files',saved);
+        await rt.runPythonAsync(`\nimport json, os\nfor _path,_content in json.loads(_infinity_saved_files).items():\n    _full=os.path.normpath(os.path.join(${JSON.stringify(projectDir)},_path))\n    if not _full.startswith(${JSON.stringify(projectDir)}+os.sep): continue\n    os.makedirs(os.path.dirname(_full),exist_ok=True)\n    with open(_full,'w',encoding='utf-8') as _f: _f.write(_content)\n`);
+        rt.globals.delete('_infinity_saved_files');
       }
-      const version=await py.runPythonAsync('import sys; sys.version.split()[0]');
+      const version=await rt.runPythonAsync('import sys; sys.version.split()[0]');
       setText('itPythonVersion','Python '+version);
       status('● Python '+version+' ready · Project files are local to this browser.');
-      return py;
+      py=rt;
+      return rt;
     })();
     try{return await loading;}catch(e){py=null;status('● Runtime failed to load');throw e;}finally{loading=null;}
   }
@@ -4496,9 +4497,11 @@ _it_buf.getvalue()
   $('itAsset').addEventListener('change',async e=>{
     const f=e.target.files[0];if(!f)return;
     const out=$('itPythonOutput');
-    try{const runtime=await loadRuntime();
-      runtime.FS.writeFile(projectDir+'/'+f.name,new Uint8Array(await f.arrayBuffer()));
-      write(out,'✓ तस्वीर जुड़ गई: '+f.name,'success');
+    try{const data=new Uint8Array(await f.arrayBuffer()); // फ़ाइल तुरंत पढ़ें
+      const runtime=await loadRuntime();
+      runtime.FS.writeFile(projectDir+'/'+f.name,data);
+      if(f.type.startsWith('image/'))runtime.FS.writeFile(projectDir+'/logo.png',data);
+      write(out,'✓ तस्वीर जुड़ गई: '+f.name+' (logo.png नाम से भी)','success');
     }catch(err){write(out,err.message||err,'error');}
     e.target.value='';
   });

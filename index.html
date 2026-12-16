@@ -1988,7 +1988,7 @@ const p = getProject();
 if (!p) return;
 const frame = document.getElementById("preview");
 if (detectLang($("codeEditor").value) === "py") {
-frame.srcdoc = '<body style="margin:0;padding:18px;font:13px/1.6 system-ui;background:#0b1220;color:#8b9ab3">🐍 Python code detected.<br>Press <b style="color:#55e2e8">▶ Run</b> to start. Your animation will play in this box.</body>';
+frame.srcdoc = '<body style="margin:0;padding:18px;font:13px/1.6 system-ui;background:#0b1220;color:#8b9ab3">Python code detected.<br>Press <b style="color:#55e2e8">▶ Run</b> to start. Your animation will play in this box.</body>';
 previewSeen = true;
 return;
 }
@@ -3960,7 +3960,7 @@ document.getElementById("coinMsg").textContent = "You have " + c + " Coins. Publ
 document.getElementById("coinModal").classList.add("show");
 }
 let adTimer = null, adLeft = 0, adDone = false;
-const AD_LINES = ["∞ INFINITY CODE STUDIO — build websites on your phone", "✧ Free AI assistant writes the code for you", "🐍 Run Python right inside the app", "↗ Publish your site online in one tap", "🌐 15+ languages, made for India & the world"];
+const AD_LINES = ["∞ INFINITY CODE STUDIO — build websites on your phone", "✧ Free AI assistant writes the code for you", "Run Python right inside the app", "↗ Publish your site online in one tap", "🌐 15+ languages, made for India & the world"];
 function openAd() {
 if (isAdmin()) return;
 adLeft = AD_SECONDS; adDone = false;

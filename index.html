@@ -2480,7 +2480,7 @@ el.innerHTML = [...p.versions]
 .reverse()
 .map(
 (v) =>
-`<div class="version"><div class="project-icon">◷</div><div class="version-main"><b>${escapeHTML(v.label)}</b><small>${escapeHTML(v.date)} · Complete project snapshot</small></div><div class="version-actions"><button class="btn small" data-view="${v.id}">View</button><button class="btn small primary" data-restore="${v.id}">Restore This Version</button><button class="btn small" data-vmenu="${v.id}" aria-label="Share or export">⋮</button><button class="btn small danger" data-delete="${v.id}">Delete</button></div></div>`,
+`<div class="version"><div class="project-icon">◷</div><div class="version-main"><b>${escapeHTML(v.label)}</b><small>${escapeHTML(v.date)} · Complete project snapshot</small></div><div class="version-actions"><button class="btn small" data-view="${v.id}">View</button><button class="btn small primary" data-restore="${v.id}">Restore This Version</button><button class="btn small" data-vmenu="${v.id}" aria-label="Share or export">⋮</button><button class="btn small danger" data-delete="${v.id}">Delete</button><button class="btn small" data-rename="${v.id}" aria-label="Rename">✎</button></div></div>`,
 )
 .join("");
 }
@@ -2757,6 +2757,10 @@ document.getElementById("formatBtn").onclick = () => formatCode();
 const EXTS = { html: "html", css: "css", js: "js", ts: "ts", py: "py", sql: "sql", json: "json", c: "c", java: "java", php: "php" };
 function fileNameFor(code, base) {
 const ext = EXTS[detectLang(code)] || "txt";
+const DEF = { html: "index.html", css: "style.css", js: "script.js", py: "main.py" };
+const own = String(base || "").match(/^[^\\/:*?"<>|]+\.(html?|css|js|ts|py|sql|json|c|java|php|txt)$/i);
+if (own) return own[0];
+if (DEF[detectLang(code)]) return DEF[detectLang(code)];
 return (String(base || "infinity-project").replace(/[^a-z0-9-]/gi, "-").replace(/-+/g, "-") || "infinity-project") + "." + ext;
 }
 function exportFile(code, base) {
@@ -4267,7 +4271,8 @@ const APP_LANGS = [
 ["lt","Lietuvių","Lithuania","🇱🇹","lt-LT"],["lv","Latviešu","Latvia","🇱🇻","lv-LV"],["et","Eesti","Estonia","🇪🇪","et-EE"],["is","Íslenska","Iceland","🇮🇸","is-IS"],
 ["ga","Gaeilge","Ireland","🇮🇪","ga-IE"],["cy","Cymraeg","Wales, UK","🏴󠁧󠁢󠁷󠁬󠁳󠁿","cy-GB"],["mt","Malti","Malta","🇲🇹","mt-MT"],["eu","Euskara","Basque Country","🇪🇸","eu-ES"],
 ["gl","Galego","Galicia, Spain","🇪🇸","gl-ES"],["es-AR","Español (Argentina)","Argentina","🇦🇷","es-AR"],["es-CO","Español (Colombia)","Colombia","🇨🇴","es-CO"],["fr-CA","Français (Canada)","Canada","🇨🇦","fr-CA"],
-["ar-EG","العربية (مصر)","Egypt","🇪🇬","ar-EG"],["ar-AE","العربية (الإمارات)","UAE","🇦🇪","ar-AE"]
+["ar-EG","العربية (مصر)","Egypt","🇪🇬","ar-EG"],["ar-AE","العربية (الإمارات)","UAE","🇦🇪","ar-AE"],
+["mwr","मारवाड़ी","Rajasthan","🇮🇳","hi-IN"],["bgc","हरियाणवी","Haryana","🇮🇳","hi-IN"],["hne","छत्तीसगढ़ी","Chhattisgarh","🇮🇳","hi-IN"],["lus","Mizo ṭawng","Mizoram","🇮🇳","en-IN"],["kha","Khasi","Meghalaya","🇮🇳","en-IN"],["trp","Kokborok","Tripura","🇮🇳","en-IN"]
 ];
   
 const GT_MAP = { zh: "zh-CN", he: "iw" };
@@ -5635,16 +5640,16 @@ async function measure(force,aborted){
     await new Promise(r=>setTimeout(r,300));
     const ready=ask(null,60000);rec.srcdoc=doc;await ready;
     const CAP=3600000;
-    let t=0,lastChange=0,capped=false;
+    let t=0,lastChange=0,capped=false;const began=Date.now();
     for(;;){
       if(dead())return null;
       const r=await ask({vf:'probe',t});
       if(r.busy||r.changed)lastChange=t;
       else if(t-lastChange>=5000)break;
-      if(t>=CAP){capped=true;break}
-      t+=t<120000?1000/FPS:1000;
+      if(Date.now()-began>8000||t>=180000){capped=true;break}
+      t+=t<5000?1000/FPS:250;
     }
-    const res={sec:capped?CAP/1000:(lastChange>0?(lastChange+1000)/1000:0),capped};
+    const res={sec:capped?60:(lastChange>0?(lastChange+1000)/1000:0),capped};
     if(dead())return null;
     lastDur=res;showInfo();
     return res;
@@ -5669,6 +5674,69 @@ if(typeof updatePreview==='function'){
 }
 setTimeout(()=>{try{scheduleMeasure()}catch(e){}},2500);
 bar.querySelector('#vfDown').onclick=download;
+})();
+</script>
+<style>
+.dd-menu{position:fixed;z-index:2147483000;overflow-y:auto;overscroll-behavior:contain;background:#121a2c;border:1px solid #33415f;border-radius:14px;padding:6px;box-shadow:0 14px 40px #000a}
+.dd-menu button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:9px;background:none;color:#e8eefc;font:500 14px system-ui}
+.dd-menu button.on{background:linear-gradient(90deg,#347cf0,#7656e8)}
+#smart *{min-width:0;overflow-wrap:anywhere}
+#smart pre,#smart code{white-space:pre-wrap;max-width:100%}
+</style>
+<script>
+(function(){
+/* 1. Dropdown: छोटा, बटन के नीचे, स्क्रोल वाला */
+let menu=null,owner=null;
+const close=()=>{if(menu)menu.remove();menu=owner=null};
+function open(s){
+  if(owner===s)return close(); close(); owner=s;
+  menu=document.createElement('div');menu.className='dd-menu';
+  [...s.options].forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o.text;b.disabled=o.disabled;
+    if(i===s.selectedIndex)b.className='on';
+    b.onclick=()=>{s.selectedIndex=i;close();s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))};
+    menu.appendChild(b)});
+  document.body.appendChild(menu);
+  const r=s.getBoundingClientRect(),below=innerHeight-r.bottom-12,up=below<180&&r.top>below;
+  const w=Math.min(Math.max(r.width,190),innerWidth-16);
+  menu.style.width=w+'px';menu.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
+  menu.style.maxHeight=Math.min(280,up?r.top-12:below)+'px';
+  if(up)menu.style.bottom=(innerHeight-r.top+4)+'px';else menu.style.top=(r.bottom+4)+'px';
+}
+document.addEventListener('mousedown',e=>{const s=e.target.closest&&e.target.closest('select');
+  if(s&&!s.multiple&&!s.disabled){e.preventDefault();open(s)}else if(menu&&!menu.contains(e.target))close()},true);
+addEventListener('scroll',e=>{if(menu&&e.target!==menu)close()},true);
+addEventListener('resize',close);
+
+/* 2. Copy: लाइन और स्पेस जैसे हैं वैसे ही */
+document.addEventListener('copy',e=>{const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return;
+  const n=sel.getRangeAt(0).commonAncestorContainer,el=n.nodeType===1?n:n.parentElement;
+  const pre=el&&el.closest('pre,code');if(!pre||!e.clipboardData)return;
+  const box=document.createElement('div');box.appendChild(sel.getRangeAt(0).cloneContents());
+  box.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+  box.querySelectorAll('div,p,li,tr').forEach(d=>d.append('\n'));
+  e.clipboardData.setData('text/plain',box.textContent.replace(/\u00a0/g,' '));e.preventDefault()});
+
+/* 3. Live / Manual बटन */
+const openBtn=document.getElementById('openPreview'),toggle=document.getElementById('liveToggle');
+if(openBtn&&toggle){
+  const mode=document.createElement('button'),view=document.createElement('button');
+  mode.type=view.type='button';mode.className='btn small';view.className='btn small primary';view.textContent='👁 View';
+  const paint=()=>{mode.textContent=toggle.checked?'🔴 Live':'✋ Manual';view.style.display=toggle.checked?'none':''};
+  mode.onclick=()=>{toggle.checked=!toggle.checked;toggle.dispatchEvent(new Event('change',{bubbles:true}));paint();if(toggle.checked)updatePreview()};
+  view.onclick=()=>runOrPreview();
+  toggle.addEventListener('change',paint);
+  openBtn.before(mode,view);openBtn.parentNode.style.flexWrap='wrap';paint();
+}
+
+/* 4. ✎ से वर्शन का नाम बदलें */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rename]');if(!b)return;
+  const v=getProject().versions.find(x=>x.id===b.dataset.rename);if(!v)return;
+  const d=document.createElement('dialog');
+  d.style.cssText='background:#121a2c;color:#e8eefc;border:1px solid #33415f;border-radius:16px;padding:18px;width:min(320px,90vw)';
+  d.innerHTML='<form method="dialog"><b>फ़ाइल का नाम</b><input class="field" style="width:100%;margin:12px 0" maxlength="60"><button class="btn small primary" value="ok">Save</button> <button class="btn small" value="">Cancel</button></form>';
+  const i=d.querySelector('input');i.value=v.label;document.body.appendChild(d);
+  d.onclose=()=>{const name=i.value.trim();if(d.returnValue==='ok'&&name){v.label=name;saveState(false);renderHistory()}d.remove()};
+  d.showModal();i.select()});
 })();
 </script>
 </body>

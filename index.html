@@ -5194,6 +5194,12 @@ window.__lg3d={camera,scene,renderer,frame:()=>renderer.render(scene,camera),set
 #vfStage.on .preview-frame{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}
 #vfModal{position:fixed;inset:0;z-index:100000;background:rgba(3,8,18,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center}
 #vfModal canvas{max-width:80vw;max-height:55vh;background:#000}
+#vfTrack{width:min(80vw,420px);height:10px;border-radius:99px;background:#1b2740;overflow:hidden}
+#vfFill{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#3a8bff,#8a5cf6);transition:width .25s}
+#vfModal .vfPct{font-size:26px;font-weight:800;letter-spacing:.5px}
+#vfModal .vfNote{font-size:12px;color:#8b9ab3;min-height:1em}
+#vfModal button:disabled{opacity:.4;cursor:not-allowed}
+#vfInfo{flex-basis:100%;font-size:11px;color:#8b9ab3;line-height:1.4}
 </style>
 <script>
 (function(){
@@ -5207,7 +5213,7 @@ frame.parentNode.insertBefore(stage,frame);stage.appendChild(frame);
 const bar=document.createElement('div');bar.id='vfBar';
 bar.innerHTML='<select id="vfSize" class="btn small" aria-label="Video size"><option value="">📱 Normal preview</option><option value="shorts">Shorts 1080×1920 (9:16)</option><option value="long">Long 1920×1080 (16:9)</option></select>'+
 '<input id="vfSec" class="field" type="text" inputmode="text" placeholder="Auto / 5:00" aria-label="Video length: seconds, m:ss or h:mm:ss. Empty means automatic">'+
-'<button type="button" class="btn small primary" id="vfDown">⬇ Download Video (v4)</button>';
+'<button type="button" class="btn small primary" id="vfDown">⬇ Download Video (v4)</button><span id="vfInfo"></span>';
 stage.parentNode.insertBefore(bar,stage);
 const sel=bar.querySelector('#vfSize');
 
@@ -5376,10 +5382,17 @@ function recorder(SCALE,MAXA){
     return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w*SCALE+'" height="'+h*SCALE+'" viewBox="0 0 '+w+' '+h+'"><foreignObject width="'+w+'" height="'+h+'">'+
       new XMLSerializer().serializeToString(root).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')+'</foreignObject></svg>';
   }
+  let lastSig='';
+  function signature(){
+    let g=document.body?document.body.innerHTML:'';
+    document.querySelectorAll('canvas').forEach(c=>{try{const t=document.createElement('canvas');t.width=16;t.height=16;gc.call(t,'2d').drawImage(c,0,0,16,16);g+=t.toDataURL()}catch(x){}});
+    return g;
+  }
   addEventListener('message',async e=>{
     if(e.source!==parent||!e.data||e.data.vf===undefined)return;
     try{
       if(e.data.vf==='audio'){const a=await audio(e.data.sec);parent.postMessage({vfr:a},'*',a?[a.l.buffer,a.r.buffer]:[]);return}
+      if(e.data.vf==='probe'){advance(e.data.t);mediaTick();const g=signature(),ch=g!==lastSig;lastSig=g;parent.postMessage({vfr:{busy:!!busyNow(),changed:ch}},'*');return}
       advance(e.data.vf);mediaTick();parent.postMessage({vfr:{svg:snapshot(),busy:!!busyNow(),spoke}},'*');
     }catch(err){parent.postMessage({vfe:String(err)},'*')}
   });
@@ -5454,26 +5467,36 @@ async function encodeAudio(pcm){
   return t;
 }
 
-let busy=false;
+let busy=false,measId=0,measT=0,lastDur=null;
 async function download(){
   if(busy)return;
   const key=sel.value,S=SIZES[key];
   if(!S){toast('Choose the Shorts or Long size first');return}
   if(!window.VideoEncoder){toast('This browser cannot create video. Open it in Chrome.');return}
   if(detectLang($('codeEditor').value)==='py'){toast('Video cannot be made from Python code');return}
-  busy=true;
+  busy=true;measId++;clearTimeout(measT);
   const want=parseLength(bar.querySelector('#vfSec').value);
   if(want<0){busy=false;toast('Write the length like 90, 5:00 or 1:00:00');return}
   let stop=false,finish=false,enc=null,rec=null,lock=null;
   const modal=document.createElement('div');modal.id='vfModal';
-  modal.innerHTML='<b>Creating video… keep this screen open</b><canvas></canvas><div></div><button type="button" class="btn primary">✔ Finish & Save now</button><button type="button" class="btn">Cancel</button>';
+  modal.innerHTML='<b>Creating video… keep this screen open</b><canvas></canvas><div id="vfTrack"><i id="vfFill"></i></div><div class="vfPct">0%</div><div class="vfNote"></div><button type="button" class="btn primary" disabled>⬇ Save file</button><button type="button" class="btn">Cancel</button>';
   document.body.appendChild(modal);
-  const cv=modal.querySelector('canvas'),msg=modal.querySelector('div'),[done,btn]=modal.querySelectorAll('button');
-  done.onclick=()=>{finish=true};
+  const cv=modal.querySelector('canvas'),msg=modal.querySelector('.vfPct'),note0=modal.querySelector('.vfNote'),fill=modal.querySelector('#vfFill'),[done,btn]=modal.querySelectorAll('button');
+  const setP=(p,x)=>{fill.style.width=p+'%';msg.textContent=p+'%';note0.textContent=x||''};
+  done.onclick=()=>{};
   btn.onclick=()=>{if(busy)stop=true;else modal.remove()};
   const W=S.w*SCALE,H=S.h*SCALE;cv.width=W;cv.height=H;
   const ctx=cv.getContext('2d');
   try{
+    let est=0,capTotal=0;
+    if(want)est=want;
+    else{
+      setP(0,'Checking animation length…');
+      const m=lastDur||await measure(true,()=>stop);
+      if(stop){modal.remove();return}
+      if(m&&m.sec>0){est=m.sec;if(m.capped)capTotal=Math.ceil(m.sec*FPS)}
+      else est=m?1:60;
+    }
     rec=document.createElement('iframe');
     rec.setAttribute('sandbox','allow-scripts');
     rec.style.cssText='position:fixed;left:0;top:0;border:0;opacity:.01;pointer-events:none;z-index:-1;width:'+S.w+'px;height:'+S.h+'px';
@@ -5494,7 +5517,8 @@ async function download(){
 
     try{lock=await navigator.wakeLock.request('screen')}catch(e){}
     const AUTO_MAX=3*3600*FPS;
-    const total=want?Math.ceil(want*FPS):AUTO_MAX;
+    const total=want?Math.ceil(want*FPS):(capTotal||AUTO_MAX);
+    const estFrames=want?total:Math.max(1,Math.ceil((est+(capTotal?0:4))*FPS));
 
     const cfg={width:W,height:H,bitrate:total>FPS*600&&want?5e6:8e6,framerate:FPS,avc:{format:'avc'}};
     let ok=null;
@@ -5524,7 +5548,7 @@ async function download(){
       const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});
       enc.encode(f,{keyFrame:i%(FPS*2)===0});f.close();frames++;
       while(enc.encodeQueueSize>4)await new Promise(r=>setTimeout(r,5));
-      msg.textContent=want?Math.round((i+1)*100/total)+'%  ('+clock(i+1)+' / '+clock(total)+')':'Recorded '+clock(i+1)+' (stops by itself when the animation ends)';
+      setP(Math.min(99,Math.floor((i+1)*100/estFrames)),'Recording '+clock(i+1));
       /* Auto mode: stop after 5 seconds with no change and nothing left to play */
       still=!r.busy&&r.svg===prev?still+1:0;prev=r.svg;
       if(!want&&still>=FPS*5)break;
@@ -5532,7 +5556,7 @@ async function download(){
     if(fail)throw fail;
     if(stop){modal.remove();return}
     if(!frames)throw new Error('Nothing was recorded yet');
-    done.remove();
+    setP(99,'Finishing…');
     await enc.flush();flushPart();
     if(video.sizes.length!==frames||!video.desc)throw new Error('Some video frames could not be created');
     if(!want&&still>=FPS*5){
@@ -5540,7 +5564,7 @@ async function download(){
       frames-=FPS*4;video.sizes.length=frames;video.keys=video.keys.filter(k=>k<=frames);
       video.parts=[new Blob(video.parts).slice(0,video.sizes.reduce((x,y)=>x+y,0))];
     }
-    msg.textContent='Adding sound…';
+    setP(99,'Adding sound…');
     let audio=null,note=spoke?' • Speech voice is not included':'';
     try{
       const pcm=await ask('audio',{sec:frames/FPS},600000);
@@ -5552,19 +5576,16 @@ async function download(){
     const blob=mp4(video,audio,W,H),name='infinity-'+S.name+'.mp4';
     const url=URL.createObjectURL(blob);
     modal.querySelector('b').textContent='✅ Video is ready';
-    msg.textContent=clock(frames)+' • '+(blob.size/1048576).toFixed(1)+' MB'+(audio?' • with sound':'')+note;
-    const a=document.createElement('a');a.href=url;a.download=name;a.className='btn primary';a.textContent='⬇ Save to mobile';
-    modal.insertBefore(a,btn);a.click();
-    const file=new File([blob],name,{type:'video/mp4'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      const sh=document.createElement('button');sh.type='button';sh.className='btn';sh.textContent='↗ Share / Save';
-      sh.onclick=()=>navigator.share({files:[file]}).catch(()=>{});modal.insertBefore(sh,btn);
-    }
+    fill.style.width='100%';msg.textContent='100%';
+    note0.textContent=clock(frames)+' • '+(blob.size/1048576).toFixed(1)+' MB'+(audio?' • with sound':'')+note;
+    const a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';modal.appendChild(a);
+    done.disabled=false;done.onclick=()=>a.click();
+    a.click();
     btn.textContent='Close';
     btn.onclick=()=>{modal.remove();URL.revokeObjectURL(url)};
   }catch(e){
     console.error(e);
-    done.remove();
+    done.remove();fill.parentNode.style.display='none';
     modal.querySelector('b').textContent='❌ Video could not be created';
     msg.textContent=e.message||String(e);btn.textContent='Close';btn.onclick=()=>modal.remove();
   }finally{
@@ -5574,6 +5595,76 @@ async function download(){
     if(rec){rec.cleanup&&rec.cleanup();rec.remove()}
   }
 }
+
+/* ---- Animation length (small text next to the Download button) ---- */
+const info=bar.querySelector('#vfInfo'),secInput=bar.querySelector('#vfSec');
+const fmt=s=>{s=Math.round(s);if(s<60)return s+' sec';const m=Math.floor(s/60);if(s<3600){const r=s%60;return m+' min'+(r?' '+r+' sec':'')}const h=Math.floor(s/3600),mm=Math.floor(s%3600/60);return h+' hr'+(mm?' '+mm+' min':'')};
+function showInfo(){
+  if(!lastDur){return}
+  const want=parseLength(secInput.value);
+  let t='⏱ Animation length: '+(lastDur.sec<=0?'none (static page)':fmt(lastDur.sec)+(lastDur.capped?'+ (keeps running)':''));
+  if(want>0)t+=' • Video will be '+fmt(want);
+  info.textContent=t;
+}
+secInput.addEventListener('input',showInfo);
+async function measure(force,aborted){
+  const my=++measId;
+  const dead=()=>my!==measId||(aborted&&aborted());
+  if(busy&&!force)return null;
+  if(detectLang($('codeEditor').value)==='py'){lastDur=null;info.textContent='';return null}
+  let rec=null,cleanup=null;
+  try{
+    const S=SIZES[sel.value]||SIZES.long;
+    rec=document.createElement('iframe');
+    rec.setAttribute('sandbox','allow-scripts');
+    rec.style.cssText='position:fixed;left:0;top:0;border:0;opacity:.01;pointer-events:none;z-index:-1;width:'+S.w+'px;height:'+S.h+'px';
+    const inject='<script>('+recorder+')(1,10)<\/script>';
+    let doc=renderDoc(getProject());
+    const m=doc.match(/<head[^>]*>|<html[^>]*>|<!doctype[^>]*>/i);
+    doc=m?doc.slice(0,m.index+m[0].length)+inject+doc.slice(m.index+m[0].length):inject+doc;
+    let waiting=null;
+    const onMsg=e=>{if(e.source!==rec.contentWindow||!e.data||!waiting)return;const w=waiting;waiting=null;e.data.vfe?w.no(new Error(e.data.vfe)):w.ok(e.data.vfr)};
+    addEventListener('message',onMsg);cleanup=()=>removeEventListener('message',onMsg);
+    const ask=(v,limit=30000)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),limit);
+      waiting={ok:r=>{clearTimeout(t);ok(r)},no:x=>{clearTimeout(t);no(x)}};
+      if(v!==null)rec.contentWindow.postMessage(v,'*')});
+    document.body.appendChild(rec);
+    await new Promise(r=>setTimeout(r,300));
+    const ready=ask(null,60000);rec.srcdoc=doc;await ready;
+    const CAP=3600000;
+    let t=0,lastChange=0,capped=false;
+    for(;;){
+      if(dead())return null;
+      const r=await ask({vf:'probe',t});
+      if(r.busy||r.changed)lastChange=t;
+      else if(t-lastChange>=5000)break;
+      if(t>=CAP){capped=true;break}
+      t+=t<120000?1000/FPS:1000;
+    }
+    const res={sec:capped?CAP/1000:(lastChange>0?(lastChange+1000)/1000:0),capped};
+    if(dead())return null;
+    lastDur=res;showInfo();
+    return res;
+  }catch(e){
+    console.error(e);
+    if(my===measId){lastDur=null;info.textContent=''}
+    return null;
+  }finally{
+    if(cleanup)cleanup();
+    if(rec)rec.remove();
+  }
+}
+function scheduleMeasure(){
+  if(busy)return;
+  clearTimeout(measT);measId++;lastDur=null;
+  info.textContent='⏱ Checking animation length…';
+  measT=setTimeout(()=>measure(false),1800);
+}
+if(typeof updatePreview==='function'){
+  const orig=updatePreview;
+  window.updatePreview=function(){const r=orig.apply(this,arguments);try{scheduleMeasure()}catch(e){}return r};
+}
+setTimeout(()=>{try{scheduleMeasure()}catch(e){}},2500);
 bar.querySelector('#vfDown').onclick=download;
 })();
 </script>

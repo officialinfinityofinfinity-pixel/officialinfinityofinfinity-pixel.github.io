@@ -3073,6 +3073,9 @@ return x && x.email ? x : null;
 return null;
 }
 }
+function idToken() {
+try { return sessionStorage.getItem("infinity_idtoken") || ""; } catch (e) { return ""; }
+}
 function decodeJwt(t) {
 const b = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
 const j = decodeURIComponent(
@@ -3097,6 +3100,7 @@ name: c.name || c.email,
 picture: c.picture || "",
 };
 localStorage.setItem("infinity_session", JSON.stringify(user));
+sessionStorage.setItem("infinity_idtoken", resp.credential);
 startApp();
 } catch (e) {
 loginMsg("Sign-in failed. Please try again.");
@@ -3177,6 +3181,7 @@ document.getElementById("signOutBtn").onclick = async () => {
 if (!(await askConfirm("Sign out?", user.email + "\nYour projects stay saved on this device.", "Sign out", true)))
 return;
 localStorage.removeItem("infinity_session");
+sessionStorage.removeItem("infinity_idtoken");
 try {
 google.accounts.id.disableAutoSelect();
 } catch (e) {}
@@ -3447,12 +3452,13 @@ try {
 const res = await fetch(AI_URL, {
 method: "POST",
 headers: { "Content-Type": "text/plain;charset=UTF-8" },
-body: JSON.stringify(body),
+body: JSON.stringify(Object.assign({}, body, { idToken: idToken() })),
 signal: ctrl.signal,
 });
 const raw = await res.text();
 if (!res.ok)
 throw new Error("Server said " + res.status + (raw ? ": " + raw.slice(0, 140) : ""));
+if (raw.includes("LOGIN_REQUIRED")) throw new Error("Please sign out and sign in again.");
 const ans = pickAnswer(raw);
 if (!ans) throw new Error("The AI server sent an empty answer.");
 return ans;
@@ -4031,10 +4037,10 @@ function rvLocalLoad() { try { return JSON.parse(localStorage.getItem("infinity_
 function rvView(db, me) { return db.map((r) => ({ id: r.id, name: r.name, stars: r.stars, text: r.text, time: r.time, likes: (r.likes || []).length, liked: (r.likes || []).includes(me), replies: r.replies || [] })); }
 async function rvApi(action, extra) {
 const x = readSession() || {}, me = curEmail() || "", name = x.name || (me ? me.split("@")[0] : "User");
-const body = Object.assign({ action, email: me, name }, extra || {});
+const body = Object.assign({ action, email: me, name }, extra || {}, { idToken: idToken() });
 if (REVIEWS_URL) {
 const res = await fetch(REVIEWS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(body) });
-const d = await res.json(); return d.reviews || [];
+const d = await res.json(); if (d.error === "LOGIN_REQUIRED") { toast("Please sign out and sign in again."); throw new Error(d.error); } return d.reviews || [];
 }
 let db = rvLocalLoad();
 if (action === "post") db.unshift({ id: Date.now() + "" + Math.random().toString(16).slice(2), name, stars: body.stars, text: body.text, time: Date.now(), likes: [], replies: [] });
